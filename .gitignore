@@ -1,0 +1,21 @@
+venv/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+*.log
+simulation_matlab/*.m~
+
+# Python tooling and generated build output
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+**/__pycache__/
+**/*.py[cod]
+**/node_modules/
+**/dist/
+**/build/
+coverage/
+.coverage

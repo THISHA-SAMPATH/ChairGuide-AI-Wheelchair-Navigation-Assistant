@@ -1,0 +1,44 @@
+{
+  "measurement": "host-side simulated control cycle",
+  "warning": "Not a hardware, end-to-end device, or real-time scheduling guarantee. Includes Python simulation perception, arbitration, AEB, kinematic update, and simulated collision checking.",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "numpy": "2.3.5"
+  },
+  "configuration": {
+    "assist_or_mode": "waylo",
+    "drift_deg": 14.0,
+    "speed_mps": 0.85,
+    "door_width_m": 0.81,
+    "tremor_deg": 2.0,
+    "duration_s": 9.0,
+    "seed": 42,
+    "reaction_delay_s": 0.35,
+    "visual_gain": 1.2,
+    "joystick_noise_deg": 1.0,
+    "fatigue_rate": 0.05,
+    "lidar_noise_m": 0.02,
+    "lidar_dropout_prob": 0.02,
+    "sensor_latency_s": 0.1,
+    "measure_latency": true,
+    "warmup_runs": 3,
+    "measured_runs": 30,
+    "cycle_budget_ms_at_50_hz": 20.0
+  },
+  "cycles_measured": 11880,
+  "latency_ms": {
+    "mean": 0.4991689057239057,
+    "p50": 0.4801,
+    "p95": 0.6108,
+    "p99": 0.7995209999999999,
+    "max": 6.9038
+  },
+  "cycles_over_50_hz_budget": 0,
+  "over_budget_rate": 0.0,
+  "simulation_outcomes": {
+    "collisions": 0,
+    "doorway_passes": 30,
+    "runs": 30
+  }
+}
