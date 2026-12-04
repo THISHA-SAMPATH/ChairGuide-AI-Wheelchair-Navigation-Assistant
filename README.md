@@ -6,6 +6,7 @@
 
 **Current roadmap:** [ChairGuide implementation plan](IMPLEMENTATION_PLAN.md)  
 **First baseline:** [Seed-42 simulation report and artifacts](data/chairguide_baseline_seed42/BASELINE.md)
+**Deployment:** [Vercel setup guide](VERCEL_DEPLOY.md)
 
 [![Track: Physical AI](https://img.shields.io/badge/Track-Physical_AI-76B900?logo=nvidia&logoColor=white)](https://devpost.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

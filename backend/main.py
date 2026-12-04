@@ -831,8 +831,9 @@ def get_depth_benchmark_results():
 # Single-Port Web Frontend Serving (Vite SPA)
 # ------------------------------------------------------------------------------
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
-(WEB_DIST / "assets").mkdir(parents=True, exist_ok=True)
-app.mount("/assets", StaticFiles(directory=str(WEB_DIST / "assets")), name="assets")
+WEB_ASSETS = WEB_DIST / "assets"
+if WEB_ASSETS.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(WEB_ASSETS)), name="assets")
 
 @app.get("/{full_path:path}", include_in_schema=False)
 def serve_web_spa(full_path: str):
