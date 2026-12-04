@@ -9,7 +9,7 @@ import math
 import time
 import json
 import csv
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Literal
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -635,6 +635,9 @@ def search_accessibility_standards(req: AccessibilitySearchRequest):
 # Closed-loop simulation and simulated LiDAR perception
 # ------------------------------------------------------------------------------
 class ClosedLoopRequest(BaseModel):
+    scenario_id: Literal["doorway_centering", "corridor_navigation", "table_docking", "dynamic_obstacle"] = Field(
+        default="doorway_centering", description="Indoor navigation scenario to simulate"
+    )
     drift_deg: float = Field(default=14.0, ge=-45, le=45, description="Driver heading drift (degrees)")
     speed_mps: float = Field(default=0.85, gt=0.1, le=1.8)
     door_width_m: float = Field(default=1.4, ge=0.80, le=2.0, description="Clear door opening (ADA minimum 0.815 m)")
@@ -722,26 +725,26 @@ def get_indoor_scenarios():
             {
                 "id": "corridor_navigation",
                 "name": "Navigate Tight Corridor",
-                "description": "1.2m narrow corridor bounded between X=-0.6m and X=+0.6m from Y=2.0m to Y=5.5m",
-                "boundary_x": [-0.6, 0.6],
-                "corridor_length_m": 3.5,
-                "target_point": [0.0, 5.5],
+                "description": "1.4m corridor bounded between X=-0.7m and X=+0.7m from Y=1.5m to the doorway at Y=4.5m",
+                "boundary_x": [-0.7, 0.7],
+                "corridor_length_m": 3.0,
+                "target_point": [0.0, 5.0],
                 "default_steering_deg": -15.0
             },
             {
                 "id": "table_docking",
                 "name": "Dock at Table",
-                "description": "Approaching a workstation desk with 1.0m docking slot, requiring controlled deceleration",
-                "table_bounds": {"x_min": -1.4, "x_max": 1.4, "y_min": 3.8, "y_max": 5.2},
-                "docking_point": [0.0, 3.8],
+                "description": "Approaching a desk face centered at Y=3.25m; evaluate collision avoidance and emergency stopping",
+                "table_bounds": {"x_min": -0.6, "x_max": 0.6, "y_min": 3.25, "y_max": 3.45},
+                "docking_point": [0.0, 2.6],
                 "default_steering_deg": 8.0
             },
             {
                 "id": "dynamic_obstacle",
                 "name": "Emergency Stop Test",
-                "description": "Unscheduled dynamic hazard appearing at Y=2.5m directly in trajectory path",
-                "obstacle_pos": [0.0, 2.5],
-                "safety_radius_m": 0.85,
+                "description": "A 0.24m-radius obstacle appears at Y=3.2m after 1.5s and crosses the chair path",
+                "obstacle_pos": [-0.75, 3.2],
+                "safety_radius_m": 0.24,
                 "default_steering_deg": 0.0
             }
         ]

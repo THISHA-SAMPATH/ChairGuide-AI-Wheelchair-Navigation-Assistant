@@ -18,6 +18,9 @@ export interface SimulationSummary {
   status?: string
   passed?: boolean
   passed_door?: boolean
+  task_success?: boolean
+  task_outcome?: string
+  aeb_triggered?: boolean
   collision: boolean
   min_clearance_m?: number
   min_door_clearance_m?: number

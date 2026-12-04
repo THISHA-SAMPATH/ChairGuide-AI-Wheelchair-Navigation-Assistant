@@ -38,9 +38,12 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
     return {
       trajectory: raw.trajectory,
       summary: {
-        status: rawSum.status || (rawSum.passed_door ? 'PASSED' : rawSum.collision ? 'COLLISION' : 'RUNNING'),
-        passed: Boolean(rawSum.passed_door ?? !rawSum.collision),
+        status: rawSum.status || (rawSum.task_outcome === 'success' ? 'PASSED' : rawSum.task_outcome || (rawSum.passed_door ? 'PASSED' : rawSum.collision ? 'COLLISION' : 'RUNNING')),
+        passed: Boolean(rawSum.task_success ?? rawSum.passed_door ?? !rawSum.collision),
         passed_door: Boolean(rawSum.passed_door),
+        task_success: rawSum.task_success,
+        task_outcome: rawSum.task_outcome,
+        aeb_triggered: rawSum.aeb_triggered,
         collision: Boolean(rawSum.collision),
         min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? 0,
         min_door_clearance_m: rawSum.min_door_clearance_m,
@@ -86,9 +89,12 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
 
   const rawSum = raw.summary || {}
   const summary: SimulationSummary = {
-    status: rawSum.status || (rawSum.passed_door ? 'PASSED' : rawSum.collision ? 'COLLISION' : 'RUNNING'),
-    passed: Boolean(rawSum.passed_door ?? !rawSum.collision),
+    status: rawSum.status || (rawSum.task_outcome === 'success' ? 'PASSED' : rawSum.task_outcome || (rawSum.passed_door ? 'PASSED' : rawSum.collision ? 'COLLISION' : 'RUNNING')),
+    passed: Boolean(rawSum.task_success ?? rawSum.passed_door ?? !rawSum.collision),
     passed_door: Boolean(rawSum.passed_door),
+    task_success: rawSum.task_success,
+    task_outcome: rawSum.task_outcome,
+    aeb_triggered: rawSum.aeb_triggered,
     collision: Boolean(rawSum.collision),
     min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? 0,
     min_door_clearance_m: rawSum.min_door_clearance_m,
@@ -120,6 +126,7 @@ export const api = {
   async simulateClosedLoop(params: {
     drift_deg: number
     door_width_m: number
+    scenario_id?: 'doorway_centering' | 'corridor_navigation' | 'table_docking' | 'dynamic_obstacle'
     tremor_deg: number
     duration_s?: number
     reaction_delay_s?: number

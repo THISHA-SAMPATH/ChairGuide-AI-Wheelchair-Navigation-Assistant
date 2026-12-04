@@ -14,6 +14,7 @@ import {
 export const LiveDemo: React.FC = () => {
   const [viewMode, setViewMode] = useState<'world' | 'ai'>('world')
   const [doorWidthM, setDoorWidthM] = useState<number>(1.1)
+  const [scenarioId, setScenarioId] = useState<'doorway_centering' | 'corridor_navigation' | 'table_docking' | 'dynamic_obstacle'>('doorway_centering')
   const [driftDeg, setDriftDeg] = useState<number>(14.0)
   const [tremorDeg, setTremorDeg] = useState<number>(2.0)
   const [reactionDelayS, setReactionDelayS] = useState<number>(0.35)
@@ -38,6 +39,7 @@ export const LiveDemo: React.FC = () => {
     tremor?: number
     delay?: number
     fatigue?: number
+    scenario?: typeof scenarioId
   }) => {
     setLoading(true)
     setError(null)
@@ -46,10 +48,12 @@ export const LiveDemo: React.FC = () => {
     const tremor = overrides?.tremor ?? tremorDeg
     const delay = overrides?.delay ?? reactionDelayS
     const fatigue = overrides?.fatigue ?? fatigueRate
+    const scenario = overrides?.scenario ?? scenarioId
 
     try {
       const data = await api.simulateClosedLoop({
         door_width_m: door,
+        scenario_id: scenario,
         drift_deg: drift,
         tremor_deg: tremor,
         reaction_delay_s: delay,
@@ -165,6 +169,7 @@ export const LiveDemo: React.FC = () => {
           <ThreeScene
             viewMode={viewMode}
             doorWidthM={doorWidthM}
+            scenarioId={scenarioId}
             unassistedPath={simData?.unassisted?.trajectory || []}
             wayloPath={simData?.waylo?.trajectory || []}
             currentStepIndex={stepIndex}
@@ -324,6 +329,23 @@ export const LiveDemo: React.FC = () => {
 
             {/* Sliders */}
             <div className="space-y-4 text-xs sm:text-sm">
+              <label className="block font-semibold text-[#14201B]">
+                Navigation Scenario
+                <select
+                  value={scenarioId}
+                  onChange={(e) => {
+                    const next = e.target.value as typeof scenarioId
+                    setScenarioId(next)
+                    runSimulation({ scenario: next })
+                  }}
+                  className="mt-1 w-full rounded-xl border border-[#14201B]/15 bg-white px-3 py-2 font-normal"
+                >
+                  <option value="doorway_centering">Align with doorway</option>
+                  <option value="corridor_navigation">Narrow corridor</option>
+                  <option value="table_docking">Table approach / stop</option>
+                  <option value="dynamic_obstacle">Moving obstacle</option>
+                </select>
+              </label>
               {/* Door Width */}
               <div>
                 <div className="flex justify-between font-semibold mb-1 text-[#14201B]">
@@ -453,17 +475,25 @@ export const LiveDemo: React.FC = () => {
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C2410C] text-white">
                   COLLISION
                 </span>
-              ) : (
+              ) : simData.unassisted.summary.task_success ? (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1F7A4D] text-white">
                   PASSED
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white">
+                  INCOMPLETE
                 </span>
               )}
             </div>
             <p className="text-2xl font-bold font-mono">
-              {((simData.unassisted.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm
+              {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
+                ? `${((simData.unassisted.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm`
+                : simData.unassisted.summary.task_outcome?.toUpperCase() || 'INCOMPLETE'}
             </p>
             <p className="text-xs text-[#5B6B63] mt-1">
-              Minimum post clearance ({simData.unassisted.summary.scrape_count || 0} scrapes)
+              {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
+                ? `Minimum post clearance (${simData.unassisted.summary.scrape_count || 0} scrapes)`
+                : 'Task outcome'}
             </p>
           </div>
 
@@ -472,14 +502,22 @@ export const LiveDemo: React.FC = () => {
             <div className="flex items-center justify-between text-xs font-semibold mb-2">
               <span className="text-[#E3F26D]">WAYLO Shared Autonomy</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E3F26D] text-[#17352B]">
-                {simData.waylo.summary.passed ? 'SAFE PASS' : 'FALLBACK AEB'}
+                {simData.waylo.summary.collision
+                  ? 'COLLISION'
+                  : simData.waylo.summary.task_success
+                    ? scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation' ? 'SAFE PASS' : 'SAFE STOP'
+                    : 'INCOMPLETE'}
               </span>
             </div>
             <p className="text-2xl font-bold font-mono text-white">
-              +{((simData.waylo.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm
+              {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
+                ? `+${((simData.waylo.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm`
+                : simData.waylo.summary.task_outcome?.toUpperCase() || 'INCOMPLETE'}
             </p>
             <p className="text-xs text-white/70 mt-1">
-              Peak blend α: {((simData.waylo.summary.peak_alpha ?? 0) * 100).toFixed(0)}% intervention
+              {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
+                ? `Peak blend α: ${((simData.waylo.summary.peak_alpha ?? 0) * 100).toFixed(0)}% intervention`
+                : `AEB triggered: ${simData.waylo.summary.aeb_triggered ? 'yes' : 'no'}`}
             </p>
           </div>
 

@@ -15,7 +15,8 @@ import numpy as np
 
 from . import core
 from .core import CHAIR_LENGTH_M, CHAIR_WIDTH_M
-from .perception import DOOR_Y, WALL_THICKNESS, build_room, detect_gap, front_range, lidar_scan, side_clearances
+from .perception import (DOOR_Y, WALL_THICKNESS, build_room, detect_gap, front_range,
+                         lidar_scan, side_clearances, update_scenario_geometry)
 
 DT = 0.02
 START = (0.0, 0.5)
@@ -60,7 +61,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
         reaction_delay_s: float = 0.35, visual_gain: float = 1.2, joystick_noise_deg: float = 1.0,
         fatigue_rate: float = 0.05, driver_model: Optional[str] = None,
         lidar_noise_m: float = 0.02, lidar_dropout_prob: float = 0.02, sensor_latency_s: float = 0.1,
-        measure_latency: bool = False) -> dict:
+        measure_latency: bool = False, scenario_id: str = "doorway_centering") -> dict:
     """Run a simulation; optional cycle timings are host-side simulator measurements only."""
     if isinstance(assist_or_mode, str):
         norm = assist_or_mode.strip().lower()
@@ -85,7 +86,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
             driver = driver_model or "uncorrected"
             mode_name = "uncorrected"
 
-    room = build_room(door_width_m)
+    room = build_room(door_width_m, scenario_id)
     rng = np.random.default_rng(seed)
     tremor_phase = rng.uniform(0, 2 * math.pi)
     x, y = START
@@ -105,6 +106,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
     for k in range(int(duration_s / DT)):
         cycle_start_ns = time.perf_counter_ns() if measure_latency else 0
         t = k * DT
+        update_scenario_geometry(room, t)
         history.append((x, y, phi))
 
         if driver == "uncorrected":
@@ -210,16 +212,23 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
     out = {k: np.array(v) for k, v in rec.items()}
     if measure_latency:
         out["loop_latency_ms"] = np.asarray(loop_latency_ms, dtype=float)
+    passed_door = bool(y > DOOR_Y + WALL_THICKNESS + CHAIR_LENGTH_M / 2) and collision_t is None
+    aeb_triggered = bool(out["aeb"].any()) if len(out["aeb"]) else False
+    task_success = (passed_door if scenario_id in ("doorway_centering", "corridor_navigation")
+                    else aeb_triggered and collision_t is None)
     out["summary"] = {
+        "scenario_id": scenario_id,
         "assist": assist,
         "mode": mode_name,
         "collision": collision_t is not None,
         "collision_time_s": collision_t,
-        "passed_door": bool(y > DOOR_Y + WALL_THICKNESS + CHAIR_LENGTH_M / 2) and collision_t is None,
+        "passed_door": passed_door,
+        "task_success": task_success,
+        "task_outcome": "collision" if collision_t is not None else "success" if task_success else "incomplete",
         "min_door_clearance_m": None if min_door_clear is None else round(min_door_clear, 3),
         "lateral_offset_at_door_m": None if x_at_door is None else round(x_at_door, 3),
         "peak_alpha": round(float(out["alpha"].max()), 3) if len(out["alpha"]) else 0.0,
-        "aeb_triggered": bool(out["aeb"].any()) if len(out["aeb"]) else False,
+        "aeb_triggered": aeb_triggered,
         "duration_s": round(float(out["t"][-1]), 2) if len(out["t"]) else 0.0,
     }
     return out

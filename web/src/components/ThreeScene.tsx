@@ -7,6 +7,7 @@ import type { TrajectoryPoint } from '../types'
 interface ThreeSceneProps {
   viewMode: 'world' | 'ai'
   doorWidthM: number
+  scenarioId: 'doorway_centering' | 'corridor_navigation' | 'table_docking' | 'dynamic_obstacle'
   unassistedPath: TrajectoryPoint[]
   wayloPath: TrajectoryPoint[]
   currentStepIndex: number
@@ -17,7 +18,9 @@ interface ThreeSceneProps {
 const RoomEnvironment: React.FC<{
   viewMode: 'world' | 'ai'
   doorWidthM: number
-}> = ({ viewMode, doorWidthM }) => {
+  scenarioId: ThreeSceneProps['scenarioId']
+  timeS: number
+}> = ({ viewMode, doorWidthM, scenarioId, timeS }) => {
   const isAI = viewMode === 'ai'
   const halfDoor = doorWidthM / 2
   const doorY = 4.5
@@ -87,6 +90,33 @@ const RoomEnvironment: React.FC<{
           wireframe={isAI}
         />
       </mesh>
+
+      {scenarioId === 'corridor_navigation' && [-0.76, 0.76].map((x) => (
+        <mesh key={x} position={[x, 0.6, -3.0]} castShadow receiveShadow>
+          <boxGeometry args={[0.12, 1.2, 3.0]} />
+          <meshStandardMaterial color={isAI ? '#17352B' : '#FFFFFF'} wireframe={isAI} />
+        </mesh>
+      ))}
+
+      {scenarioId === 'table_docking' && (
+        <group position={[0, 0, -3.35]}>
+          <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
+            <boxGeometry args={[1.2, 0.12, 0.2]} />
+            <meshStandardMaterial color={isAI ? '#17352B' : '#A47B55'} wireframe={isAI} />
+          </mesh>
+          {[-0.5, 0.5].map((x) => <mesh key={x} position={[x, 0.35, 0]} castShadow>
+            <boxGeometry args={[0.08, 0.7, 0.12]} />
+            <meshStandardMaterial color={isAI ? '#17352B' : '#806344'} wireframe={isAI} />
+          </mesh>)}
+        </group>
+      )}
+
+      {scenarioId === 'dynamic_obstacle' && timeS >= 1.5 && (
+        <mesh position={[-0.75 + 0.75 * Math.min(1, (timeS - 1.5) / 2) * 2, 0.28, -3.2]} castShadow>
+          <sphereGeometry args={[0.24, 20, 14]} />
+          <meshStandardMaterial color={isAI ? '#E3F26D' : '#E05A42'} emissive={isAI ? '#68751B' : '#000000'} />
+        </mesh>
+      )}
     </group>
   )
 }
@@ -125,7 +155,9 @@ const LidarRays: React.FC<{
   headingDeg: number
   viewMode: 'world' | 'ai'
   doorWidthM: number
-}> = ({ chairPos, headingDeg, viewMode, doorWidthM }) => {
+  scenarioId: ThreeSceneProps['scenarioId']
+  timeS: number
+}> = ({ chairPos, headingDeg, viewMode, doorWidthM, scenarioId, timeS }) => {
   const segmentsObject = useMemo(() => {
     const pts: THREE.Vector3[] = []
     const baseHeadingRad = (headingDeg * Math.PI) / 180
@@ -152,6 +184,41 @@ const LidarRays: React.FC<{
             const tToBack = (8.0 - currentY) / dy
             dist = Math.min(dist, Math.max(0.5, tToBack))
           }
+        }
+      }
+
+      const hitVertical = (wallX: number, yMin: number, yMax: number) => {
+        if (Math.abs(dx) < 1e-6) return
+        const t = (wallX - currentX) / dx
+        const y = currentY + t * dy
+        if (t > 0 && y >= yMin && y <= yMax) dist = Math.min(dist, t)
+      }
+      const hitHorizontal = (wallY: number, xMin: number, xMax: number) => {
+        if (Math.abs(dy) < 1e-6) return
+        const t = (wallY - currentY) / dy
+        const x = currentX + t * dx
+        if (t > 0 && x >= xMin && x <= xMax) dist = Math.min(dist, t)
+      }
+      if (scenarioId === 'corridor_navigation') {
+        hitVertical(-0.7, 1.5, 4.5)
+        hitVertical(0.7, 1.5, 4.5)
+      }
+      if (scenarioId === 'table_docking') {
+        hitHorizontal(3.25, -0.6, 0.6)
+        hitHorizontal(3.45, -0.6, 0.6)
+        hitVertical(-0.6, 3.25, 3.45)
+        hitVertical(0.6, 3.25, 3.45)
+      }
+      if (scenarioId === 'dynamic_obstacle' && timeS >= 1.5) {
+        const obstacleX = -0.75 + 1.5 * Math.min(1, (timeS - 1.5) / 2)
+        const relX = currentX - obstacleX
+        const relY = currentY - 3.2
+        const b = relX * dx + relY * dy
+        const c = relX * relX + relY * relY - 0.24 * 0.24
+        const discriminant = b * b - c
+        if (discriminant >= 0) {
+          const t = -b - Math.sqrt(discriminant)
+          if (t > 0) dist = Math.min(dist, t)
         }
       }
 
@@ -312,6 +379,7 @@ const WheelchairModel: React.FC<{
 export const ThreeScene: React.FC<ThreeSceneProps> = ({
   viewMode,
   doorWidthM,
+  scenarioId,
   unassistedPath = [],
   wayloPath = [],
   currentStepIndex = 0,
@@ -346,7 +414,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
           shadow-mapSize-height={1024}
         />
 
-        <RoomEnvironment viewMode={viewMode} doorWidthM={doorWidthM} />
+        <RoomEnvironment viewMode={viewMode} doorWidthM={doorWidthM} scenarioId={scenarioId} timeS={currentWayloPoint.t} />
 
         {showUnassisted && unassistedPath && unassistedPath.length > 0 && (
           <PathTrail points={unassistedPath} color="#C2410C" dashed={true} />
@@ -375,6 +443,8 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
           headingDeg={currentWayloPoint.phi}
           viewMode={viewMode}
           doorWidthM={doorWidthM}
+          scenarioId={scenarioId}
+          timeS={currentWayloPoint.t}
         />
 
         <OrbitControls

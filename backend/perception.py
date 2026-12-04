@@ -29,9 +29,17 @@ class Room:
     door_width: float
     segments: np.ndarray      # (K, 4) x1, y1, x2, y2 used for ray casting
     slabs: list               # door-wall rectangles (xmin, ymin, xmax, ymax) used for collision tests
+    scenario_id: str = "doorway_centering"
+    static_segments: Optional[np.ndarray] = None
+    static_slabs: Optional[list] = None
 
 
-def build_room(door_width: float = 1.4) -> Room:
+SCENARIO_IDS = {"doorway_centering", "corridor_navigation", "table_docking", "dynamic_obstacle"}
+
+
+def build_room(door_width: float = 1.4, scenario_id: str = "doorway_centering") -> Room:
+    if scenario_id not in SCENARIO_IDS:
+        raise ValueError(f"Unknown scenario_id {scenario_id!r}; expected one of {sorted(SCENARIO_IDS)}")
     w2 = door_width / 2.0
     H, D, Y, T = ROOM_HALF_WIDTH, ROOM_DEPTH, DOOR_Y, WALL_THICKNESS
     segs = [
@@ -41,7 +49,56 @@ def build_room(door_width: float = 1.4) -> Room:
         (-w2, Y, -w2, Y + T), (w2, Y, w2, Y + T),                             # jamb edges
     ]
     slabs = [(-H, Y, -w2, Y + T), (w2, Y, H, Y + T)]
-    return Room(door_width, np.array(segs, dtype=float), slabs)
+
+    if scenario_id == "corridor_navigation":
+        corridor_half_width = 0.70
+        corridor_start, corridor_end = 1.5, Y
+        segs.extend([
+            (-corridor_half_width, corridor_start, -corridor_half_width, corridor_end),
+            (corridor_half_width, corridor_start, corridor_half_width, corridor_end),
+        ])
+        wall_half_thickness = 0.06
+        slabs.extend([
+            (-corridor_half_width - wall_half_thickness, corridor_start,
+             -corridor_half_width + wall_half_thickness, corridor_end),
+            (corridor_half_width - wall_half_thickness, corridor_start,
+             corridor_half_width + wall_half_thickness, corridor_end),
+        ])
+
+    if scenario_id == "table_docking":
+        # A desk face across the approach path; the controller should stop before contact.
+        x0, x1, y0, y1 = -0.60, 0.60, 3.25, 3.45
+        segs.extend([(x0, y0, x1, y0), (x1, y0, x1, y1),
+                     (x1, y1, x0, y1), (x0, y1, x0, y0)])
+        slabs.append((x0, y0, x1, y1))
+
+    static_segments = np.array(segs, dtype=float)
+    static_slabs = list(slabs)
+    return Room(door_width, static_segments.copy(), list(static_slabs),
+                scenario_id, static_segments, static_slabs)
+
+
+def update_scenario_geometry(room: Room, t: float) -> None:
+    """Update the crossing obstacle used by the dynamic-obstacle scenario."""
+    if room.scenario_id != "dynamic_obstacle":
+        return
+    assert room.static_segments is not None and room.static_slabs is not None
+    room.segments = room.static_segments.copy()
+    room.slabs = list(room.static_slabs)
+    if t < 1.5:
+        return
+
+    radius = 0.24
+    progress = min(1.0, (t - 1.5) / 2.0)
+    center_x = -0.75 + 1.5 * progress
+    center_y = 3.2
+    angles = np.linspace(0.0, 2.0 * math.pi, 13)
+    points = np.column_stack((center_x + radius * np.cos(angles),
+                              center_y + radius * np.sin(angles)))
+    circle_segments = np.column_stack((points[:-1], points[1:]))
+    room.segments = np.vstack((room.static_segments, circle_segments))
+    room.slabs.append((center_x - radius, center_y - radius,
+                       center_x + radius, center_y + radius))
 
 
 def lidar_scan(room: Room, x: float, y: float, phi: float, n_rays: int = 61,
