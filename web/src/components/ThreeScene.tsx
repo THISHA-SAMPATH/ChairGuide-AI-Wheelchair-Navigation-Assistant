@@ -184,7 +184,7 @@ const WheelchairModel: React.FC<{
 
   return (
     <group position={[point.x, 0.1, -point.y]} rotation={[0, -rotY, 0]}>
-      {/* Base Chassis (0.68m width x 0.85m length) */}
+      {/* Lower chassis and padded seat */}
       <mesh position={[0, 0.15, 0]} castShadow>
         <boxGeometry args={[0.68, 0.25, 0.85]} />
         <meshStandardMaterial
@@ -202,16 +202,69 @@ const WheelchairModel: React.FC<{
         />
       </mesh>
 
-      {/* Seat backrest */}
-      <mesh position={[0, 0.45, 0.2]}>
+      <mesh position={[0, 0.30, 0.01]} castShadow>
+        <boxGeometry args={[0.52, 0.08, 0.52]} />
+        <meshStandardMaterial color={isAI ? '#C7DA70' : '#4E6B5A'} wireframe={isAI} roughness={0.85} />
+      </mesh>
+
+      {/* Backrest and head support */}
+      <mesh position={[0, 0.54, 0.27]} castShadow>
         <boxGeometry args={[0.55, 0.45, 0.1]} />
         <meshStandardMaterial
           color={isAI ? '#E3F26D' : '#334D41'}
           wireframe={isAI}
         />
       </mesh>
+      <mesh position={[0, 0.55, 0.205]} castShadow>
+        <boxGeometry args={[0.43, 0.32, 0.055]} />
+        <meshStandardMaterial color={isAI ? '#8FA83A' : '#54745E'} wireframe={isAI} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.84, 0.29]} castShadow>
+        <boxGeometry args={[0.30, 0.15, 0.09]} />
+        <meshStandardMaterial color={isAI ? '#E3F26D' : '#405E4D'} wireframe={isAI} roughness={0.8} />
+      </mesh>
 
-      {/* Wheels */}
+      {/* Armrests with frame supports */}
+      {[-1, 1].map((side) => (
+        <group key={`armrest-${side}`}>
+          <mesh position={[side * 0.30, 0.43, -0.04]} castShadow>
+            <boxGeometry args={[0.07, 0.08, 0.55]} />
+            <meshStandardMaterial color={isAI ? '#8FA83A' : '#263B30'} wireframe={isAI} />
+          </mesh>
+          <mesh position={[side * 0.29, 0.31, -0.03]} castShadow>
+            <boxGeometry args={[0.035, 0.22, 0.06]} />
+            <meshStandardMaterial color={isAI ? '#E3F26D' : '#78867B'} wireframe={isAI} metalness={0.35} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Rear push handles */}
+      {[-1, 1].map((side) => (
+        <mesh key={`handle-${side}`} position={[side * 0.21, 0.82, 0.34]} castShadow>
+          <cylinderGeometry args={[0.025, 0.025, 0.18, 10]} />
+          <meshStandardMaterial color={isAI ? '#E3F26D' : '#263B30'} wireframe={isAI} metalness={0.4} />
+        </mesh>
+      ))}
+
+      {/* Footrest and front casters */}
+      <mesh position={[0, 0.12, -0.49]} castShadow>
+        <boxGeometry args={[0.43, 0.045, 0.17]} />
+        <meshStandardMaterial color={isAI ? '#8FA83A' : '#66756A'} wireframe={isAI} metalness={0.3} />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={`caster-${side}`} position={[side * 0.23, 0, -0.34]}>
+          <mesh position={[0, 0.13, 0]} castShadow>
+            <boxGeometry args={[0.035, 0.16, 0.045]} />
+            <meshStandardMaterial color={isAI ? '#E3F26D' : '#748078'} wireframe={isAI} metalness={0.35} />
+          </mesh>
+          <mesh position={[0, 0.065, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.07, 0.07, 0.045, 14]} />
+            <meshStandardMaterial color="#202923" roughness={0.95} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Drive wheels, rims, and hubs */}
       <mesh position={[-0.36, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.18, 0.18, 0.08, 16]} />
         <meshStandardMaterial color="#14201B" />
@@ -219,6 +272,28 @@ const WheelchairModel: React.FC<{
       <mesh position={[0.36, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.18, 0.18, 0.08, 16]} />
         <meshStandardMaterial color="#14201B" />
+      </mesh>
+      {[-1, 1].map((side) => (
+        <group key={`wheel-detail-${side}`}>
+          <mesh position={[side * 0.405, 0.12, 0.1]} rotation={[0, Math.PI / 2, 0]}>
+            <torusGeometry args={[0.135, 0.012, 8, 24]} />
+            <meshStandardMaterial color={isAI ? '#E3F26D' : '#A8B2A8'} wireframe={isAI} metalness={0.55} />
+          </mesh>
+          <mesh position={[side * 0.41, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.045, 0.045, 0.025, 16]} />
+            <meshStandardMaterial color={isAI ? '#E3F26D' : '#89968C'} wireframe={isAI} metalness={0.6} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Joystick controller on the left armrest */}
+      <mesh position={[-0.30, 0.52, -0.25]} castShadow>
+        <cylinderGeometry args={[0.012, 0.016, 0.14, 8]} />
+        <meshStandardMaterial color={isAI ? '#E3F26D' : '#6D7D71'} wireframe={isAI} metalness={0.35} />
+      </mesh>
+      <mesh position={[-0.30, 0.60, -0.25]} castShadow>
+        <sphereGeometry args={[0.035, 12, 10]} />
+        <meshStandardMaterial color={isAI ? '#E3F26D' : '#F26B3A'} emissive={isAI ? '#E3F26D' : '#000000'} emissiveIntensity={isAI ? 0.3 : 0} />
       </mesh>
 
       {/* Front Heading Pointer */}
