@@ -22,7 +22,6 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-import numpy as np
 import requests
 from dotenv import load_dotenv
 
@@ -125,28 +124,64 @@ def _extract_json(text: str) -> dict:
 # Non-Control Task 1: compile_voice_command
 # ==============================================================================
 
+_NEGATIONS = {"not", "don't", "dont", "never", "no", "without", "isn't", "won't", "can't", "cannot"}
+_STOP_WORDS = {"stop", "halt", "pause", "wait", "brake", "freeze"}
+_SLOW_WORDS = {"slow", "slower", "slowly", "careful", "carefully", "tight", "crawl", "cautious",
+               "cautiously", "narrow", "gentle", "gently"}
+_FAST_WORDS = {"fast", "faster", "hurry", "quick", "quickly", "quicker", "max", "maximum", "rush"}
+
+
+def _command_polarity(words: List[str], vocabulary: set) -> Optional[bool]:
+    """True if a word is requested, False if every mention is negated, None if it is absent."""
+    found = None
+    for i, word in enumerate(words):
+        if word in vocabulary:
+            if not _NEGATIONS & set(words[max(0, i - 3):i]):
+                return True
+            found = False
+    return found
+
+
+def _stop_requested(text: str) -> bool:
+    """Whole-word stop detection. Decided locally, before any cloud call."""
+    words = re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower().replace("\u2019", "'"))
+    return _command_polarity(words, _STOP_WORDS) is True
+
+
+def _stop_response() -> Dict[str, Any]:
+    return {
+        "status": "SUCCESS",
+        "stop_requested": True,
+        "speed_cap_mps": 0.0,
+        "clearance_margin_m": 0.50,
+        "door_mode": "cautious",
+        "intent_summary": "Stop requested: speed cap set to zero. Voice is not an emergency stop; release the joystick.",
+        "source": "local_stop_rule",
+        "model": None
+    }
+
+
 def _fallback_compile_voice(text: str) -> Dict[str, Any]:
     """Deterministic offline fallback for voice command compilation. Labeled strictly as fallback."""
-    t = text.lower()
-    if any(w in t for w in ("slow", "careful", "tight", "crawl", "cautious", "narrow")):
-        speed = 0.4
-        clearance = 0.25
-        mode = "cautious" if "cautious" in t or "careful" in t else "narrow"
-    elif any(w in t for w in ("fast", "hurry", "quick", "max", "rush", "speed up")):
-        speed = 1.0
-        clearance = 0.10
-        mode = "standard"
-    elif any(w in t for w in ("stop", "halt", "pause", "wait")):
-        speed = 0.2
-        clearance = 0.35
-        mode = "cautious"
+    if _stop_requested(text):
+        return _stop_response()
+    words = re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower().replace("\u2019", "'"))
+    fast = _command_polarity(words, _FAST_WORDS)
+    slow = _command_polarity(words, _SLOW_WORDS)
+    more_room = "room" in words or "space" in words or "margin" in words
+    if slow is True or fast is False:
+        speed, clearance = 0.4, 0.25
+        mode = "narrow" if {"narrow", "tight"} & set(words) else "cautious"
+    elif more_room:
+        speed, clearance, mode = 0.5, 0.30, "cautious"
+    elif fast is True:
+        speed, clearance, mode = 1.0, 0.10, "standard"
     else:
-        speed = 0.7
-        clearance = 0.15
-        mode = "standard"
+        speed, clearance, mode = 0.7, 0.15, "standard"
 
     return {
         "status": "SUCCESS",
+        "stop_requested": False,
         "speed_cap_mps": speed,
         "clearance_margin_m": clearance,
         "door_mode": mode,
@@ -165,8 +200,11 @@ def compile_voice_command(
     """
     Translates user spoken voice commands into bounded configuration parameters.
     The deterministic safety layer serves as final authority: clamps strictly enforce
-    speed_cap_mps in [0.2, 1.0], clearance_margin_m in [0.05, 0.50], and valid door_mode.
+    speed_cap_mps in [0.2, 1.0] (0.0 for a stop request, which is decided locally), clearance_margin_m in [0.05, 0.50], and valid door_mode.
     """
+    if _stop_requested(text):
+        return _stop_response()
+
     t0 = time.time()
     active_key = get_api_key(api_key)
     active_base_url = (base_url or DEFAULT_NEBIUS_BASE_URL).rstrip("/")
@@ -219,6 +257,8 @@ def compile_voice_command(
         speed_cap = float(core.clamp(round(raw_speed, 2), 0.2, 1.0))
 
         raw_margin = float(parsed.get("clearance_margin_m", 0.15))
+        if math.isnan(raw_margin):
+            raw_margin = 0.50
         clearance_margin = float(core.clamp(round(raw_margin, 2), 0.05, 0.50))
 
         door_mode = str(parsed.get("door_mode", "standard")).lower().strip()
@@ -230,6 +270,7 @@ def compile_voice_command(
 
         return {
             "status": "SUCCESS",
+            "stop_requested": False,
             "speed_cap_mps": speed_cap,
             "clearance_margin_m": clearance_margin,
             "door_mode": door_mode,
@@ -256,26 +297,29 @@ def compile_voice_command(
 def _fallback_narrate_incident(event: Dict[str, Any]) -> Dict[str, Any]:
     """Deterministic offline caregiver summary. Labeled strictly as fallback."""
     event_type = str(event.get("event_type", "incident")).lower()
-    clearance = event.get("clearance_m", 0.0)
-    door_w = event.get("door_width_m", 0.91)
-    alpha = event.get("copilot_alpha", 0.0)
-    t = event.get("timestamp_s", 0.0)
+    clearance = event.get("clearance_m", event.get("min_clearance_m"))
+    door_w = event.get("door_width_m")
+    alpha = event.get("copilot_alpha", event.get("alpha"))
+    t = event.get("timestamp_s")
 
-    if event_type == "near_miss":
-        text = (f"At t={t:.1f}s, a near-miss alert occurred ({clearance:.2f}m clearance in a {door_w:.2f}m door). "
-                f"WAYLO increased copilot authority (alpha={alpha:.2f}) and safely guided through.")
-    elif event_type == "collision":
-        text = (f"At t={t:.1f}s, doorway boundary contact was detected. "
-                f"Autonomous emergency braking stopped the chair immediately.")
-    elif event_type == "scrape":
-        text = (f"At t={t:.1f}s, tight doorway passage ({clearance:.2f}m clearance). "
-                f"WAYLO smoothly regulated speed and maintained heading.")
-    elif event_type == "human_rescue":
-        text = (f"At t={t:.1f}s, user regained manual control after assistive intervention.")
-    elif event_type == "assist_engaged":
-        text = (f"At t={t:.1f}s, WAYLO engaged shared-autonomy copilot (alpha={alpha:.2f}) to align with {door_w:.2f}m doorway.")
-    else:
-        text = f"Mobility event '{event_type}' logged safely by WAYLO copilot at t={t:.1f}s."
+    # State only what the event actually contains.
+    when = f"At t={t:.1f}s" if t is not None else "During this trip"
+    facts = []
+    if door_w is not None:
+        facts.append(f"door width {door_w:.2f} m")
+    if clearance is not None:
+        facts.append(f"smallest clearance {clearance:.2f} m")
+    if alpha is not None:
+        facts.append(f"peak assistance {alpha * 100:.0f}%")
+    detail = f" ({', '.join(facts)})" if facts else ""
+    what = {
+        "near_miss": "the chair passed close to an obstacle without contact",
+        "collision": "the chair made contact with a boundary and stopped",
+        "scrape": "the chair passed with almost no clearance and may have brushed the frame",
+        "human_rescue": "the driver or a caregiver took over manual control",
+        "assist_engaged": "steering assistance engaged",
+    }.get(event_type, f"a '{event_type.replace('_', ' ')}' event was recorded")
+    text = f"{when}, {what}{detail}."
 
     return {
         "status": "SUCCESS",
@@ -284,6 +328,10 @@ def _fallback_narrate_incident(event: Dict[str, Any]) -> Dict[str, Any]:
         "source": "fallback",
         "model": None
     }
+
+
+_NARRATION_FIELDS = {"timestamp_s", "door_width_m", "clearance_m", "min_clearance_m", "copilot_alpha",
+                     "alpha", "speed_mps", "peak_risk", "duration_s", "aeb_triggered"}
 
 
 def narrate_incident(
@@ -300,10 +348,12 @@ def narrate_incident(
     active_key = get_api_key(api_key)
     active_base_url = (base_url or DEFAULT_NEBIUS_BASE_URL).rstrip("/")
 
-    # Sanitize payload: strip any raw array or large structure
+    # Allow-list: only these scalar fields may leave the device. Health descriptions, free text,
+    # arrays and anything unrecognised are dropped.
     clean_event = {
         k: v for k, v in sanitized_event.items()
-        if not isinstance(v, (np.ndarray, list, dict)) or (isinstance(v, list) and len(v) < 10)
+        if (k == "event_type" and isinstance(v, str))
+        or (k in _NARRATION_FIELDS and isinstance(v, (int, float)))
     }
 
     if not active_key:
@@ -393,8 +443,8 @@ def simulate_spatial_inference(
 
     if "corridor" in intent_norm:
         rad = math.radians(steering_deg)
-        left_clearance = max(0.08, round(0.40 - (rad * 0.4), 2))
-        right_clearance = max(0.08, round(0.40 + (rad * 0.4), 2))
+        left_clearance = max(0.08, round(0.40 + (rad * 0.4), 2))
+        right_clearance = max(0.08, round(0.40 - (rad * 0.4), 2))
         correction = -steering_deg
         hazard_risk = min(90, max(5, int(abs(steering_deg) * 1.8)))
         emergency_stop = hazard_risk > 75
@@ -406,8 +456,8 @@ def simulate_spatial_inference(
         )
 
     elif "table" in intent_norm or "dock" in intent_norm:
-        left_clearance = round(max(0.15, 0.35 - (steering_deg * 0.005)), 2)
-        right_clearance = round(max(0.15, 0.35 + (steering_deg * 0.005)), 2)
+        left_clearance = round(max(0.15, 0.35 + (steering_deg * 0.005)), 2)
+        right_clearance = round(max(0.15, 0.35 - (steering_deg * 0.005)), 2)
         correction = -steering_deg
         hazard_risk = min(80, max(10, int(abs(steering_deg) * 1.2 + (speed_mps * 20))))
         emergency_stop = False
@@ -436,18 +486,18 @@ def simulate_spatial_inference(
         if steering_deg == 0.0:
             left_clearance = 0.42
             right_clearance = 0.38
-            correction = 8.5
+            correction = 0.0
             hazard_risk = 12
             emergency_stop = False
             recommended_vel = 0.7
             dist_to_hazard = 3.5
             summary = (
-                "Doorway detected. Target clear opening aligned with 8.5° steering correction "
-                "(0.42m left, 0.38m right clearance). Safe clearance maintained."
+                "Doorway detected. Target clear opening aligned with the current heading; "
+                "no steering correction needed."
             )
         else:
-            left_clearance = round(max(0.10, 0.42 - (steering_deg * 0.008)), 2)
-            right_clearance = round(max(0.10, 0.38 + (steering_deg * 0.008)), 2)
+            left_clearance = round(max(0.10, 0.42 + (steering_deg * 0.008)), 2)
+            right_clearance = round(max(0.10, 0.38 - (steering_deg * 0.008)), 2)
             correction = -steering_deg
             hazard_risk = min(85, max(8, int(abs(steering_deg) * 1.4)))
             emergency_stop = hazard_risk > 70

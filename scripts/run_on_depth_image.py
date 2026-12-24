@@ -107,22 +107,22 @@ def run_pipeline(input_path: str | None = None, rgb_path: str | None = None) -> 
 
 def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[str, Any]:
     """
-    Audit requirement 7: Evaluate perception pipeline on 20 real indoor depth frames containing doors.
+    Audit requirement 7: Evaluate perception pipeline on 20 simulator-rendered (AI2-THOR) indoor depth frames.
     Reports doorway detection rate, width accuracy, and limitations on oblique angles.
     """
     bench_path = Path(benchmark_dir)
     bench_path.mkdir(parents=True, exist_ok=True)
 
-    # Frame list (20 real indoor depth frames)
+    # Frame list (20 simulator-rendered indoor depth frames)
     frames = [f"{i:06d}.png" for i in range(20)]
     base_url = "https://huggingface.co/datasets/leggedrobotics/funthor-dataset/resolve/main/FloorPlan1_physics/dataset/depth/"
 
     print("\n" + "=" * 90)
-    print("  REAL INDOOR DEPTH DATASET BENCHMARK (ETH Zurich FunThor / AI2-THOR)")
-    print("  Evaluating 20 real indoor depth frames with doorway architectural apertures")
+    print("  SYNTHETIC INDOOR DEPTH BENCHMARK (ETH Zurich FunThor, rendered in AI2-THOR)")
+    print("  20 frames. Door presence and width are NOT labelled; errors assume a nominal 0.90 m door.")
     print("=" * 90)
 
-    # Ground truth nominal doorway width is 0.90m (standard interior residential doorway)
+    # Assumed nominal doorway width. The dataset frames carry no per-frame width label.
     NOMINAL_WIDTH_M = 0.90
     frame_results: List[Dict[str, Any]] = []
 
@@ -163,7 +163,8 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
     mean_abs_error = float(np.mean(detected_errors)) if detected_errors else 0.0
     median_abs_error = float(np.median(detected_errors)) if detected_errors else 0.0
 
-    # Frames facing doorway within normal approach corridor (|angle| < 90 deg and width between 0.6m and 1.3m)
+    # Frames whose ESTIMATED width is plausible (0.6-1.3 m). This selects on the output, so its
+    # error is optimistic; report it only next to the all-frames error.
     canonical_frames = [
         r for r in frame_results
         if r["detected"] and 0.60 <= r["width_m"] <= 1.30
@@ -173,17 +174,19 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
 
     benchmark_summary = {
         "dataset": "ETHZ Legged Robotics FunThor Indoor Depth Dataset",
-        "sensor": "16-bit millimeter indoor depth camera",
+        "sensor": "AI2-THOR simulator, 16-bit millimeter depth (not a physical camera)",
         "total_frames": len(frame_results),
         "detected_count": detected_count,
         "detection_rate": round(detection_rate, 4),
         "nominal_ground_truth_width_m": NOMINAL_WIDTH_M,
         "overall_mean_abs_width_error_m": round(mean_abs_error, 4),
+        "overall_max_abs_width_error_m": round(max(detected_errors), 4) if detected_errors else 0.0,
         "overall_median_abs_width_error_m": round(median_abs_error, 4),
         "canonical_approach_frames_count": len(canonical_frames),
         "canonical_approach_mae_m": round(canonical_mae, 4),
         "limitations": [
-            "Glancing / oblique approach angles (>80 deg) cause extreme perspective foreshortening of door jambs.",
+            "Frames are simulator renders without door labels: detection counts are not recall, and width errors are against an assumed 0.90 m.",
+            "Glancing / oblique approach angles cause extreme perspective foreshortening of door jambs.",
             "Partial occlusion of a jamb by adjacent room partition leads to aperture width underestimation (e.g. 0.05m-0.45m).",
             "Wide open archways / multi-room partitions are reported as wide apertures (>1.5m)."
         ],
@@ -209,9 +212,9 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
 
     print("\nBENCHMARK METRICS SUMMARY:")
     print(f"  Total Frames Evaluated     : {len(frame_results)}")
-    print(f"  Doorway Detection Rate     : {detected_count}/{len(frame_results)} ({detection_rate*100:.1f}%)")
+    print(f"  Aperture Reported          : {detected_count}/{len(frame_results)} ({detection_rate*100:.1f}%)")
     print(f"  Overall Mean Width Error   : {mean_abs_error:.3f} m (Median: {median_abs_error:.3f} m)")
-    print(f"  Direct Approach MAE        : {canonical_mae:.3f} m across {len(canonical_frames)} approach frames")
+    print(f"  Plausible-width subset MAE : {canonical_mae:.3f} m across {len(canonical_frames)} frames (optimistic)")
     print(f"  Saved Results              : {summary_path}\n")
 
     return benchmark_summary
@@ -221,7 +224,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run WAYLO Privacy Pipeline on Depth Image")
     parser.add_argument("--input", type=str, default=None, help="Path to .npy or 16-bit PNG depth file")
     parser.add_argument("--rgb", type=str, default=None, help="Path to optional RGB file to test discarding")
-    parser.add_argument("--benchmark", action="store_true", help="Run benchmark across 20 real indoor depth frames")
+    parser.add_argument("--benchmark", action="store_true", help="Run benchmark across 20 simulator-rendered depth frames")
     args = parser.parse_args()
 
     if args.benchmark:

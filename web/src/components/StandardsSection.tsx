@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Globe, ExternalLink, Bookmark, ArrowUpRight, AlertCircle } from 'lucide-react'
+import { Globe, Bookmark, ArrowUpRight, AlertCircle } from 'lucide-react'
 import { api } from '../api/client'
 import type { AccessibilityStandardResponse } from '../types'
 
@@ -16,10 +16,10 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
   const regions = [
     { code: 'US', label: 'United States (ADA 2010)' },
     { code: 'UK', label: 'United Kingdom (BS 8300)' },
-    { code: 'EU', label: 'European Union (EN 301 549)' },
+    { code: 'EU', label: 'European Union (EN 17210)' },
     { code: 'Canada', label: 'Canada (CSA B651)' },
     { code: 'Australia', label: 'Australia (AS 1428.1)' },
-    { code: 'Japan', label: 'Japan (Barrier-Free Act)' },
+    { code: 'GLOBAL', label: 'International (ISO 21542)' },
   ]
 
   const fetchStandard = async (region: string) => {
@@ -39,7 +39,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
     fetchStandard(selectedRegion)
   }, [selectedRegion])
 
-  const isLive = data?.source === 'tavily_search'
+  const isLive = data?.source === 'tavily_search_api'
 
   return (
     <section id="standards" className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,7 +55,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
               Real-World Doorway <span className="marker-highlight">Standards</span>
             </h2>
             <p className="text-base text-[#5B6B63] mt-1 max-w-2xl">
-              Cross-referenced against global regulatory baselines via Tavily live search. Benchmark how WAYLO performs against mandatory door clearances.
+              Door widths from a built-in catalog, or from a live web search when a Tavily key is set. Try any width in the simulator.
             </p>
           </div>
 
@@ -90,12 +90,11 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
             Querying accessibility regulatory database...
           </div>
         ) : data ? (() => {
-          const minWidth = data.min_doorway_width_m ?? data.door_width_min_m ?? data.standard_specs?.doorway?.min_width_meters ?? 0.813
-          const recClearance = data.clearance_recommended_m ?? (minWidth + 0.05)
-          const standardCode = data.standard_code ?? data.standard_specs?.doorway?.standard_code ?? `${selectedRegion} Accessibility Standard`
-          const title = data.title ?? `Doorway Dimension Mandate (${data.region || selectedRegion})`
-          const content = data.content ?? data.standards_context ?? data.standard_specs?.doorway?.guideline ?? 'Door opening clearance required for standard accessibility.'
-          const sourceUrl = data.url || 'https://www.ada.gov'
+          const minWidth = data.min_doorway_width_m
+          const recClearance = minWidth + 0.05
+          const standardCode = data.standard_code
+          const title = `Minimum clear doorway width: ${data.region_name}`
+          const content = data.standards_context
 
           return (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -116,12 +115,12 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
                     }`}
                   >
                     <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
-                    <span>{isLive ? 'Live (Tavily search)' : 'Cached fallback'}</span>
+                    <span>{isLive ? 'Live web extract (unverified)' : 'Cached fallback'}</span>
                   </span>
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#5B6B63] uppercase font-semibold">Statutory Minimum Width</p>
+                  <p className="text-xs text-[#5B6B63] uppercase font-semibold">Minimum Clear Width</p>
                   <div className="flex items-baseline gap-2 mt-1">
                     <span className="text-4xl font-extrabold text-[#17352B] tracking-tight font-mono">
                       {minWidth.toFixed(3)} m
@@ -133,7 +132,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
                 </div>
 
                 <div>
-                  <p className="text-xs text-[#5B6B63] uppercase font-semibold">Recommended Comfortable Clearance</p>
+                  <p className="text-xs text-[#5B6B63] uppercase font-semibold">Minimum plus 5 cm</p>
                   <p className="text-xl font-bold text-[#14201B] font-mono mt-0.5">
                     {recClearance.toFixed(2)} m
                   </p>
@@ -162,18 +161,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-[#5B6B63] pt-2">
-                  <span>Jurisdiction: {data.region || selectedRegion} regulatory baseline</span>
-                  {sourceUrl && (
-                    <a
-                      href={sourceUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[#17352B] hover:underline font-semibold flex items-center gap-1 min-h-[36px]"
-                    >
-                      <span>Official Standard Source</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
+                  <span>Check the published standard before relying on this value.</span>
                 </div>
               </div>
             </div>

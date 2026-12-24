@@ -50,96 +50,62 @@ export interface ClosedLoopResponse {
   waylo: SimulationConditionResult
 }
 
-export interface PerceptionScanResponse {
-  chair: { x: number; y: number; heading: number }
-  doorway: {
-    left_post: [number, number]
-    right_post: [number, number]
-    center: [number, number]
-    width: number
-    normal: [number, number]
-  } | null
-  ranges: number[]
-  door_y: number
-}
-
 export interface VoiceCommandResponse {
+  stop_requested?: boolean
   speed_cap_mps: number
   clearance_margin_m: number
   door_mode: string
   intent_summary: string
   source: string
-  model: string
+  model: string | null
 }
 
 export interface IncidentNarrationResponse {
-  summary: string
+  event_type: string
+  narrative: string
   source: string
-  model: string
+  model: string | null
 }
 
 export interface AuditCall {
-  timestamp: string
-  model: string
-  call_type: string
-  latency_s: number
-  tokens_estimated: number
+  timestamp: number // Unix seconds
+  task: string
+  model: string | null
+  latency_ms: number
+  tokens: { prompt_tokens: number; completion_tokens: number; total_tokens: number }
   source: string
-  input_excerpt: string
-  output_excerpt: string
+  status: string
 }
 
 export interface NebiusAuditResponse {
   status: string
   total_calls: number
-  token_factory_verified: boolean
   calls: AuditCall[]
 }
 
 export interface LedgerMetricsResponse {
   independence_ratio: number
-  near_misses_avoided?: number
-  scrapes_recorded?: number
-  collisions_recorded?: number
-  estimated_repair_cost_avoided_usd?: number
-  event_counts?: {
-    assist_engaged?: number
-    near_miss?: number
-    scrape?: number
-    collision?: number
-    human_rescue?: number
-  }
-  privacy_audit?: {
-    images_stored: number
-    cloud_telemetry_in_loop: number
-    local_control_hz: number
-    cloud_audit_isolated: boolean
-  }
-  cost_avoidance?: {
-    estimated_dollars: number
-    formula: string
-    label: string
+  total_operating_time_s: number
+  assisted_time_s: number
+  corrections_saved: number
+  total_events_logged: number
+  estimated_repair_cost_avoided_usd: number
+  event_counts: {
+    assist_engaged: number
+    near_miss: number
+    scrape: number
+    collision: number
+    human_rescue: number
   }
 }
 
 export interface AccessibilityStandardResponse {
   region: string
-  door_width_min_m?: number
-  min_doorway_width_m?: number
-  clearance_recommended_m?: number
+  region_name: string
+  standard_code: string
+  min_doorway_width_m: number
   source: string
-  title?: string
-  url?: string
-  content?: string
-  standard_code?: string
-  standards_context?: string
-  standard_specs?: {
-    doorway?: {
-      min_width_meters?: number
-      standard_code?: string
-      guideline?: string
-    }
-  }
+  standards_context: string
 }
 
 export interface ConditionStats {
@@ -184,16 +150,31 @@ export interface MonteCarloSummaryResponse {
     corrective: ConditionStats
     waylo: ConditionStats
   }>
+  waylo_failure_cases: {
+    count: number
+    failure_rate: number
+    cases: WayloFailureCase[]
+  }
+}
+
+export interface WayloFailureCase {
+  trial_id: number
+  door_width_m: number
+  drift_deg: number
+  speed_mps: number
+  collision: boolean
+  min_clearance_m: number | null
+  aeb_triggered: boolean
+  reason: string
 }
 
 export interface SensitivityRow {
-  sweep_param: string
-  sweep_value: string
+  parameter: string
+  param_value: string
   condition: string
   collision_rate: string
   pass_rate: string
-  min_clearance_mean: string
-  notes: string
+  min_clearance_passed_mean: string
 }
 
 export interface SensitivitySweepResponse {
@@ -202,21 +183,121 @@ export interface SensitivitySweepResponse {
 }
 
 export interface DepthBenchmarkFrame {
-  frame_index: number
-  file_name: string
+  frame_idx: number
+  filename: string
   detected: boolean
-  door_width_est_m: number | null
-  ground_truth_width_m: number
-  error_m: number | null
-  confidence: number
-  notes: string
+  width_m: number
+  width_error_m: number | null
 }
 
 export interface DepthBenchmarkResponse {
+  sensor: string
   total_frames: number
   detected_count: number
-  failed_frames: number[]
-  mean_door_width_error_m: number
-  max_door_width_error_m: number
+  nominal_ground_truth_width_m: number
+  overall_mean_abs_width_error_m: number
+  overall_max_abs_width_error_m: number
+  limitations: string[]
   frames: DepthBenchmarkFrame[]
+}
+
+export type PhysicsManeuver = 'straight_stop' | 'turn' | 'spin'
+export type ChairSize = 'compact' | 'standard' | 'wide'
+
+export interface PhysicsRequest {
+  maneuver: PhysicsManeuver
+  chair: ChairSize
+  speed_mps: number
+  yaw_rate: number
+  slope_deg: number
+  friction: number
+}
+
+export interface PhysicsSpec {
+  label: string
+  width: number
+  length: number
+  track: number
+  total_mass: number
+  wheel_radius: number
+  wheel_width: number
+  axle_offset: number
+  caster_radius: number
+  caster_trail: number
+  caster_x: number
+  caster_y: number
+}
+
+export interface PhysicsFrame {
+  t: number
+  x: number
+  y: number
+  z: number
+  heading_rad: number // clockwise from +y
+  pitch_deg: number
+  v: number
+  slip_mps: number
+  caster_left_deg: number
+  caster_right_deg: number
+}
+
+export interface PhysicsResponse {
+  spec: PhysicsSpec
+  settings: { speed_mps: number; yaw_rate: number; slope_deg: number; friction: number }
+  checks: { quantity: string; unit: string; expected: number; measured: number; error_pct: number }[]
+  summary: { duration_s: number; max_tilt_deg: number; tipped: boolean; max_slip_mps: number; stopped: boolean }
+  frames: PhysicsFrame[]
+}
+
+export type Point = [number, number]
+
+export interface World {
+  id: string
+  label: string
+  description: string
+  bounds: [number, number, number, number] // x min, y min, x max, y max
+  route: Point[]
+  wall_parts: [Point, Point][]
+  doors: { name: string; width: number }[]
+  boxes: { name: string; center: Point; size: [number, number, number]; base: number; drivable: boolean; glass: boolean }[]
+  ramps: { name: string; start: Point; end: Point; width: number; rise: number; slope_deg: number }[]
+  people: { name: string }[]
+}
+
+export interface WorldRunRequest {
+  world_id: string
+  chair: ChairSize
+  seed: number
+  sensor_fault: SensorFault
+}
+
+export type SensorFault = 'none' | 'lidar_dead' | 'lidar_dirty' | 'lidar_frozen' | 'camera_dead' | 'camera_noisy'
+
+export interface SensorReading {
+  t: number
+  lidar: Point[]
+  depth: string // base64, one byte per pixel, bottom row first: 0 no reading, 1-254 distance, 255 nothing in range
+  problems: { lidar: string[]; camera: string[] }
+}
+
+export interface WorldSensors {
+  depth_picture: { columns: number; rows: number; max_range: number }
+  readings: SensorReading[]
+  doors: { name: string; true_width: number; lidar_width: number | null; camera_width: number | null }[]
+}
+
+export interface WorldFrame extends PhysicsFrame {
+  people: Point[]
+}
+
+export interface WorldRunResponse {
+  world_id: string
+  chair: ChairSize
+  seed: number
+  outcome: 'arrived' | 'contact' | 'tipped' | 'timeout'
+  contact: { object: string; t: number; speed_mps: number } | null
+  spec: PhysicsSpec
+  summary: { duration_s: number; distance_m: number; route_m: number; max_tilt_deg: number; max_slip_mps: number }
+  sensors: WorldSensors
+  frames: WorldFrame[]
 }

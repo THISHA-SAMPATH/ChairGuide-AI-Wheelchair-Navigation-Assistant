@@ -1,0 +1,85 @@
+{
+ "id": "lift",
+ "label": "Lift",
+ "description": "A lobby and a lift car 1.1 m wide and 1.4 m deep with a 90 cm door and a 1 cm step.",
+ "bounds": [-2, 0, 2, 6],
+ "start": {
+  "x": -0.6,
+  "y": 0.9,
+  "heading_deg": 0
+ },
+ "speed_mps": 0.4,
+ "route": [
+  [-0.5, 1.5],
+  [0, 2.5],
+  [0, 4.25]
+ ],
+ "walls": [
+  {
+   "name": "lobby wall",
+   "start": [-2, 0],
+   "end": [2, 0],
+   "doors": []
+  },
+  {
+   "name": "lobby left wall",
+   "start": [-2, 0],
+   "end": [-2, 3.7],
+   "doors": []
+  },
+  {
+   "name": "lobby right wall",
+   "start": [2, 0],
+   "end": [2, 3.7],
+   "doors": []
+  },
+  {
+   "name": "lift front wall",
+   "start": [-2, 3.7],
+   "end": [2, 3.7],
+   "doors": [
+    {
+     "name": "lift door",
+     "at": 1.55,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "name": "lift left wall",
+   "start": [-0.6, 3.7],
+   "end": [-0.6, 5.2],
+   "doors": []
+  },
+  {
+   "name": "lift right wall",
+   "start": [0.6, 3.7],
+   "end": [0.6, 5.2],
+   "doors": []
+  },
+  {
+   "name": "lift back wall",
+   "start": [-0.6, 5.2],
+   "end": [0.6, 5.2],
+   "doors": []
+  }
+ ],
+ "boxes": [
+  {
+   "name": "lift floor",
+   "center": [0, 4.425],
+   "size": [1.1, 1.45, 0.01],
+   "base": 0,
+   "drivable": true
+  },
+  {
+   "name": "lobby plant",
+   "center": [1.5, 3.2],
+   "size": [0.4, 0.4, 1.0],
+   "base": 0.0,
+   "drivable": false
+  }
+ ],
+ "ramps": [],
+ "people": []
+}

@@ -1,0 +1,102 @@
+{
+ "id": "office_corridor",
+ "label": "Office corridor with people",
+ "description": "A 1.8 m corridor with a right-angle corner, a side door and two people who do not give way.",
+ "bounds": [0, 0, 9, 9],
+ "start": {
+  "x": 1.15,
+  "y": 0.9,
+  "heading_deg": 0
+ },
+ "speed_mps": 0.7,
+ "route": [
+  [1.15, 6.6],
+  [1.15, 6.85],
+  [1.187, 7.135],
+  [1.297, 7.4],
+  [1.472, 7.628],
+  [1.7, 7.803],
+  [1.965, 7.913],
+  [2.25, 7.95],
+  [7.8, 7.95]
+ ],
+ "walls": [
+  {
+   "name": "entrance wall",
+   "start": [0.1, 0],
+   "end": [1.9, 0],
+   "doors": []
+  },
+  {
+   "name": "left wall",
+   "start": [0.1, 0],
+   "end": [0.1, 8.9],
+   "doors": []
+  },
+  {
+   "name": "far wall",
+   "start": [0.1, 8.9],
+   "end": [9, 8.9],
+   "doors": []
+  },
+  {
+   "name": "inner wall",
+   "start": [1.9, 0],
+   "end": [1.9, 7.1],
+   "doors": []
+  },
+  {
+   "name": "inner corner wall",
+   "start": [1.9, 7.1],
+   "end": [9, 7.1],
+   "doors": [
+    {
+     "name": "side door",
+     "at": 4.05,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "name": "end wall",
+   "start": [9, 7.1],
+   "end": [9, 8.9],
+   "doors": []
+  }
+ ],
+ "boxes": [
+  {
+   "name": "water cooler",
+   "center": [1.72, 3.0],
+   "size": [0.25, 0.3, 1.1],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "plant",
+   "center": [4.6, 7.35],
+   "size": [0.3, 0.3, 1.0],
+   "base": 0.0,
+   "drivable": false
+  }
+ ],
+ "ramps": [],
+ "people": [
+  {
+   "name": "person walking",
+   "path": [
+    [0.42, 8.0],
+    [0.42, 1.2]
+   ],
+   "speed_mps": 0.9
+  },
+  {
+   "name": "person crossing",
+   "path": [
+    [6.4, 4.6],
+    [6.4, 8.5]
+   ],
+   "speed_mps": 0.5
+  }
+ ]
+}

@@ -35,7 +35,6 @@ export const CaregiverDashboard: React.FC = () => {
           speed_mps: 0.85,
           min_clearance_m: 0.07,
           alpha: 0.65,
-          user_profile: 'Hand tremor 2.5 deg with 14 deg rightward heading drift',
         }).catch(() => null),
         api.getNebiusAudit().catch(() => null),
       ])
@@ -63,7 +62,6 @@ export const CaregiverDashboard: React.FC = () => {
         speed_mps: 0.75,
         min_clearance_m: 0.08,
         alpha: 0.52,
-        user_profile: 'Tremor 3.0 deg, 0.85m doorway',
       })
       setNarration(res)
       // Refresh audit log as well
@@ -75,6 +73,8 @@ export const CaregiverDashboard: React.FC = () => {
       setNarrating(false)
     }
   }
+
+  const hasRuns = metrics !== null && metrics.total_operating_time_s > 0
 
   return (
     <section id="ledger" className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -90,7 +90,7 @@ export const CaregiverDashboard: React.FC = () => {
               Caregiver Insight <span className="marker-highlight">Ledger</span>
             </h2>
             <p className="text-base text-[#5B6B63] mt-1 max-w-2xl">
-              Transparent telemetry designed for peace of mind. Quantifies user autonomy, avoided frame strikes, and privacy receipts.
+              Totals from the simulated runs on this server since it started. No real wheelchair data.
             </p>
           </div>
 
@@ -122,24 +122,24 @@ export const CaregiverDashboard: React.FC = () => {
               <TrendingUp className="w-4 h-4 text-[#1F7A4D]" />
             </div>
             <p className="text-4xl font-extrabold text-[#17352B] tracking-tight">
-              {metrics ? `${(metrics.independence_ratio * 100).toFixed(0)}%` : '85%'}
+              {hasRuns ? `${(metrics.independence_ratio * 100).toFixed(0)}%` : '—'}
             </p>
             <p className="text-xs text-[#5B6B63]">
-              User steering authority maintained throughout transit (blend α = 0 outside doorways)
+              {hasRuns ? 'Share of simulated driving time with assistance below 10%' : 'Run a simulation, then refresh'}
             </p>
           </div>
 
           {/* Near-Misses Avoided */}
           <div className="p-6 rounded-2xl bg-[#F4F2EC] border border-[#14201B]/5 space-y-2">
             <div className="flex justify-between items-center text-xs font-semibold text-[#5B6B63] uppercase">
-              <span>Near-Misses Avoided</span>
+              <span>Near-Misses Recorded</span>
               <ShieldCheck className="w-4 h-4 text-[#17352B]" />
             </div>
             <p className="text-4xl font-extrabold text-[#17352B] tracking-tight">
-              {metrics ? ((metrics as any).event_counts?.near_miss ?? metrics.near_misses_avoided ?? 18) : 18}
+              {metrics ? metrics.event_counts.near_miss : '—'}
             </p>
             <p className="text-xs text-[#5B6B63]">
-              Dynamic window nudges when heading aligned directly toward door frame
+              Passes with less than 15 cm clearance and no contact
             </p>
           </div>
 
@@ -150,33 +150,29 @@ export const CaregiverDashboard: React.FC = () => {
               <AlertTriangle className="w-4 h-4 text-[#1F7A4D]" />
             </div>
             <p className="text-4xl font-extrabold text-[#1F7A4D] tracking-tight">
-              {metrics ? ((metrics as any).event_counts?.scrape ?? metrics.scrapes_recorded ?? 0) : 0}
+              {metrics ? metrics.event_counts.scrape : '—'}
             </p>
             <p className="text-xs text-[#5B6B63]">
-              Zero door jamb contact during safe assisted operations
+              Passes with less than 4 cm clearance
             </p>
           </div>
 
           {/* Repair Cost Avoided */}
           <div className="p-6 rounded-2xl bg-[#F4F2EC] border border-[#14201B]/5 space-y-2">
             <div className="flex justify-between items-center text-xs font-semibold text-[#5B6B63] uppercase">
-              <span>Cost Avoided</span>
+              <span>Modeled Cost Avoided</span>
               <DollarSign className="w-4 h-4 text-[#F26B3A]" />
             </div>
             <p className="text-4xl font-extrabold text-[#14201B] tracking-tight">
-              ${metrics
-                ? (metrics.cost_avoidance?.estimated_dollars ??
-                   (metrics as any).estimated_repair_cost_avoided_usd ??
-                   1420).toLocaleString()
-                : '1,420'}
+              {metrics ? `$${metrics.estimated_repair_cost_avoided_usd.toLocaleString()}` : '—'}
             </p>
             <div className="flex items-center gap-1.5">
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F26B3A]/10 text-[#F26B3A] uppercase tracking-wide">
-                {metrics ? (metrics.cost_avoidance?.label ?? 'assumption-based') : 'assumption-based'}
+                assumption-based
               </span>
             </div>
             <p className="text-[11px] text-[#5B6B63]">
-              Based on drywall repair & wheelchair caster alignment industry estimates
+              Simulated runs times assumed repair prices. Not real savings.
             </p>
           </div>
         </div>
@@ -187,28 +183,28 @@ export const CaregiverDashboard: React.FC = () => {
           <div className="lg:col-span-5 p-6 rounded-2xl bg-[#17352B] text-white space-y-4">
             <div className="flex items-center gap-2">
               <Lock className="w-5 h-5 text-[#E3F26D]" />
-              <h3 className="font-bold text-lg text-white">Cryptographic Privacy Receipt</h3>
+              <h3 className="font-bold text-lg text-white">Privacy by Design</h3>
             </div>
             <p className="text-xs text-white/80 leading-relaxed">
-              Real-time control decisions operate completely locally on 50 Hz range vectors. No imagery or telemetry leaves the wheelchair in the control loop.
+              How the prototype is built. These are design properties, not live measurements from a wheelchair.
             </p>
 
             <div className="space-y-3 pt-2 text-xs">
               <div className="p-3 rounded-xl bg-white/10 flex justify-between items-center">
-                <span>Images written to local disk:</span>
-                <span className="font-mono font-bold text-[#E3F26D]">0 images</span>
+                <span>Depth or RGB images saved by the pipeline:</span>
+                <span className="font-mono font-bold text-[#E3F26D]">None</span>
               </div>
               <div className="p-3 rounded-xl bg-white/10 flex justify-between items-center">
-                <span>Video streams sent to cloud:</span>
-                <span className="font-mono font-bold text-[#E3F26D]">0 bytes</span>
+                <span>Images sent to cloud:</span>
+                <span className="font-mono font-bold text-[#E3F26D]">None</span>
               </div>
               <div className="p-3 rounded-xl bg-white/10 flex justify-between items-center">
-                <span>Control loop latency overhead:</span>
-                <span className="font-mono font-bold text-[#E3F26D]">0.0 ms (local 50Hz)</span>
+                <span>Cloud calls inside the control loop:</span>
+                <span className="font-mono font-bold text-[#E3F26D]">None</span>
               </div>
               <div className="p-3 rounded-xl bg-white/10 flex justify-between items-center">
-                <span>Cloud audit isolation:</span>
-                <span className="font-mono font-bold text-[#E3F26D]">Asynchronous / Non-blocking</span>
+                <span>Sent for incident summaries:</span>
+                <span className="font-mono font-bold text-[#E3F26D]">Numeric event fields only</span>
               </div>
             </div>
           </div>
@@ -231,19 +227,17 @@ export const CaregiverDashboard: React.FC = () => {
             </div>
 
             <p className="text-xs text-[#5B6B63]">
-              Compiled by NVIDIA Nemotron on Nebius Token Factory for family & caregiver review:
+              {narration?.source === 'nebius_cloud'
+                ? 'Example event, written by NVIDIA Nemotron on Nebius Token Factory:'
+                : 'Example event, written by the offline template (no cloud model used):'}
             </p>
 
             <div className="p-5 rounded-xl bg-white border border-[#14201B]/10 text-sm text-[#14201B] leading-relaxed shadow-sm font-sans">
-              {narration ? (
-                narration.summary
-              ) : (
-                'The wheelchair approached an 0.85 m doorway with a 14-degree rightward drift and hand tremor. WAYLO smoothly blended steering authority up to 65%, gently aligning the chair through the center of the opening without stopping. The transit cleared both doorposts by at least 7 cm, preventing frame impact while preserving the driver’s continuous forward intent.'
-              )}
+              {narration ? narration.narrative : 'No summary available. Check that the backend is running.'}
             </div>
 
             <div className="flex flex-wrap items-center justify-between text-xs text-[#5B6B63] pt-2">
-              <span>Model: {narration ? narration.model : 'nvidia/nemotron-mini-4b-instruct'}</span>
+              <span>Model: {narration?.model ?? 'none (offline template)'}</span>
               <button
                 onClick={() => setShowAuditDrawer(!showAuditDrawer)}
                 className="text-[#17352B] hover:underline font-semibold flex items-center gap-1"
@@ -282,13 +276,13 @@ export const CaregiverDashboard: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {auditLog.calls.slice(0, 5).map((call, idx) => (
+                    {auditLog.calls.slice(-5).reverse().map((call, idx) => (
                       <tr key={idx} className="border-b border-white/5 hover:bg-white/5">
-                        <td className="py-2.5 pr-4 text-white/70">{call.timestamp.slice(11, 19)}</td>
-                        <td className="py-2.5 pr-4 text-[#E3F26D] font-semibold">{call.call_type}</td>
-                        <td className="py-2.5 pr-4">{call.model}</td>
-                        <td className="py-2.5 pr-4 text-[#F26B3A]">{call.latency_s.toFixed(3)}s</td>
-                        <td className="py-2.5 pr-4">{call.tokens_estimated}</td>
+                        <td className="py-2.5 pr-4 text-white/70">{new Date(call.timestamp * 1000).toLocaleTimeString()}</td>
+                        <td className="py-2.5 pr-4 text-[#E3F26D] font-semibold">{call.task}</td>
+                        <td className="py-2.5 pr-4">{call.model ?? 'offline'}</td>
+                        <td className="py-2.5 pr-4 text-[#F26B3A]">{call.latency_ms.toFixed(0)} ms</td>
+                        <td className="py-2.5 pr-4">{call.tokens.total_tokens}</td>
                         <td className="py-2.5">
                           <span className="px-2 py-0.5 rounded bg-white/10 text-[10px]">
                             {call.source}

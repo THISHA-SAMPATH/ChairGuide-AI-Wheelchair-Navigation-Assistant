@@ -4,7 +4,7 @@
 
 ## Before you record (5 minutes)
 
-1. Add your key to `.env`, then run `python scripts/verify_nebius.py` and keep its output visible in a terminal window.
+1. Add your key to `.env`, then run `python scripts/test_nebius_audit.py` and keep its output visible in a terminal window.
 2. Start everything with `python run.py` and open `http://localhost:8501`.
 3. Check the sidebar shows **🟢 Nebius Cloud: Connected**, and that a cockpit result says **Nebius AI Cloud (Live Token Factory)**. If it says "Deterministic Physical Sim Engine", the key or model name is wrong.
 4. Close the walkthrough once so you can show it on camera by clicking **❓ How it works**.
@@ -21,7 +21,7 @@
 | 1:25 to 1:45 | Drag the steering slider to 40°, then switch to Tight Corridor and Dock at Table | "More drift gives more help. In the corridor speed is capped, and at the table WAYLO slows the approach." |
 | 1:45 to 2:00 | Open the **🚪 Closed-Loop Doorway Run** tab; drag the time slider so the red chair hits the doorpost while the green one centres, with the LiDAR rays visible | "Same driver, same drift, run twice. Without help the chair hits the doorframe. WAYLO finds the opening in the LiDAR scan and steers through the centre." |
 | 2:00 to 2:15 | Cockpit: Emergency Stop Test (red banner), then the Kinematics tab | "For a sudden obstacle, authority goes to 100 percent and the emergency brake fires. The blend becomes left and right wheel speeds through differential-drive kinematics." |
-| 2:15 to 2:40 | **API Telemetry** tab showing `source: nebius_cloud` and the model name; then the terminal with `verify_nebius.py` output (model list, latency) | "Every decision here comes from NVIDIA Nemotron on Nebius Token Factory through an OpenAI-compatible endpoint. Replies are validated and clamped by a safety layer, and if the cloud is unavailable a deterministic engine takes over." |
+| 2:15 to 2:40 | **API Telemetry** tab showing `source: nebius_cloud` and the model name; then the terminal with `test_nebius_audit.py` output (model list, latency) | "Every decision here comes from NVIDIA Nemotron on Nebius Token Factory through an OpenAI-compatible endpoint. Replies are validated and clamped by a safety layer, and if the cloud is unavailable a deterministic engine takes over." |
 | 2:40 to 2:55 | Swagger page at `localhost:8000/docs` or the MATLAB figure | "The same logic is exposed as a REST API for MATLAB and for future hardware." |
 | 2:55 to 3:00 | End card with repo URL and license | "WAYLO: your world, your way. Code is open source under MIT." |
 

@@ -40,7 +40,7 @@ export const Footer: React.FC = () => {
 
           <div className="flex items-center gap-6">
             <a
-              href="https://github.com"
+              href="https://github.com/THISHA-SAMPATH/ChairGuide-AI-Wheelchair-Navigation-Assistant"
               target="_blank"
               rel="noreferrer"
               className="hover:text-white transition flex items-center gap-1.5"

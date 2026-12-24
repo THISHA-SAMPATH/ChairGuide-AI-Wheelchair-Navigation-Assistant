@@ -15,14 +15,17 @@ import numpy as np
 
 from . import core
 from .core import CHAIR_LENGTH_M, CHAIR_WIDTH_M
-from .perception import (DOOR_Y, WALL_THICKNESS, build_room, detect_gap, front_range,
-                         lidar_scan, side_clearances, update_scenario_geometry)
+from .perception import (DOOR_Y, SENSOR_OFFSET_M, WALL_THICKNESS, build_room, detect_gap, front_range,
+                         lidar_scan, path_ahead, sensor_healthy, side_clearances,
+                         update_scenario_geometry)
 
 DT = 0.02
 START = (0.0, 0.5)
 HEADING_GAIN = 2.5           # first-order heading tracking, 1/s
 ALPHA_TAU_S = 0.25           # smoothing of the authority weight (no chattering handover)
 LOOKAHEAD_M = 0.35           # aim point beyond the door plane
+ODOM_SPEED_ERR = 0.02        # 1-sigma odometry scale error, speed
+ODOM_YAW_ERR = 0.03          # 1-sigma odometry scale error, yaw rate
 ASSIST_GAIN = 3.5            # heading-tracking gain of the powered chair when the copilot steers
 
 
@@ -54,6 +57,35 @@ def door_clearance(room, x, y, phi) -> Optional[float]:
     if not np.any(inside):
         return None
     return float(room.door_width / 2 - np.max(np.abs(p[inside, 0])))
+
+
+def _to_estimated_frame(scan: dict, x: float, y: float, phi: float) -> dict:
+    """Rebuild scan hit points from ranges and bearings using the chair's own pose estimate."""
+    ox, oy = x + SENSOR_OFFSET_M * math.sin(phi), y + SENSOR_OFFSET_M * math.cos(phi)
+    ang = phi + scan["rel_angles"]
+    hits = np.stack([ox + np.sin(ang) * scan["ranges"], oy + np.cos(ang) * scan["ranges"]], axis=1)
+    return {**scan, "hits": hits, "origin": (ox, oy)}
+
+
+def copilot_target(gap: dict, x: float, y: float, phi: float) -> dict:
+    """
+    Copilot proposal for one pose and one detected opening: risk, target authority, heading.
+    Shared by the simulator and the single-step API so both use the same local control law.
+    """
+    dxw, dyw = gap["center_x"] - x, gap["center_y"] - y
+    fwd = dyw * math.cos(phi) + dxw * math.sin(phi)
+    lat = dxw * math.cos(phi) - dyw * math.sin(phi)
+    slack = gap["width"] / 2 - CHAIR_WIDTH_M / 2
+    proximity = core.clamp(1.1 - max(fwd, 0) / 5.0, 0.2, 1.0)
+    risk = 100.0 * proximity * core.clamp(abs(lat) / max(slack, 0.05), 0.0, 1.0)
+    out = {"fwd": fwd, "lat": lat, "risk": risk, "clear_left": slack - lat, "clear_right": slack + lat}
+    if fwd > -0.2:                                  # approaching the door plane
+        alpha = core.compute_alpha(risk, slack - abs(lat))
+        # centring priority: take the authority needed to remove a visible lateral error
+        if fwd < 3.0:
+            alpha = max(alpha, min(1.0, abs(lat) / 0.15) * 0.95)
+        return {**out, "alpha": alpha, "phi": phi + math.atan2(lat, max(fwd + LOOKAHEAD_M, 0.3))}
+    return {**out, "alpha": 0.05, "phi": None}      # through the door: hand back
 
 
 def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: float = 0.85, door_width_m: float = 1.4,
@@ -93,9 +125,16 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
     phi, alpha, v_prev = 0.0, 0.0, speed_mps
     gap_world = None                       # last detected gap (the door is static in the world)
     rec = {k: [] for k in ["t", "x", "y", "phi_deg", "v", "alpha", "risk", "clear_left", "clear_right",
-                           "front_range", "aeb", "gap_width"]}
+                           "front_range", "aeb", "gap_width", "sensor_fault"]}
     collision_t, min_door_clear, x_at_door, stopped = None, None, None, False
     prev_y = y
+
+    # The copilot never sees the true pose. It dead-reckons from its own motion with small seeded
+    # scale errors, and all scan geometry is expressed in that estimated frame.
+    odo_rng = np.random.default_rng([seed, 1])
+    odo_v, odo_w = 1.0 + odo_rng.normal(0.0, ODOM_SPEED_ERR), 1.0 + odo_rng.normal(0.0, ODOM_YAW_ERR)
+    ex, ey, ephi = x, y, phi
+    est_history = []
 
     # Buffer for human visual-motor reaction delay and sensor latency
     history = []
@@ -108,6 +147,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
         t = k * DT
         update_scenario_geometry(room, t)
         history.append((x, y, phi))
+        est_history.append((ex, ey, ephi))
 
         if driver == "uncorrected":
             # Constant drift with hand tremor
@@ -143,6 +183,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
 
         v_user = speed_mps
         risk, clear_l, clear_r, fr, aeb, a_tgt = 0.0, 9.0, 9.0, 9.0, False, 0.0
+        fault = False
 
         if not assist:
             omega = HEADING_GAIN * (phi_user - phi)
@@ -153,46 +194,50 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
             x_s, y_s, phi_s = history[sens_idx]
             scan = lidar_scan(room, x_s, y_s, phi_s,
                               noise_sigma_m=lidar_noise_m, dropout_prob=lidar_dropout_prob, rng=rng)
+            scan = _to_estimated_frame(scan, *est_history[sens_idx])
+            fault = not sensor_healthy(scan)
             fr = front_range(scan)
             clear_l, clear_r = side_clearances(scan)
-            gap = detect_gap(scan, y_s)
+            gap = None if fault else detect_gap(scan, est_history[sens_idx][1])
             if gap:
                 if gap_world is None or abs(gap["center_y"] - gap_world["center_y"]) < 1.0:
                     gap_world = gap
+            phi_cop = phi_user
             if gap_world is not None:
-                dxw, dyw = gap_world["center_x"] - x, gap_world["center_y"] - y
-                fwd = dyw * math.cos(phi) + dxw * math.sin(phi)
-                lat = dxw * math.cos(phi) - dyw * math.sin(phi)
-                slack = gap_world["width"] / 2 - CHAIR_WIDTH_M / 2
-                pred_clear = slack - abs(lat)                      # clearance if heading is held
-                proximity = core.clamp(1.1 - max(fwd, 0) / 5.0, 0.2, 1.0)
-                risk = 100.0 * proximity * core.clamp(abs(lat) / max(slack, 0.05), 0.0, 1.0)
-                if fwd > -0.2:                                      # approaching the door plane
-                    a_tgt = core.compute_alpha(risk, pred_clear)
-                    # centring priority: take the authority needed to remove a visible lateral error
-                    if fwd < 3.0:
-                        a_tgt = max(a_tgt, min(1.0, abs(lat) / 0.15) * 0.95)
-                    phi_cop = phi + math.atan2(lat, max(fwd + LOOKAHEAD_M, 0.3))
-                else:                                               # through the door: hand back
-                    a_tgt = 0.05
-                    phi_cop = phi_user
-            else:
-                phi_cop = phi_user
+                target = copilot_target(gap_world, ex, ey, ephi)
+                risk, a_tgt = target["risk"], target["alpha"]
+                if target["phi"] is not None:
+                    phi_cop = phi + (target["phi"] - ephi)
             alpha += (a_tgt - alpha) * (DT / ALPHA_TAU_S)
             phi_cmd = core.blend(phi_user, phi_cop, alpha)
             omega = ASSIST_GAIN * (phi_cmd - phi)
             v_cop = min(speed_mps, 0.65) if (gap_world is not None and fr < 3.2) else speed_mps
             v = core.blend(v_user, v_cop, alpha)
-            # Autonomous emergency braking from the measured range, independent of alpha
-            if core.aeb_required(v, fr - 0.4 if fr < 9 else None):
-                aeb, v, omega, alpha = True, 0.0, 0.0, 1.0
+            # Autonomous emergency braking over the full swept width, independent of alpha.
+            # The distance is corrected for travel since the (delayed) scan was taken.
+            dist, on_door_wall = path_ahead(scan, gap_world)
+            sx, sy, _ = est_history[sens_idx]
+            dist -= math.hypot(ex - sx, ey - sy)
+            if fault:
+                v, omega, alpha = 0.0, 0.0, 1.0             # blind: controlled stop
+            elif core.aeb_required(v_prev, dist):
+                aeb, v, alpha = True, 0.0, 1.0
+                # Blocked only by the door frame: brake, but keep turning toward the opening.
+                omega = ASSIST_GAIN * (phi_cop - phi) if on_door_wall else 0.0
 
+        # The chair cannot change speed instantly.
+        v = core.clamp(v, v_prev - core.MAX_DECEL_MPS2 * DT, v_prev + core.MAX_ACCEL_MPS2 * DT)
+        v = max(0.0, v)
+        v_prev = v
         omega = core.clamp(omega, -core.MAX_YAW_RATE, core.MAX_YAW_RATE)
         for key, val in zip(rec.keys(), [t, x, y, math.degrees(phi), v, alpha, risk, clear_l, clear_r, fr, aeb,
-                                         gap_world["width"] if gap_world else 0.0]):
+                                         gap_world["width"] if gap_world else 0.0, fault]):
             rec[key].append(float(val))
 
         x_new, y_new, phi_new = x + v * math.sin(phi) * DT, y + v * math.cos(phi) * DT, phi + omega * DT
+        ex += v * odo_v * math.sin(ephi) * DT
+        ey += v * odo_v * math.cos(ephi) * DT
+        ephi += omega * odo_w * DT
         dc = door_clearance(room, x_new, y_new, phi_new)
         if dc is not None:
             min_door_clear = dc if min_door_clear is None else min(min_door_clear, dc)
@@ -229,6 +274,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
         "lateral_offset_at_door_m": None if x_at_door is None else round(x_at_door, 3),
         "peak_alpha": round(float(out["alpha"].max()), 3) if len(out["alpha"]) else 0.0,
         "aeb_triggered": aeb_triggered,
+        "sensor_fault": bool(out["sensor_fault"].any()) if len(out["sensor_fault"]) else False,
         "duration_s": round(float(out["t"][-1]), 2) if len(out["t"]) else 0.0,
     }
     return out

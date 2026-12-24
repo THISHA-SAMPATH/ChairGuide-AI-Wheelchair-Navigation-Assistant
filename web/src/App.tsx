@@ -7,12 +7,13 @@ import { VoiceSection } from './components/VoiceSection'
 import { CaregiverDashboard } from './components/CaregiverDashboard'
 import { StandardsSection } from './components/StandardsSection'
 import { EvidencePage } from './components/EvidencePage'
+import { SimulatorPage } from './components/SimulatorPage'
 import { Footer } from './components/Footer'
 import { api } from './api/client'
 import type { MonteCarloSummaryResponse } from './types'
 
 export const App: React.FC = () => {
-  const [currentTab, setCurrentTab] = useState<'app' | 'evidence'>('app')
+  const [currentTab, setCurrentTab] = useState<'app' | 'simulator' | 'evidence'>('app')
   const [summary, setSummary] = useState<MonteCarloSummaryResponse | null>(null)
   const [loadingSummary, setLoadingSummary] = useState<boolean>(true)
   const [summaryError, setSummaryError] = useState<string | null>(null)
@@ -45,7 +46,10 @@ export const App: React.FC = () => {
     }
   }
 
-  const handleApplyDoorWidth = (_widthM: number) => {
+  const [doorRequest, setDoorRequest] = useState<{ widthM: number } | null>(null)
+
+  const handleApplyDoorWidth = (widthM: number) => {
+    setDoorRequest({ widthM })
     scrollToSection('demo')
   }
 
@@ -81,7 +85,7 @@ export const App: React.FC = () => {
             />
 
             {/* Section 3: Interactive 3D Digital Twin Demo */}
-            <LiveDemo />
+            <LiveDemo doorRequest={doorRequest} />
 
             {/* Section 4: Voice Adaptation */}
             <VoiceSection />
@@ -92,6 +96,8 @@ export const App: React.FC = () => {
             {/* Section 6: Accessibility Standards */}
             <StandardsSection onApplyDoorWidth={handleApplyDoorWidth} />
           </>
+        ) : currentTab === 'simulator' ? (
+          <SimulatorPage />
         ) : (
           /* Section 7: Full Evidence Page */
           <EvidencePage

@@ -20,6 +20,7 @@ import json
 import math
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
 
@@ -32,6 +33,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from backend import simulation as sim
 
+DEFAULT_WORKERS = max(1, min(6, (os.cpu_count() or 2) // 2))
 DOOR_WIDTHS = [0.81, 0.91, 1.0, 1.1, 1.4]
 
 
@@ -71,7 +73,21 @@ def continuous_ci(values: List[float], z: float = 1.95996) -> Dict[str, float]:
     }
 
 
-def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_carlo") -> Dict[str, Any]:
+def _summaries(job: Tuple[Tuple[str, ...], Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """Run the given modes for one seeded trial. Top-level so worker processes can import it."""
+    modes, params = job
+    return {mode: sim.run(mode, **params)["summary"] for mode in modes}
+
+
+def run_jobs(jobs: List[Tuple[Tuple[str, ...], Dict[str, Any]]], workers: int) -> List[Dict[str, Any]]:
+    """Results keep job order, and every trial carries its own seed, so workers never change results."""
+    if workers <= 1:
+        return [_summaries(j) for j in jobs]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(_summaries, jobs, chunksize=10))
+
+
+def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_carlo", workers: int = 1) -> Dict[str, Any]:
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
 
@@ -86,7 +102,8 @@ def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_ca
     print(f"  LiDAR Noise: sigma=0.02m, Dropouts=2.0%, Latency=0.10s")
     print(f"=================================================================")
 
-    # Run simulations
+    # Draw every trial first, then run them
+    trials: List[Tuple[int, Dict[str, Any]]] = []
     for trial_idx in range(n):
         trial_seed = int(rng.integers(0, 10_000_000))
         trial_rng = np.random.default_rng(trial_seed)
@@ -111,12 +128,19 @@ def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_ca
             "visual_gain": 1.2
         }
 
-        # Run all three conditions with identical randomized parameters and seed
-        res = sim.compare(**sim_params)
+        trials.append((trial_seed, sim_params))
 
-        for condition in ["uncorrected", "corrective", "waylo"]:
-            run_data = res[condition]
-            summary = run_data["summary"]
+    # All three conditions share identical randomized parameters and seed
+    modes = ("uncorrected", "corrective", "waylo")
+    results = run_jobs([(modes, p) for _, p in trials], workers)
+
+    for trial_idx, ((trial_seed, p), res) in enumerate(zip(trials, results)):
+        door_width, drift, tremor = p["door_width_m"], p["drift_deg"], p["tremor_deg"]
+        delay, fatigue = p["reaction_delay_s"], p["fatigue_rate"]
+        speed, noise = p["speed_mps"], p["joystick_noise_deg"]
+
+        for condition in modes:
+            summary = res[condition]
 
             passed = bool(summary["passed_door"])
             collision = bool(summary["collision"])
@@ -308,7 +332,7 @@ def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_ca
 
 
 def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
-                          trials_per_setting: int = 50) -> List[Dict[str, Any]]:
+                          trials_per_setting: int = 50, workers: int = 1) -> List[Dict[str, Any]]:
     """
     Audit requirement 4: Sensitivity sweep varying reaction delay, visual gain,
     tremor, and fatigue over plausible physiological ranges.
@@ -348,6 +372,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
             corr_colls, corr_passes, corr_clears = 0, 0, []
             waylo_colls, waylo_passes, waylo_clears = 0, 0, []
 
+            jobs = []
             for t_idx in range(trials_per_setting):
                 t_seed = int(rng.integers(0, 10_000_000))
                 t_rng = np.random.default_rng(t_seed)
@@ -366,12 +391,11 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
                     "seed": t_seed
                 })
 
-                # Run corrective and waylo
-                res_corr = sim.run("corrective", **p)
-                res_waylo = sim.run("waylo", **p)
+                jobs.append((("corrective", "waylo"), p))
 
+            for res in run_jobs(jobs, workers):
                 # Corrective metrics
-                s_c = res_corr["summary"]
+                s_c = res["corrective"]
                 if s_c["collision"]:
                     corr_colls += 1
                 if s_c["passed_door"]:
@@ -380,7 +404,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
                         corr_clears.append(s_c["min_door_clearance_m"])
 
                 # WAYLO metrics
-                s_w = res_waylo["summary"]
+                s_w = res["waylo"]
                 if s_w["collision"]:
                     waylo_colls += 1
                 if s_w["passed_door"]:
@@ -451,12 +475,13 @@ def main():
     parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility (default: 42)")
     parser.add_argument("--out", type=str, default="data/monte_carlo", help="Output directory")
     parser.add_argument("--skip-sweep", action="store_true", help="Skip physiological sensitivity sweep")
+    parser.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help="Parallel processes (does not change results)")
     args = parser.parse_args()
 
-    run_monte_carlo(n=args.n, seed=args.seed, out_dir=args.out)
+    run_monte_carlo(n=args.n, seed=args.seed, out_dir=args.out, workers=args.workers)
 
     if not args.skip_sweep:
-        run_sensitivity_sweep(out_dir=args.out, seed=args.seed, trials_per_setting=50)
+        run_sensitivity_sweep(out_dir=args.out, seed=args.seed, trials_per_setting=50, workers=args.workers)
 
 
 if __name__ == "__main__":

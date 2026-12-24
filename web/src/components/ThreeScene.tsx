@@ -163,16 +163,17 @@ const LidarRays: React.FC<{
     const baseHeadingRad = (headingDeg * Math.PI) / 180
     const halfDoor = doorWidthM / 2
 
-    // 61 rays over 120 degree FOV
+    // Same scanner as the simulator: 180 degree FOV, mounted 0.40 m ahead of the chair centre.
+    // Headings are clockwise from +y (toward the door).
+    const currentX = chairPos[0] + 0.4 * Math.sin(baseHeadingRad)
+    const currentY = -chairPos[2] + 0.4 * Math.cos(baseHeadingRad)
     for (let i = 0; i <= 60; i += 2) {
-      const angleOffset = (-60 + i * 2) * (Math.PI / 180)
+      const angleOffset = (-90 + i * 3) * (Math.PI / 180)
       const rayAngle = baseHeadingRad + angleOffset
-      const dx = Math.cos(rayAngle)
-      const dy = Math.sin(rayAngle)
+      const dx = Math.sin(rayAngle)
+      const dy = Math.cos(rayAngle)
 
       let dist = 4.0
-      const currentY = -chairPos[2]
-      const currentX = chairPos[0]
 
       if (dy > 0.05) {
         const tToDoor = (4.5 - currentY) / dy
@@ -224,7 +225,7 @@ const LidarRays: React.FC<{
 
       const endX = currentX + dist * dx
       const endY = currentY + dist * dy
-      pts.push(new THREE.Vector3(chairPos[0], 0.08, chairPos[2]))
+      pts.push(new THREE.Vector3(currentX, 0.08, -currentY))
       pts.push(new THREE.Vector3(endX, 0.08, -endY))
     }
 
@@ -235,7 +236,7 @@ const LidarRays: React.FC<{
       opacity: viewMode === 'ai' ? 0.75 : 0.35,
     })
     return new THREE.LineSegments(geom, mat)
-  }, [chairPos, headingDeg, viewMode, doorWidthM])
+  }, [chairPos, headingDeg, viewMode, doorWidthM, scenarioId, timeS])
 
   return <primitive object={segmentsObject} />
 }
@@ -246,14 +247,15 @@ const WheelchairModel: React.FC<{
   isWaylo: boolean
   viewMode: 'world' | 'ai'
 }> = ({ point, isWaylo, viewMode }) => {
-  const rotY = (point.phi * Math.PI) / 180 - Math.PI / 2
+  // phi: clockwise from +y. The model faces -z, which is +y in the simulator.
+  const rotY = (point.phi * Math.PI) / 180
   const isAI = viewMode === 'ai'
 
   return (
     <group position={[point.x, 0.1, -point.y]} rotation={[0, -rotY, 0]}>
       {/* Lower chassis and padded seat */}
       <mesh position={[0, 0.15, 0]} castShadow>
-        <boxGeometry args={[0.68, 0.25, 0.85]} />
+        <boxGeometry args={[0.49, 0.25, 0.85]} />
         <meshStandardMaterial
           color={
             isAI
@@ -332,21 +334,21 @@ const WheelchairModel: React.FC<{
       ))}
 
       {/* Drive wheels, rims, and hubs */}
-      <mesh position={[-0.36, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
+      <mesh position={[-0.285, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.18, 0.18, 0.08, 16]} />
         <meshStandardMaterial color="#14201B" />
       </mesh>
-      <mesh position={[0.36, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
+      <mesh position={[0.285, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.18, 0.18, 0.08, 16]} />
         <meshStandardMaterial color="#14201B" />
       </mesh>
       {[-1, 1].map((side) => (
         <group key={`wheel-detail-${side}`}>
-          <mesh position={[side * 0.405, 0.12, 0.1]} rotation={[0, Math.PI / 2, 0]}>
+          <mesh position={[side * 0.313, 0.12, 0.1]} rotation={[0, Math.PI / 2, 0]}>
             <torusGeometry args={[0.135, 0.012, 8, 24]} />
             <meshStandardMaterial color={isAI ? '#E3F26D' : '#A8B2A8'} wireframe={isAI} metalness={0.55} />
           </mesh>
-          <mesh position={[side * 0.41, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
+          <mesh position={[side * 0.3125, 0.12, 0.1]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.045, 0.045, 0.025, 16]} />
             <meshStandardMaterial color={isAI ? '#E3F26D' : '#89968C'} wireframe={isAI} metalness={0.6} />
           </mesh>
@@ -389,7 +391,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
   const currentWayloPoint =
     wayloPath && wayloPath.length > 0
       ? wayloPath[Math.min(currentStepIndex, wayloPath.length - 1)]
-      : { t: 0, x: 0, y: 0, phi: 90, v: 0.8, alpha: 0, risk: 0, clear_left: 0.5, clear_right: 0.5, front_range: 4.5, aeb: false }
+      : { t: 0, x: 0, y: 0, phi: 0, v: 0.8, alpha: 0, risk: 0, clear_left: 0.5, clear_right: 0.5, front_range: 4.5, aeb: false }
 
   const currentUnassistedPoint =
     unassistedPath && unassistedPath.length > 0

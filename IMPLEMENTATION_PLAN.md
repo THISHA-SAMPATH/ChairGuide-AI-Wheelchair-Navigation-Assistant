@@ -12,6 +12,23 @@ ChairGuide is a research prototype for shared-control powered-wheelchair navigat
 
 This is a hypothesis to evaluate, not a result or a claim of clinical effectiveness. Results from the current simulator must be described as simulation results. Public EEG or stress datasets do not establish wheelchair-user validity.
 
+## Current roadmap (2026-12-24): simulation only, no hardware
+
+The goal is a 3D wheelchair simulator plus a home accessibility checker that people can use for planning. It does not show that a real wheelchair is safe.
+
+| Step | Scope | Status |
+|---|---|---|
+| 1 | 3D chair physics in MuJoCo, checked against hand calculations | Done |
+| 2 | 3D worlds: homes, corridors, doors, ramps, thresholds, lifts, moving people | Done |
+| 3 | Virtual LiDAR and depth camera with noise, blind spots and failures | Done |
+| 4 | Safer control: route planning, off-centre recovery, manual override | Next |
+| 5 | Drive it yourself, with voice settings that affect the chair | Planned |
+| 6 | Home accessibility checker: room editor, fit report, suggested changes | Planned |
+| 7 | Large random test runs, deliberate faults, automatic tests on GitHub | Planned |
+| 8 | Installer, user guide, accessible interface, new screenshots | Planned |
+
+The phases below are the original research plan, kept for reference.
+
 ## Implementation phases
 
 ### Phase 0 — Baseline and project foundation

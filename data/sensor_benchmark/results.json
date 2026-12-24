@@ -1,0 +1,230 @@
+{
+ "rooms": 600,
+ "seed": 2026,
+ "door_widths_m": [
+  0.7,
+  1.4
+ ],
+ "sensors": {
+  "lidar": {
+   "overall": {
+    "readings": 600,
+    "door_found_rate": 0.915,
+    "furniture_gaps_per_reading": 0.095,
+    "imaginary_openings_per_reading": 0.005,
+    "fault_reported_rate": 0.0,
+    "width_error_median_cm": 0.59,
+    "width_error_p95_cm": 2.93,
+    "width_error_max_cm": 6.25,
+    "width_bias_cm": -0.38
+   },
+   "by_distance_m": {
+    "1.0-1.5": {
+     "readings": 135,
+     "door_found_rate": 1.0,
+     "furniture_gaps_per_reading": 0.007,
+     "imaginary_openings_per_reading": 0.007,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.42,
+     "width_error_p95_cm": 1.32,
+     "width_error_max_cm": 4.45,
+     "width_bias_cm": 0.01
+    },
+    "1.5-2.5": {
+     "readings": 217,
+     "door_found_rate": 0.926,
+     "furniture_gaps_per_reading": 0.101,
+     "imaginary_openings_per_reading": 0.009,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.52,
+     "width_error_p95_cm": 1.71,
+     "width_error_max_cm": 3.73,
+     "width_bias_cm": -0.14
+    },
+    "2.5-3.5": {
+     "readings": 248,
+     "door_found_rate": 0.859,
+     "furniture_gaps_per_reading": 0.137,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 1.03,
+     "width_error_p95_cm": 3.68,
+     "width_error_max_cm": 6.25,
+     "width_bias_cm": -0.86
+    }
+   },
+   "by_viewing_angle_deg": {
+    "0-15": {
+     "readings": 371,
+     "door_found_rate": 0.895,
+     "furniture_gaps_per_reading": 0.127,
+     "imaginary_openings_per_reading": 0.003,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.66,
+     "width_error_p95_cm": 3.46,
+     "width_error_max_cm": 6.25,
+     "width_bias_cm": -0.62
+    },
+    "15-30": {
+     "readings": 194,
+     "door_found_rate": 0.938,
+     "furniture_gaps_per_reading": 0.046,
+     "imaginary_openings_per_reading": 0.01,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.47,
+     "width_error_p95_cm": 1.74,
+     "width_error_max_cm": 4.45,
+     "width_bias_cm": -0.09
+    },
+    "30-46": {
+     "readings": 35,
+     "door_found_rate": 1.0,
+     "furniture_gaps_per_reading": 0.029,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.5,
+     "width_error_p95_cm": 0.92,
+     "width_error_max_cm": 1.22,
+     "width_bias_cm": 0.31
+    }
+   }
+  },
+  "camera": {
+   "overall": {
+    "readings": 600,
+    "door_found_rate": 0.902,
+    "furniture_gaps_per_reading": 0.013,
+    "imaginary_openings_per_reading": 0.002,
+    "fault_reported_rate": 0.0,
+    "width_error_median_cm": 0.67,
+    "width_error_p95_cm": 3.42,
+    "width_error_max_cm": 6.8,
+    "width_bias_cm": -0.61
+   },
+   "by_distance_m": {
+    "1.0-1.5": {
+     "readings": 135,
+     "door_found_rate": 0.904,
+     "furniture_gaps_per_reading": 0.0,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.17,
+     "width_error_p95_cm": 1.23,
+     "width_error_max_cm": 3.98,
+     "width_bias_cm": -0.12
+    },
+    "1.5-2.5": {
+     "readings": 217,
+     "door_found_rate": 0.926,
+     "furniture_gaps_per_reading": 0.014,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.58,
+     "width_error_p95_cm": 3.05,
+     "width_error_max_cm": 4.9,
+     "width_bias_cm": -0.38
+    },
+    "2.5-3.5": {
+     "readings": 248,
+     "door_found_rate": 0.879,
+     "furniture_gaps_per_reading": 0.02,
+     "imaginary_openings_per_reading": 0.004,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 1.27,
+     "width_error_p95_cm": 3.67,
+     "width_error_max_cm": 6.8,
+     "width_bias_cm": -1.08
+    }
+   },
+   "by_viewing_angle_deg": {
+    "0-15": {
+     "readings": 371,
+     "door_found_rate": 0.887,
+     "furniture_gaps_per_reading": 0.019,
+     "imaginary_openings_per_reading": 0.003,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.86,
+     "width_error_p95_cm": 3.5,
+     "width_error_max_cm": 6.8,
+     "width_bias_cm": -0.82
+    },
+    "15-30": {
+     "readings": 194,
+     "door_found_rate": 0.923,
+     "furniture_gaps_per_reading": 0.005,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.58,
+     "width_error_p95_cm": 3.05,
+     "width_error_max_cm": 4.9,
+     "width_bias_cm": -0.32
+    },
+    "30-46": {
+     "readings": 35,
+     "door_found_rate": 0.943,
+     "furniture_gaps_per_reading": 0.0,
+     "imaginary_openings_per_reading": 0.0,
+     "fault_reported_rate": 0.0,
+     "width_error_median_cm": 0.32,
+     "width_error_p95_cm": 0.67,
+     "width_error_max_cm": 0.71,
+     "width_bias_cm": 0.01
+    }
+   }
+  }
+ },
+ "faults": {
+  "lidar_dead": {
+   "readings": 600,
+   "door_found_rate": 0.0,
+   "furniture_gaps_per_reading": 0.0,
+   "imaginary_openings_per_reading": 0.0,
+   "fault_reported_rate": 1.0
+  },
+  "lidar_dirty": {
+   "readings": 600,
+   "door_found_rate": 0.12,
+   "furniture_gaps_per_reading": 0.068,
+   "imaginary_openings_per_reading": 0.003,
+   "fault_reported_rate": 1.0,
+   "width_error_median_cm": 0.55,
+   "width_error_p95_cm": 2.56,
+   "width_error_max_cm": 3.63,
+   "width_bias_cm": -0.52
+  },
+  "lidar_frozen": {
+   "readings": 600,
+   "door_found_rate": 0.917,
+   "furniture_gaps_per_reading": 0.095,
+   "imaginary_openings_per_reading": 0.008,
+   "fault_reported_rate": 1.0,
+   "width_error_median_cm": 0.55,
+   "width_error_p95_cm": 2.97,
+   "width_error_max_cm": 6.34,
+   "width_bias_cm": -0.4
+  },
+  "camera_dead": {
+   "readings": 600,
+   "door_found_rate": 0.0,
+   "furniture_gaps_per_reading": 0.0,
+   "imaginary_openings_per_reading": 0.0,
+   "fault_reported_rate": 1.0
+  },
+  "camera_noisy": {
+   "readings": 600,
+   "door_found_rate": 0.19,
+   "furniture_gaps_per_reading": 0.015,
+   "imaginary_openings_per_reading": 0.007,
+   "fault_reported_rate": 0.957,
+   "width_error_median_cm": 2.39,
+   "width_error_p95_cm": 6.53,
+   "width_error_max_cm": 12.2,
+   "width_bias_cm": 2.87
+  }
+ },
+ "limitations": [
+  "Synthetic sensors in synthetic rooms with straight walls and open doorways; no real sensor data.",
+  "Glass is invisible to both sensors and is not detected or reported.",
+  "One stationary reading per room from the standard chair on a flat floor."
+ ]
+}

@@ -16,12 +16,15 @@ from typing import Optional
 
 import numpy as np
 
-from .core import CHAIR_WIDTH_M
+from .core import CHAIR_LENGTH_M, CHAIR_WIDTH_M, MIN_VALID_RAY_FRACTION
 
 ROOM_HALF_WIDTH = 4.0
 ROOM_DEPTH = 8.0
 DOOR_Y = 4.5
 WALL_THICKNESS = 0.15
+SENSOR_OFFSET_M = 0.40       # scanner position ahead of the chair centre
+BUMPER_AHEAD_OF_SENSOR_M = CHAIR_LENGTH_M / 2 - SENSOR_OFFSET_M
+OBSTACLE_SIDE_MARGIN_M = 0.15  # extra half-width kept clear of anything that is not a door jamb
 
 
 @dataclass
@@ -102,7 +105,7 @@ def update_scenario_geometry(room: Room, t: float) -> None:
 
 
 def lidar_scan(room: Room, x: float, y: float, phi: float, n_rays: int = 61,
-               fov_deg: float = 180.0, max_range: float = 7.0, sensor_offset: float = 0.40,
+               fov_deg: float = 180.0, max_range: float = 7.0, sensor_offset: float = SENSOR_OFFSET_M,
                noise_sigma_m: float = 0.0, dropout_prob: float = 0.0,
                rng: Optional[np.random.Generator] = None) -> dict:
     """Ray-cast a forward scanner. Returns relative angles, ranges and world hit points."""
@@ -123,6 +126,7 @@ def lidar_scan(room: Room, x: float, y: float, phi: float, n_rays: int = 61,
     t = np.where(valid, t, np.inf)
     ranges = np.minimum(t.min(axis=1), max_range)
 
+    ray_ok = np.ones(ranges.shape, dtype=bool)
     if noise_sigma_m > 0.0 or dropout_prob > 0.0:
         gen = rng if rng is not None else np.random.default_rng()
         if noise_sigma_m > 0.0:
@@ -130,9 +134,11 @@ def lidar_scan(room: Room, x: float, y: float, phi: float, n_rays: int = 61,
         if dropout_prob > 0.0:
             drop_mask = gen.uniform(0.0, 1.0, size=ranges.shape) < dropout_prob
             ranges[drop_mask] = max_range
+            ray_ok = ~drop_mask
 
     hits = np.stack([ox + dx * ranges, oy + dy * ranges], axis=1)
-    return {"rel_angles": rel, "ranges": ranges, "hits": hits, "origin": (ox, oy), "max_range": max_range}
+    return {"rel_angles": rel, "ranges": ranges, "hits": hits, "origin": (ox, oy), "max_range": max_range,
+            "valid": ray_ok}
 
 
 def detect_gap(scan: dict, pose_y: float) -> Optional[dict]:
@@ -194,6 +200,38 @@ def detect_gap(scan: dict, pose_y: float) -> Optional[dict]:
 def front_range(scan: dict, half_angle_deg: float = 6.0) -> float:
     m = np.abs(scan["rel_angles"]) <= math.radians(half_angle_deg)
     return float(np.min(scan["ranges"][m]))
+
+
+def sensor_healthy(scan: dict) -> bool:
+    """False when too few rays return a usable range, overall or in the forward 60 degrees."""
+    ok = np.isfinite(scan["ranges"]) & scan["valid"]
+    ahead = np.abs(scan["rel_angles"]) <= math.radians(30)
+    return bool(ok.mean() >= MIN_VALID_RAY_FRACTION and ok[ahead].mean() >= MIN_VALID_RAY_FRACTION)
+
+
+def path_ahead(scan: dict, gap: Optional[dict] = None) -> tuple[float, bool]:
+    """
+    Distance from the front bumper to the nearest hit inside the strip the chair is about to sweep.
+    Returns (distance_m, is_door_wall).
+
+    The strip is the full chair width, not a narrow cone, plus a side margin. Hits on the plane of
+    the detected door wall get no side margin, otherwise a legal narrow door would always read as blocked.
+    """
+    ok = np.isfinite(scan["ranges"]) & scan["valid"]
+    r, rel = scan["ranges"][ok], scan["rel_angles"][ok]
+    ahead = r * np.cos(rel) - BUMPER_AHEAD_OF_SENSOR_M
+    lateral = np.abs(r * np.sin(rel))
+    if gap is None:
+        on_wall = np.zeros(r.shape, dtype=bool)
+    else:
+        hy = scan["hits"][ok, 1]
+        on_wall = (hy > gap["center_y"] - 0.12) & (hy < gap["center_y"] + WALL_THICKNESS + 0.12)
+    half = CHAIR_WIDTH_M / 2 + np.where(on_wall, 0.0, OBSTACLE_SIDE_MARGIN_M)
+    blocking = (lateral <= half) & (ahead > -BUMPER_AHEAD_OF_SENSOR_M)
+    if not np.any(blocking):
+        return float(scan["max_range"]), False
+    i = int(np.argmin(np.where(blocking, ahead, np.inf)))
+    return max(0.0, float(ahead[i])), bool(on_wall[i])
 
 
 def side_clearances(scan: dict) -> tuple[float, float]:

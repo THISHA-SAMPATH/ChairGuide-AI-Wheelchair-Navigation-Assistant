@@ -1,230 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
+import fixtures from './fixtures.json'
 
-// Mock global fetch
-const mockMonteCarloSummary = {
-  metadata: {
-    n_trials: 1000,
-    conditions: ['unassisted', 'corrective', 'waylo'],
-    door_widths: [0.81, 0.85, 0.9, 1.0, 1.2],
-    seed: 42,
-  },
-  overall: {
-    unassisted: {
-      collision_rate: 0.477,
-      collision_ci_95: [0.446, 0.508],
-      pass_rate: 0.523,
-      pass_ci_95: [0.492, 0.554],
-      min_clearance_passed_mean: 0.0212,
-      min_clearance_passed_std: 0.015,
-      n: 1000,
-    },
-    corrective: {
-      collision_rate: 0.408,
-      collision_ci_95: [0.378, 0.439],
-      pass_rate: 0.592,
-      pass_ci_95: [0.561, 0.622],
-      min_clearance_passed_mean: 0.0381,
-      min_clearance_passed_std: 0.021,
-      n: 1000,
-    },
-    waylo: {
-      collision_rate: 0.029,
-      collision_ci_95: [0.02, 0.041],
-      pass_rate: 0.971,
-      pass_ci_95: [0.959, 0.98],
-      min_clearance_passed_mean: 0.0634,
-      min_clearance_passed_std: 0.028,
-      n: 1000,
-    },
-  },
-  by_door_width: {
-    '0.81': {
-      door_width_m: 0.81,
-      unassisted: {
-        collision_rate: 0.535,
-        collision_ci_95: [0.466, 0.603],
-        pass_rate: 0.465,
-        pass_ci_95: [0.397, 0.534],
-        min_clearance_passed_mean: 0.018,
-        min_clearance_passed_std: 0.012,
-        n: 200,
-      },
-      corrective: {
-        collision_rate: 0.485,
-        collision_ci_95: [0.417, 0.554],
-        pass_rate: 0.515,
-        pass_ci_95: [0.446, 0.583],
-        min_clearance_passed_mean: 0.029,
-        min_clearance_passed_std: 0.018,
-        n: 200,
-      },
-      waylo: {
-        collision_rate: 0.145,
-        collision_ci_95: [0.103, 0.201],
-        pass_rate: 0.855,
-        pass_ci_95: [0.799, 0.897],
-        min_clearance_passed_mean: 0.048,
-        min_clearance_passed_std: 0.022,
-        n: 200,
-      },
-    },
-  },
-}
-
-const mockClosedLoop = {
-  params: {
-    drift_deg: 14.0,
-    door_width_m: 1.1,
-    tremor_deg: 2.0,
-    duration_s: 9.0,
-  },
-  unassisted: {
-    trajectory: [
-      { t: 0, x: 0, y: 0, phi: 90, v: 0.8, alpha: 0, risk: 0, clear_left: 0.55, clear_right: 0.55, front_range: 4.5, aeb: false },
-      { t: 4.5, x: 0.4, y: 4.5, phi: 78, v: 0.8, alpha: 0, risk: 0.9, clear_left: 0.95, clear_right: 0.02, front_range: 0.1, aeb: false },
-    ],
-    summary: {
-      status: 'COLLISION',
-      passed: false,
-      collision: true,
-      min_clearance_m: 0.02,
-      peak_alpha: 0,
-      duration_s: 4.8,
-      scrape_count: 1,
-    },
-  },
-  corrective: {
-    trajectory: [],
-    summary: { status: 'PASSED', passed: true, collision: false, min_clearance_m: 0.04, peak_alpha: 0.5, duration_s: 5.2 },
-  },
-  waylo: {
-    trajectory: [
-      { t: 0, x: 0, y: 0, phi: 90, v: 0.8, alpha: 0, risk: 0, clear_left: 0.55, clear_right: 0.55, front_range: 4.5, aeb: false },
-      { t: 4.5, x: 0.05, y: 4.5, phi: 89, v: 0.75, alpha: 0.62, risk: 0.4, clear_left: 0.5, clear_right: 0.5, front_range: 0.5, aeb: false },
-    ],
-    summary: {
-      status: 'PASSED',
-      passed: true,
-      collision: false,
-      min_clearance_m: 0.072,
-      peak_alpha: 0.62,
-      duration_s: 5.5,
-    },
-  },
-}
-
-const mockVoiceResponse = {
-  speed_cap_mps: 0.5,
-  clearance_margin_m: 0.05,
-  door_mode: 'conservative',
-  intent_summary: 'Reduced speed cap and added extra 5cm door margin',
-  source: 'offline_deterministic_fallback',
-  model: 'offline-safety-rules',
-}
-
-const mockLedgerMetrics = {
-  independence_ratio: 0.85,
-  near_misses_avoided: 18,
-  scrapes_recorded: 0,
-  collisions_recorded: 0,
-  privacy_audit: {
-    images_stored: 0,
-    cloud_telemetry_in_loop: 0,
-    local_control_hz: 50,
-    cloud_audit_isolated: true,
-  },
-  cost_avoidance: {
-    estimated_dollars: 1420.0,
-    formula: 'near_misses * $75',
-    label: 'assumption-based',
-  },
-}
-
-const mockStandard = {
-  region: 'US',
-  door_width_min_m: 0.815,
-  clearance_recommended_m: 0.85,
-  source: 'cached_fallback',
-  title: 'ADA Standards Section 404.2.3',
-  url: 'https://www.ada.gov',
-  content: 'Door openings shall provide a clear width of 32 inches minimum.',
-  standard_code: 'ADA 2010 Section 404.2.3',
-}
+// Real backend responses, exported by scripts/export_web_fixtures.py
+const responses: Record<string, unknown> = fixtures
+const summary = fixtures['/api/monte-carlo/summary']
+const sim = fixtures['/api/simulate/closed-loop']
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`
 
 // Mock ThreeScene Canvas because WebGL Canvas is not implemented in JSDOM
 vi.mock('../components/ThreeScene', () => ({
   ThreeScene: () => <div data-testid="mock-three-scene">3D Scene Canvas</div>,
 }))
 
+vi.mock('../components/PhysicsScene', () => ({
+  PhysicsScene: ({ frame }: { frame: { t: number } | null }) => <div>physics frame {frame ? 'loaded' : 'empty'}</div>,
+}))
+
+vi.mock('../components/WorldScene', () => ({
+  WorldScene: ({ world, frame }: { world: { id: string }; frame: { t: number } | null }) => (
+    <div>{world.id} {frame ? 'running' : 'waiting'}</div>
+  ),
+}))
+
 describe('WAYLO Web App Smoke Tests', () => {
   beforeEach(() => {
-    vi.stubGlobal('fetch', vi.fn((url: string) => {
-      if (url.includes('/api/monte-carlo/summary')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockMonteCarloSummary) })
-      }
-      if (url.includes('/api/simulate/closed-loop')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockClosedLoop) })
-      }
-      if (url.includes('/api/v1/voice-command')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockVoiceResponse) })
-      }
-      if (url.includes('/api/v1/ledger/metrics')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockLedgerMetrics) })
-      }
-      if (url.includes('/api/accessibility/search')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockStandard) })
-      }
-      if (url.includes('/api/monte-carlo/sensitivity')) {
-        return Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              status: 'SUCCESS',
-              rows: [
-                {
-                  sweep_param: 'reaction_delay_s',
-                  sweep_value: '0.35',
-                  condition: 'waylo',
-                  collision_rate: '0.029',
-                  pass_rate: '0.971',
-                  min_clearance_mean: '0.063',
-                  notes: 'Baseline reaction delay',
-                },
-              ],
-            }),
-        })
-      }
-      if (url.includes('/api/depth-benchmark/results')) {
-        return Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              total_frames: 20,
-              detected_count: 19,
-              failed_frames: [14],
-              mean_door_width_error_m: 0.038,
-              max_door_width_error_m: 0.082,
-              frames: [],
-            }),
-        })
-      }
-      if (url.includes('/api/nebius/audit')) {
-        return Promise.resolve({
-          ok: true,
-          json: () =>
-            Promise.resolve({
-              status: 'SUCCESS',
-              total_calls: 1,
-              token_factory_verified: true,
-              calls: [],
-            }),
-        })
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
-    }))
+    HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never // JSDOM has no canvas
+    Element.prototype.scrollIntoView = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) =>
+      url in responses
+        ? Promise.resolve({ ok: true, json: () => Promise.resolve(responses[url]) })
+        : Promise.reject(new Error(`No fixture for ${url}`))
+    ))
   })
 
   it('1. Page loads and renders the Hero headline with marker highlight', async () => {
@@ -241,18 +50,16 @@ describe('WAYLO Web App Smoke Tests', () => {
 
     // Floating badges
     expect(screen.getByText('0 Images')).toBeInTheDocument()
-    expect(screen.getByText('Runs on-device')).toBeInTheDocument()
+    expect(screen.getByText('Runs locally')).toBeInTheDocument()
   })
 
   it('2. Stat cards dynamically render empirical Monte Carlo figures', async () => {
     render(<App />)
 
-    // Overall WAYLO collision rate 2.9%
-    expect(await screen.findByText('2.9%')).toBeInTheDocument()
-    // 0.81m door pass rate 85.5%
-    expect(screen.getByText('85.5%')).toBeInTheDocument()
-    // Mean clearance 6.3 cm
-    expect(screen.getByText('6.3')).toBeInTheDocument()
+    expect((await screen.findAllByText(pct(summary.overall.waylo.collision_rate))).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(pct(summary.by_door_width['0.81'].waylo.pass_rate)).length).toBeGreaterThan(0)
+    const clearance = summary.overall.waylo.min_door_clearance_passed_only.mean * 100
+    expect(screen.getByText(clearance.toFixed(1))).toBeInTheDocument()
   })
 
   it('3. Voice compilation displays Fallback (offline) badge when model is offline', async () => {
@@ -267,10 +74,10 @@ describe('WAYLO Web App Smoke Tests', () => {
     // Offline fallback badge
     expect(await screen.findByText('Fallback (offline)')).toBeInTheDocument()
     // Safety layer approved badge
-    expect(await screen.findByText('Approved by safety layer')).toBeInTheDocument()
+    expect(await screen.findByText('Values bounded locally')).toBeInTheDocument()
     // Result parameter chip
-    expect(await screen.findByText(/Speed cap: 0.50 m\/s/i)).toBeInTheDocument()
-    expect(await screen.findByText(/Extra margin: \+5 cm/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Speed cap: 0.40 m\/s/i)).toBeInTheDocument()
+    expect(await screen.findByText(/Extra margin: \+25 cm/i)).toBeInTheDocument()
   })
 
   it('4. Simulation controls trigger closed-loop API and display telemetry', async () => {
@@ -281,7 +88,8 @@ describe('WAYLO Web App Smoke Tests', () => {
     fireEvent.click(runBtn)
 
     expect(await screen.findByText('SAFE PASS')).toBeInTheDocument()
-    expect(await screen.findByText('+7.2 cm')).toBeInTheDocument()
+    const clearance = `+${(sim.waylo.summary.min_door_clearance_m * 100).toFixed(1)} cm`
+    expect((await screen.findAllByText(clearance)).length).toBeGreaterThan(0)
     expect(await screen.findByText('COLLISION')).toBeInTheDocument()
   })
 
@@ -292,8 +100,107 @@ describe('WAYLO Web App Smoke Tests', () => {
     fireEvent.click(evidenceNavBtn)
 
     expect(await screen.findByText('Scientific')).toBeInTheDocument()
-    expect(screen.getByText('Doorway Passage & Collision Table (N=1000)')).toBeInTheDocument()
-    expect(screen.getByText('Full Audit of All 29 WAYLO Failure Cases')).toBeInTheDocument()
-    expect(screen.getByText(/Preliminary Real Depth-Image Benchmark/i)).toBeInTheDocument()
+    expect(screen.getByText(/Doorway Passage & Collision Table/)).toBeInTheDocument()
+    expect(screen.getByText('WAYLO Failure Cases')).toBeInTheDocument()
+    expect(screen.getByText(/Preliminary Synthetic Depth-Image Benchmark/i)).toBeInTheDocument()
+
+    // Every value the page reads must exist in the API response
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+    const worst = fixtures['/api/depth-benchmark/results'].overall_max_abs_width_error_m * 100
+    expect(screen.getByText(`${worst.toFixed(1)} cm`)).toBeInTheDocument()
+  })
+
+  it('6. Caregiver section shows the real summary and the audit log opens without crashing', async () => {
+    render(<App />)
+    expect(await screen.findByText(fixtures['/api/v1/narrate-incident'].narrative)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByText('View Nebius Audit Log'))
+    expect(await screen.findByText('narrate_incident')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+  })
+
+  it('7. Choosing a standard runs the simulator at that door width', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByText('Test this standard in 3D simulator'))
+
+    const width = fixtures['/api/accessibility/search'].min_doorway_width_m
+    await waitFor(() => {
+      const calls = vi.mocked(fetch).mock.calls.filter(([url]) => url === '/api/simulate/closed-loop')
+      expect(JSON.parse(String(calls[calls.length - 1][1]?.body)).door_width_m).toBeCloseTo(width)
+    })
+  })
+
+  it('8. Shows no invented numbers when the backend is down', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+    render(<App />)
+    expect(await screen.findByText(/No summary available/)).toBeInTheDocument()
+    expect(document.getElementById('ledger')?.textContent).not.toMatch(/85%|1,420/)
+  })
+
+  it('9. 3D physics page runs a manoeuvre and compares it with hand calculations', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('3D Simulator'))
+    fireEvent.click(screen.getByText('Physics check'))
+    expect(screen.getByText('physics frame empty')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Chair'), { target: { value: 'wide' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Run in 3D' }))
+
+    expect(await screen.findByText('Turning radius')).toBeInTheDocument()
+    expect(screen.getByText('physics frame loaded')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/physics/maneuver')
+    expect(JSON.parse(String(call?.[1]?.body)).chair).toBe('wide')
+  })
+
+  it('10. 3D physics page explains when the engine is not installed', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('3D Simulator'))
+    fireEvent.click(screen.getByText('Physics check'))
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({
+      ok: false, status: 503, text: () => Promise.resolve('Run: pip install -r requirements-sim.txt'),
+    })))
+    fireEvent.click(screen.getByRole('button', { name: 'Run in 3D' }))
+    expect((await screen.findByRole('alert')).textContent).toContain('requirements-sim.txt')
+  })
+
+  it('11. A 3D world can be chosen, driven and varied', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('3D Simulator'))
+    expect(await screen.findByText('apartment waiting')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('World'), { target: { value: 'cafe_table' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
+    expect((await screen.findByRole('status')).textContent).toContain('without touching anything')
+    expect(screen.getByText('cafe_table running')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try a new variation' }))
+    await waitFor(() => {
+      const bodies = vi.mocked(fetch).mock.calls
+        .filter(([url]) => url === '/api/worlds/run')
+        .map(([, init]) => JSON.parse(String(init?.body)))
+      expect(bodies.map((b) => [b.world_id, b.seed])).toEqual([['cafe_table', 42], ['cafe_table', 43]])
+    })
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+  })
+
+  it('12. The sensor panel shows true and measured door widths and any fault', async () => {
+    const run = structuredClone(fixtures['/api/worlds/run'])
+    run.sensors.readings[0].problems.lidar = ['frozen'] as never[]
+    vi.stubGlobal('fetch', vi.fn((url: string) =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve(url === '/api/worlds/run' ? run : responses[url]) })))
+    render(<App />)
+    fireEvent.click(screen.getByText('3D Simulator'))
+    await screen.findByText('apartment waiting')
+    fireEvent.change(screen.getByLabelText(/Sensor fault/), { target: { value: 'lidar_frozen' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
+    fireEvent.change(await screen.findByLabelText('Playback position'), { target: { value: '2' } })
+
+    expect(await screen.findByText('Problem: frozen')).toBeInTheDocument()
+    const door = run.sensors.doors[0]
+    expect(screen.getByText(door.name)).toBeInTheDocument()
+    expect(screen.getAllByText(`${(door.true_width * 100).toFixed(1)} cm`).length).toBeGreaterThan(0)
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/worlds/run')
+    expect(JSON.parse(String(call?.[1]?.body)).sensor_fault).toBe('lidar_frozen')
   })
 })

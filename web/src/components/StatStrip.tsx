@@ -72,10 +72,10 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14201B]/5 text-xs font-semibold text-[#17352B] mb-2">
               <span className="w-2 h-2 rounded-full bg-[#F26B3A]"></span>
-              <span>Rigorous Monte Carlo Benchmark</span>
+              <span>Monte Carlo Benchmark</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#14201B]">
-              Empirical Safety <span className="marker-highlight">Gains</span>
+              Simulated Safety <span className="marker-highlight">Results</span>
             </h2>
           </div>
           <p className="text-xs sm:text-sm font-mono text-[#5B6B63] bg-[#F4F2EC] px-3.5 py-1.5 rounded-xl border border-[#14201B]/5">
@@ -108,7 +108,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
                 </span>
               </div>
               <div className="flex justify-between items-center text-[#5B6B63]">
-                <span>Corrective baseline (deadband):</span>
+                <span>Driver correcting alone:</span>
                 <span className="font-mono font-semibold text-[#5B6B63]">
                   {correctiveOverall ? `${pct(correctiveOverall.collision_rate)} ${ciPct(correctiveOverall.collision_ci_95)}` : '—'}
                 </span>
@@ -118,9 +118,9 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
             <div className="p-2.5 rounded-xl bg-[#F4F2EC] text-[11px] text-[#5B6B63] flex items-center gap-2">
               <TrendingDown className="w-4 h-4 text-[#1F7A4D] shrink-0" />
               <span>
-                {unassistedOverall && wayloOverall && wayloOverall.collision_rate > 0
-                  ? `Reduced collision likelihood by ${(unassistedOverall.collision_rate / wayloOverall.collision_rate).toFixed(0)}× over unassisted control`
-                  : 'Over 97% reduction in collision likelihood'}
+                {correctiveOverall && wayloOverall && wayloOverall.collision_rate > 0
+                  ? `Simulated collisions reduced by ${(correctiveOverall.collision_rate / wayloOverall.collision_rate).toFixed(0)}× versus a driver correcting alone`
+                  : 'No WAYLO collisions in this simulated sample'}
               </span>
             </div>
           </div>
@@ -158,7 +158,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
 
             <div className="p-2.5 rounded-xl bg-[#F4F2EC] text-[11px] text-[#5B6B63] flex items-center gap-2">
               <span className="font-semibold text-[#17352B]">ADA Minimum:</span>
-              <span>32-inch clear opening (0.813 m) requires sub-centimeter steering precision</span>
+              <span>32-inch clear opening (0.813 m) leaves about 8 cm per side for this chair</span>
             </div>
           </div>
 
@@ -175,7 +175,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
               <span className="text-4xl sm:text-5xl font-extrabold text-[#17352B] tracking-tight">
                 {(getMeanClearance(wayloOverall) * 100).toFixed(1)}
               </span>
-              <span className="text-lg font-semibold text-[#5B6B63]">cm safety margin</span>
+              <span className="text-lg font-semibold text-[#5B6B63]">cm average</span>
             </div>
 
             <div className="pt-3 border-t border-[#14201B]/5 space-y-2 text-xs">
@@ -195,7 +195,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
 
             <div className="p-2.5 rounded-xl bg-[#F4F2EC] text-[11px] text-[#5B6B63] flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-[#1F7A4D]"></span>
-              <span>Active DWA centering prevents door frame scrapes and scuffs</span>
+              <span>Average over completed simulated runs only</span>
             </div>
           </div>
         </div>

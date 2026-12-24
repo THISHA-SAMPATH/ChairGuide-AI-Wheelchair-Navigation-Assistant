@@ -1,0 +1,145 @@
+{
+ "id": "apartment",
+ "label": "Small apartment",
+ "description": "Living room, a 1.5 m hall, a bedroom with a 1 m door and a bathroom with an 81 cm door.",
+ "bounds": [0, 0, 8, 8],
+ "start": {
+  "x": 1.6,
+  "y": 1.2,
+  "heading_deg": 0
+ },
+ "speed_mps": 0.6,
+ "route": [
+  [1.6, 1.2],
+  [2.3, 2.1],
+  [2.3, 3.0],
+  [2.331, 3.233],
+  [2.421, 3.45],
+  [2.564, 3.636],
+  [2.75, 3.779],
+  [2.967, 3.869],
+  [3.2, 3.9],
+  [4.81, 3.9],
+  [5.069, 3.934],
+  [5.31, 4.034],
+  [5.517, 4.193],
+  [5.676, 4.4],
+  [5.776, 4.641],
+  [5.81, 4.9],
+  [5.81, 6.1]
+ ],
+ "walls": [
+  {
+   "name": "front wall",
+   "start": [0, 0],
+   "end": [8, 0],
+   "doors": []
+  },
+  {
+   "name": "right wall",
+   "start": [8, 0],
+   "end": [8, 8],
+   "doors": []
+  },
+  {
+   "name": "back wall",
+   "start": [8, 8],
+   "end": [0, 8],
+   "doors": []
+  },
+  {
+   "name": "left wall",
+   "start": [0, 8],
+   "end": [0, 0],
+   "doors": []
+  },
+  {
+   "name": "living room wall",
+   "start": [0, 3.35],
+   "end": [8, 3.35],
+   "doors": [
+    {
+     "name": "living room opening",
+     "at": 1.6,
+     "width": 1.4
+    }
+   ]
+  },
+  {
+   "name": "bedroom wall",
+   "start": [0, 4.95],
+   "end": [8, 4.95],
+   "doors": [
+    {
+     "name": "bathroom door",
+     "at": 1.4,
+     "width": 0.81
+    },
+    {
+     "name": "bedroom door",
+     "at": 5.4,
+     "width": 1.0
+    }
+   ]
+  },
+  {
+   "name": "bathroom side wall",
+   "start": [3.6, 4.95],
+   "end": [3.6, 8],
+   "doors": []
+  }
+ ],
+ "boxes": [
+  {
+   "name": "sofa",
+   "center": [4.6, 0.6],
+   "size": [2.0, 0.9, 0.8],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "coffee table",
+   "center": [4.6, 1.9],
+   "size": [1.0, 0.6, 0.45],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "bookshelf",
+   "center": [7.75, 2.0],
+   "size": [0.35, 1.6, 1.9],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "bed",
+   "center": [7.0, 6.9],
+   "size": [1.5, 2.0, 0.55],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "wardrobe",
+   "center": [4.1, 7.65],
+   "size": [0.9, 0.55, 2.0],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "basin",
+   "center": [0.35, 6.0],
+   "size": [0.5, 0.6, 0.85],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "toilet",
+   "center": [3.2, 7.5],
+   "size": [0.6, 0.5, 0.45],
+   "base": 0.0,
+   "drivable": false
+  }
+ ],
+ "ramps": [],
+ "people": []
+}

@@ -5,6 +5,8 @@
 **Configuration:** 1,000 randomized trials, master seed 42; three conditions share the same sampled trial parameters. Door widths: 0.81, 0.91, 1.00, 1.10, and 1.40 m. Speed: 0.60–1.20 m/s. Drift: −25° to +25°. Simulated LiDAR noise: 0.02 m standard deviation, 2% dropout, and 0.10 s latency.  
 **Artifacts:** `runs.csv` contains per-condition trial data; `summary.json` contains aggregate counts and 95% Wilson intervals. The sensitivity sweep was skipped for this run.
 
+> **Historical record.** These numbers describe the original controller, before the braking, sensor-failure, deceleration and odometry fixes. Rerunning the commands below on current code gives different WAYLO results; check out commit `668db49` to reproduce this file. Current results are in `data/monte_carlo/`.
+
 ## Results
 
 - **Uncorrected synthetic driver:** 875 / 1,000 collisions; 87.5% (95% Wilson CI: 85.3–89.4%); 125 passes (12.5%).

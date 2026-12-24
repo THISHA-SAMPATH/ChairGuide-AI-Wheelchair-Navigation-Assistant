@@ -77,25 +77,25 @@
     },
     "waylo": {
       "total_runs": 1000,
-      "collision_count": 29,
-      "collision_rate": 0.029,
+      "collision_count": 0,
+      "collision_rate": 0.0,
       "collision_ci_95": [
-        0.0203,
-        0.0413
+        0.0,
+        0.0038
       ],
-      "pass_count": 971,
-      "pass_rate": 0.971,
+      "pass_count": 998,
+      "pass_rate": 0.998,
       "pass_ci_95": [
-        0.9587,
-        0.9797
+        0.9927,
+        0.9995
       ],
       "min_door_clearance_passed_only": {
-        "mean": 0.1105,
-        "std": 0.095,
-        "median": 0.08,
-        "ci_lower": 0.1045,
-        "ci_upper": 0.1164,
-        "count": 971
+        "mean": 0.1112,
+        "std": 0.0956,
+        "median": 0.0785,
+        "ci_lower": 0.1053,
+        "ci_upper": 0.1172,
+        "count": 998
       }
     }
   },
@@ -149,25 +149,25 @@
       },
       "waylo": {
         "total_runs": 211,
-        "collision_count": 27,
-        "collision_rate": 0.128,
+        "collision_count": 0,
+        "collision_rate": 0.0,
         "collision_ci_95": [
-          0.0895,
-          0.1798
+          0.0,
+          0.0179
         ],
-        "pass_count": 184,
-        "pass_rate": 0.872,
+        "pass_count": 209,
+        "pass_rate": 0.9905,
         "pass_ci_95": [
-          0.8202,
-          0.9105
+          0.9661,
+          0.9974
         ],
         "min_door_clearance_passed_only": {
-          "mean": 0.0245,
-          "std": 0.0195,
-          "median": 0.021,
-          "ci_lower": 0.0217,
-          "ci_upper": 0.0273,
-          "count": 184
+          "mean": 0.0346,
+          "std": 0.0133,
+          "median": 0.033,
+          "ci_lower": 0.0327,
+          "ci_upper": 0.0364,
+          "count": 209
         }
       }
     },
@@ -220,25 +220,25 @@
       },
       "waylo": {
         "total_runs": 206,
-        "collision_count": 2,
-        "collision_rate": 0.0097,
+        "collision_count": 0,
+        "collision_rate": 0.0,
         "collision_ci_95": [
-          0.0027,
-          0.0347
+          0.0,
+          0.0183
         ],
-        "pass_count": 204,
-        "pass_rate": 0.9903,
+        "pass_count": 206,
+        "pass_rate": 1.0,
         "pass_ci_95": [
-          0.9653,
-          0.9973
+          0.9817,
+          1.0
         ],
         "min_door_clearance_passed_only": {
-          "mean": 0.048,
-          "std": 0.0308,
-          "median": 0.04,
-          "ci_lower": 0.0437,
-          "ci_upper": 0.0522,
-          "count": 204
+          "mean": 0.0529,
+          "std": 0.06,
+          "median": 0.049,
+          "ci_lower": 0.0447,
+          "ci_upper": 0.0611,
+          "count": 206
         }
       }
     },
@@ -304,11 +304,11 @@
           1.0
         ],
         "min_door_clearance_passed_only": {
-          "mean": 0.0823,
-          "std": 0.0408,
-          "median": 0.071,
-          "ci_lower": 0.0767,
-          "ci_upper": 0.0879,
+          "mean": 0.083,
+          "std": 0.0411,
+          "median": 0.072,
+          "ci_lower": 0.0774,
+          "ci_upper": 0.0887,
           "count": 203
         }
       }
@@ -375,11 +375,11 @@
           1.0
         ],
         "min_door_clearance_passed_only": {
-          "mean": 0.1259,
-          "std": 0.0363,
-          "median": 0.117,
-          "ci_lower": 0.1208,
-          "ci_upper": 0.131,
+          "mean": 0.1273,
+          "std": 0.0362,
+          "median": 0.118,
+          "ci_lower": 0.1222,
+          "ci_upper": 0.1323,
           "count": 196
         }
       }
@@ -446,425 +446,47 @@
           1.0
         ],
         "min_door_clearance_passed_only": {
-          "mean": 0.2804,
-          "std": 0.035,
-          "median": 0.272,
-          "ci_lower": 0.2754,
-          "ci_upper": 0.2855,
+          "mean": 0.2776,
+          "std": 0.0523,
+          "median": 0.2715,
+          "ci_lower": 0.2701,
+          "ci_upper": 0.2852,
           "count": 184
         }
       }
     }
   },
   "waylo_failure_cases": {
-    "count": 29,
-    "failure_rate": 0.029,
+    "count": 2,
+    "failure_rate": 0.002,
     "cases": [
       {
-        "trial_id": 1,
+        "trial_id": 90,
         "door_width_m": 0.81,
-        "drift_deg": 20.55,
-        "tremor_deg": 2.99,
-        "reaction_delay_s": 0.426,
-        "fatigue_rate": 0.069,
-        "speed_mps": 1.17,
-        "collision": true,
-        "collision_time_s": 4.3,
-        "min_clearance_m": -0.004,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 25,
-        "door_width_m": 0.81,
-        "drift_deg": -24.92,
-        "tremor_deg": 2.07,
-        "reaction_delay_s": 0.511,
-        "fatigue_rate": 0.035,
-        "speed_mps": 1.1,
-        "collision": true,
-        "collision_time_s": 4.48,
-        "min_clearance_m": -0.009,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 48,
-        "door_width_m": 0.91,
-        "drift_deg": 24.54,
-        "tremor_deg": 1.52,
-        "reaction_delay_s": 0.599,
-        "fatigue_rate": 0.056,
-        "speed_mps": 0.89,
-        "collision": true,
-        "collision_time_s": 5.24,
-        "min_clearance_m": -0.004,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 76,
-        "door_width_m": 0.81,
-        "drift_deg": 20.45,
-        "tremor_deg": 1.97,
-        "reaction_delay_s": 0.391,
-        "fatigue_rate": 0.07,
-        "speed_mps": 0.94,
-        "collision": true,
-        "collision_time_s": 4.94,
-        "min_clearance_m": -0.002,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 166,
-        "door_width_m": 0.81,
-        "drift_deg": 22.93,
-        "tremor_deg": 3.13,
-        "reaction_delay_s": 0.486,
-        "fatigue_rate": 0.07,
-        "speed_mps": 0.77,
-        "collision": true,
-        "collision_time_s": 6.2,
-        "min_clearance_m": -0.002,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 201,
-        "door_width_m": 0.81,
-        "drift_deg": -21.19,
-        "tremor_deg": 3.18,
-        "reaction_delay_s": 0.312,
-        "fatigue_rate": 0.044,
-        "speed_mps": 1.03,
-        "collision": true,
-        "collision_time_s": 4.74,
-        "min_clearance_m": -0.003,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 266,
-        "door_width_m": 0.81,
-        "drift_deg": -20.36,
-        "tremor_deg": 2.7,
-        "reaction_delay_s": 0.502,
-        "fatigue_rate": 0.039,
+        "drift_deg": 23.09,
+        "tremor_deg": 0.68,
+        "reaction_delay_s": 0.339,
+        "fatigue_rate": 0.032,
         "speed_mps": 0.65,
-        "collision": true,
-        "collision_time_s": 6.54,
-        "min_clearance_m": -0.003,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
+        "collision": false,
+        "collision_time_s": null,
+        "min_clearance_m": 0.027,
+        "aeb_triggered": true,
+        "reason": "Did Not Clear Doorway in Time"
       },
       {
-        "trial_id": 319,
+        "trial_id": 265,
         "door_width_m": 0.81,
-        "drift_deg": 21.84,
-        "tremor_deg": 3.17,
-        "reaction_delay_s": 0.486,
-        "fatigue_rate": 0.049,
-        "speed_mps": 1.18,
-        "collision": true,
-        "collision_time_s": 4.24,
-        "min_clearance_m": -0.002,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 338,
-        "door_width_m": 0.81,
-        "drift_deg": 22.56,
-        "tremor_deg": 1.31,
-        "reaction_delay_s": 0.454,
-        "fatigue_rate": 0.029,
-        "speed_mps": 0.87,
-        "collision": true,
-        "collision_time_s": 5.36,
-        "min_clearance_m": -0.01,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 348,
-        "door_width_m": 0.81,
-        "drift_deg": 18.7,
-        "tremor_deg": 2.27,
-        "reaction_delay_s": 0.529,
-        "fatigue_rate": 0.079,
-        "speed_mps": 0.73,
-        "collision": true,
-        "collision_time_s": 5.92,
-        "min_clearance_m": -0.003,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 432,
-        "door_width_m": 0.81,
-        "drift_deg": 24.03,
-        "tremor_deg": 3.26,
-        "reaction_delay_s": 0.267,
-        "fatigue_rate": 0.078,
-        "speed_mps": 0.95,
-        "collision": true,
-        "collision_time_s": 5.0600000000000005,
-        "min_clearance_m": -0.006,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 440,
-        "door_width_m": 0.81,
-        "drift_deg": -19.63,
-        "tremor_deg": 2.52,
-        "reaction_delay_s": 0.216,
-        "fatigue_rate": 0.079,
-        "speed_mps": 0.74,
-        "collision": true,
-        "collision_time_s": 5.92,
-        "min_clearance_m": -0.001,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 451,
-        "door_width_m": 0.81,
-        "drift_deg": 24.97,
-        "tremor_deg": 1.91,
-        "reaction_delay_s": 0.48,
-        "fatigue_rate": 0.06,
-        "speed_mps": 1.0,
-        "collision": true,
-        "collision_time_s": 4.84,
-        "min_clearance_m": -0.009,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 456,
-        "door_width_m": 0.81,
-        "drift_deg": 22.27,
-        "tremor_deg": 2.57,
-        "reaction_delay_s": 0.452,
-        "fatigue_rate": 0.074,
-        "speed_mps": 1.08,
-        "collision": true,
-        "collision_time_s": 4.54,
-        "min_clearance_m": -0.003,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 517,
-        "door_width_m": 0.81,
-        "drift_deg": -19.96,
-        "tremor_deg": 1.76,
+        "drift_deg": -10.32,
+        "tremor_deg": 2.01,
         "reaction_delay_s": 0.379,
-        "fatigue_rate": 0.056,
-        "speed_mps": 1.12,
-        "collision": true,
-        "collision_time_s": 4.38,
-        "min_clearance_m": -0.002,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 555,
-        "door_width_m": 0.81,
-        "drift_deg": 14.72,
-        "tremor_deg": 0.97,
-        "reaction_delay_s": 0.447,
-        "fatigue_rate": 0.071,
-        "speed_mps": 0.7,
-        "collision": true,
-        "collision_time_s": 6.66,
-        "min_clearance_m": -0.0,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 655,
-        "door_width_m": 0.81,
-        "drift_deg": 19.07,
-        "tremor_deg": 2.65,
-        "reaction_delay_s": 0.21,
-        "fatigue_rate": 0.024,
-        "speed_mps": 0.65,
-        "collision": true,
-        "collision_time_s": 6.98,
-        "min_clearance_m": -0.001,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 692,
-        "door_width_m": 0.81,
-        "drift_deg": -23.43,
-        "tremor_deg": 2.0,
-        "reaction_delay_s": 0.384,
-        "fatigue_rate": 0.052,
-        "speed_mps": 1.12,
-        "collision": true,
-        "collision_time_s": 4.46,
-        "min_clearance_m": -0.006,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 732,
-        "door_width_m": 0.91,
-        "drift_deg": 24.64,
-        "tremor_deg": 1.84,
-        "reaction_delay_s": 0.6,
-        "fatigue_rate": 0.071,
-        "speed_mps": 0.78,
-        "collision": true,
-        "collision_time_s": 5.76,
-        "min_clearance_m": -0.016,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 738,
-        "door_width_m": 0.81,
-        "drift_deg": -23.54,
-        "tremor_deg": 1.9,
-        "reaction_delay_s": 0.332,
-        "fatigue_rate": 0.066,
-        "speed_mps": 0.68,
-        "collision": true,
-        "collision_time_s": 6.28,
-        "min_clearance_m": -0.004,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 798,
-        "door_width_m": 0.81,
-        "drift_deg": 24.74,
-        "tremor_deg": 1.78,
-        "reaction_delay_s": 0.553,
-        "fatigue_rate": 0.037,
-        "speed_mps": 0.85,
-        "collision": true,
-        "collision_time_s": 5.48,
-        "min_clearance_m": -0.011,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 816,
-        "door_width_m": 0.81,
-        "drift_deg": -19.19,
-        "tremor_deg": 2.44,
-        "reaction_delay_s": 0.53,
-        "fatigue_rate": 0.062,
-        "speed_mps": 0.95,
-        "collision": true,
-        "collision_time_s": 4.98,
-        "min_clearance_m": -0.001,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 827,
-        "door_width_m": 0.81,
-        "drift_deg": 14.82,
-        "tremor_deg": 3.12,
-        "reaction_delay_s": 0.589,
-        "fatigue_rate": 0.055,
-        "speed_mps": 0.62,
-        "collision": true,
-        "collision_time_s": 7.0,
-        "min_clearance_m": -0.003,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 829,
-        "door_width_m": 0.81,
-        "drift_deg": 22.01,
-        "tremor_deg": 2.13,
-        "reaction_delay_s": 0.535,
-        "fatigue_rate": 0.051,
-        "speed_mps": 0.68,
-        "collision": true,
-        "collision_time_s": 5.6000000000000005,
-        "min_clearance_m": -0.0,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 853,
-        "door_width_m": 0.81,
-        "drift_deg": 24.78,
-        "tremor_deg": 2.86,
-        "reaction_delay_s": 0.567,
-        "fatigue_rate": 0.065,
-        "speed_mps": 0.78,
-        "collision": true,
-        "collision_time_s": 5.7,
-        "min_clearance_m": -0.009,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 878,
-        "door_width_m": 0.81,
-        "drift_deg": -22.22,
-        "tremor_deg": 1.13,
-        "reaction_delay_s": 0.409,
-        "fatigue_rate": 0.067,
-        "speed_mps": 1.18,
-        "collision": true,
-        "collision_time_s": 4.24,
-        "min_clearance_m": -0.005,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 956,
-        "door_width_m": 0.81,
-        "drift_deg": 20.79,
-        "tremor_deg": 0.6,
-        "reaction_delay_s": 0.515,
-        "fatigue_rate": 0.045,
-        "speed_mps": 1.14,
-        "collision": true,
-        "collision_time_s": 4.32,
-        "min_clearance_m": -0.007,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 991,
-        "door_width_m": 0.81,
-        "drift_deg": 23.19,
-        "tremor_deg": 2.41,
-        "reaction_delay_s": 0.588,
-        "fatigue_rate": 0.037,
-        "speed_mps": 1.05,
-        "collision": true,
-        "collision_time_s": 4.62,
-        "min_clearance_m": -0.005,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
-      },
-      {
-        "trial_id": 995,
-        "door_width_m": 0.81,
-        "drift_deg": 21.64,
-        "tremor_deg": 3.36,
-        "reaction_delay_s": 0.546,
-        "fatigue_rate": 0.074,
-        "speed_mps": 0.99,
-        "collision": true,
-        "collision_time_s": 4.76,
-        "min_clearance_m": -0.001,
-        "aeb_triggered": false,
-        "reason": "Wall Collision"
+        "fatigue_rate": 0.054,
+        "speed_mps": 0.6,
+        "collision": false,
+        "collision_time_s": null,
+        "min_clearance_m": 0.04,
+        "aeb_triggered": true,
+        "reason": "Did Not Clear Doorway in Time"
       }
     ]
   }

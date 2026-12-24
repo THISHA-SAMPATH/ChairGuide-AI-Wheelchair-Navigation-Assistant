@@ -37,7 +37,7 @@ REGION_CATALOG: Dict[str, Dict[str, Any]] = {
     },
     "EU": {
         "region_name": "European Union",
-        "standard_code": "EN 17210 / EN 301 549",
+        "standard_code": "EN 17210",
         "min_doorway_width_m": 0.850,  # 850 mm
         "min_corridor_width_m": 1.000,
         "description": "European Standard EN 17210 specifies 850mm clear doorway opening."
@@ -213,7 +213,7 @@ def fetch_regional_doorway_spec(
                 "snippets": snippets[:2],
                 "description": f"Extracted via Tavily Search: {extracted_width:.3f}m minimum clear doorway width.",
                 "formatted_context": (
-                    f"[{reg_key}] {cached['standard_code']}: verified clear width {extracted_width:.3f}m "
+                    f"[{reg_key}] {cached['standard_code']}: web-extracted clear width (unverified) {extracted_width:.3f}m "
                     f"({snippets[0][:120]}...)" if snippets else f"[{reg_key}] {extracted_width:.3f}m"
                 )
             }

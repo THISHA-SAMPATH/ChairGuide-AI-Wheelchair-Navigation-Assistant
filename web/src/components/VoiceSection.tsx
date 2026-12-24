@@ -14,7 +14,7 @@ export const VoiceSection: React.FC = () => {
     'Give me more room on the door',
     'Slow down through narrow doors',
     'Normal speed',
-    'Caregiver override mode',
+    'Stop',
   ]
 
   const handleSend = async (textToSend?: string) => {
@@ -81,10 +81,7 @@ export const VoiceSection: React.FC = () => {
     }
   }
 
-  const isFallback =
-    response?.source === 'offline_deterministic_fallback' ||
-    response?.source === 'offline-safety-rules' ||
-    !response?.source.includes('nemotron')
+  const isFallback = response?.source !== 'nebius_cloud'
 
   return (
     <section id="voice" className="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -100,7 +97,7 @@ export const VoiceSection: React.FC = () => {
               Natural Voice <span className="marker-highlight">Adaptation</span>
             </h2>
             <p className="text-base text-[#5B6B63] mt-1 max-w-2xl">
-              Voice adapts parameters safely outside the 50 Hz control loop. Every voice parameter is bounded by strict physical safety clamps.
+              Turns a spoken request into bounded settings, outside the control loop. This demo shows the settings only; they are not yet applied to the simulator. Voice is not an emergency stop.
             </p>
           </div>
 
@@ -108,7 +105,7 @@ export const VoiceSection: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1F7A4D]/10 text-[#1F7A4D] border border-[#1F7A4D]/20">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Approved by safety layer</span>
+              <span>Values bounded locally</span>
             </span>
 
             {response && (
@@ -228,7 +225,9 @@ export const VoiceSection: React.FC = () => {
               <div className="px-4 py-2.5 rounded-xl bg-white border border-[#14201B]/10 shadow-sm flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#1F7A4D]" />
                 <span className="text-sm font-semibold text-[#14201B]">
-                  Speed cap: {response.speed_cap_mps.toFixed(2)} m/s
+                  {response.stop_requested
+                    ? 'Stop requested'
+                    : `Speed cap: ${response.speed_cap_mps.toFixed(2)} m/s`}
                 </span>
               </div>
               <div className="px-4 py-2.5 rounded-xl bg-white border border-[#14201B]/10 shadow-sm flex items-center gap-2">

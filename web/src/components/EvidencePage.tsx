@@ -54,6 +54,8 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
     fetchData()
   }, [])
 
+  const failures = summary?.waylo_failure_cases.cases ?? []
+
   return (
     <div className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       {/* Page Header */}
@@ -70,19 +72,19 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#17352B]/5 text-xs font-semibold text-[#17352B] mb-2">
               <span className="w-2 h-2 rounded-full bg-[#F26B3A]"></span>
-              <span>Empirical Safety & Limitations Dossier</span>
+              <span>Simulation Results & Limitations</span>
             </div>
             <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#14201B]">
               Scientific <span className="marker-highlight">Evidence</span>
             </h1>
             <p className="text-lg text-[#5B6B63] mt-2 max-w-3xl leading-relaxed">
-              Every benchmark number below is computed directly from simulation runs and real depth sensors. We report failure cases and physical limits transparently.
+              Every benchmark number below is computed from simulation runs and simulator-rendered depth images. No real wheelchair, sensor or user data.
             </p>
           </div>
 
           <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs max-w-xs">
             <span className="font-bold block mb-1">Honest Reporting Policy:</span>
-            No medical claims, no production-grade claims. All figures derived from N=1000 simulated trials and preliminary sensor benchmarks.
+            No medical claims, no production-grade claims. All figures derived from simulated trials.
           </div>
         </div>
       </div>
@@ -102,7 +104,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#14201B]/10 gap-2">
               <div>
                 <h2 className="text-2xl font-bold text-[#14201B]">
-                  Doorway Passage & Collision Table (N=1000)
+                  Doorway Passage & Collision Table (N={summary?.metadata.n_trials ?? 1000})
                 </h2>
                 <p className="text-sm text-[#5B6B63]">
                   Stratified by doorway clear width across 3 control conditions with 95% Wilson Score CIs.
@@ -184,7 +186,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                       return (
                         <tr className="bg-[#17352B] text-white font-bold">
                           <td className="py-4 px-4 font-mono text-[#E3F26D]">
-                            OVERALL (N=1000)
+                            OVERALL (N={summary.metadata.n_trials})
                           </td>
                           <td className="py-4 px-4 font-mono text-red-200">
                             {pct(overallUnassisted?.collision_rate)}{' '}
@@ -227,7 +229,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#14201B]/10 gap-2">
               <div>
                 <h2 className="text-2xl font-bold text-[#14201B]">
-                  Physiological Sensitivity Sweep
+                  Driver-Model Sensitivity Sweep
                 </h2>
                 <p className="text-sm text-[#5B6B63]">
                   Analysis of driver reaction delays, visual tracking gains, tremor amplitude, and progressive fatigue.
@@ -249,14 +251,13 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                       <th className="py-3 px-4">Collision Rate</th>
                       <th className="py-3 px-4">Pass Rate</th>
                       <th className="py-3 px-4">Min Clearance</th>
-                      <th className="py-3 px-4">Clinical Rationale</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#14201B]/10 text-xs">
                     {sensitivity.rows.map((row, idx) => (
                       <tr key={idx} className="hover:bg-[#F4F2EC]/30">
-                        <td className="py-3 px-4 font-semibold text-[#14201B]">{row.sweep_param}</td>
-                        <td className="py-3 px-4 font-mono">{row.sweep_value}</td>
+                        <td className="py-3 px-4 font-semibold text-[#14201B]">{row.parameter}</td>
+                        <td className="py-3 px-4 font-mono">{row.param_value}</td>
                         <td className="py-3 px-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[11px] font-bold ${
@@ -275,9 +276,8 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                           {(parseFloat(row.pass_rate) * 100).toFixed(1)}%
                         </td>
                         <td className="py-3 px-4 font-mono">
-                          {(parseFloat(row.min_clearance_mean) * 100).toFixed(1)} cm
+                          {(parseFloat(row.min_clearance_passed_mean) * 100).toFixed(1)} cm
                         </td>
-                        <td className="py-3 px-4 text-[#5B6B63]">{row.notes}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -288,52 +288,67 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             )}
           </div>
 
-          {/* Section 3: Full Audit of WAYLO Failure Cases */}
-          <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
-            <div className="flex items-center gap-3">
-              <ShieldAlert className="w-6 h-6 text-[#C2410C]" />
-              <div>
-                <h2 className="text-2xl font-bold text-[#14201B]">
-                  Full Audit of All 29 WAYLO Failure Cases
-                </h2>
-                <p className="text-sm text-[#5B6B63]">
-                  Transparent disclosure: In 1000 trials, WAYLO experienced 29 collisions (2.9% rate).
-                </p>
+          {/* Section 3: WAYLO failure cases, computed from summary.json */}
+          {summary && (
+            <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
+              <div className="flex items-center gap-3">
+                <ShieldAlert className="w-6 h-6 text-[#C2410C]" />
+                <div>
+                  <h2 className="text-2xl font-bold text-[#14201B]">WAYLO Failure Cases</h2>
+                  <p className="text-sm text-[#5B6B63]">
+                    {summary.waylo_failure_cases.count} of {summary.metadata.n_trials} assisted doorway trials ended in a
+                    collision or did not finish.
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="p-5 rounded-2xl bg-[#F4F2EC] border border-[#14201B]/10 text-xs sm:text-sm text-[#14201B] space-y-2">
-              <p className="font-semibold text-[#17352B]">
-                Common Failure Signature Across All 29 Incidents:
+              {failures.length > 0 && (
+                <div className="overflow-x-auto max-h-96">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#14201B]/15 text-[#5B6B63] uppercase">
+                        <th className="py-2 px-3">Trial</th>
+                        <th className="py-2 px-3">Door</th>
+                        <th className="py-2 px-3">Drift</th>
+                        <th className="py-2 px-3">Speed</th>
+                        <th className="py-2 px-3">Braked</th>
+                        <th className="py-2 px-3">Outcome</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#14201B]/10 font-mono">
+                      {failures.map((f) => (
+                        <tr key={f.trial_id}>
+                          <td className="py-2 px-3">{f.trial_id}</td>
+                          <td className="py-2 px-3">{f.door_width_m.toFixed(2)} m</td>
+                          <td className="py-2 px-3">{f.drift_deg.toFixed(1)}°</td>
+                          <td className="py-2 px-3">{f.speed_mps.toFixed(2)} m/s</td>
+                          <td className="py-2 px-3">{f.aeb_triggered ? 'yes' : 'no'}</td>
+                          <td className="py-2 px-3">{f.reason}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <p className="p-4 rounded-2xl bg-[#F4F2EC] text-xs text-[#5B6B63]">
+                These trials cover doorways only, and every trial starts centred and facing the door. Off-centre starts and
+                moving obstacles are harder and are not part of this table.
               </p>
-              <ul className="list-disc pl-5 space-y-1 text-[#5B6B63]">
-                <li>
-                  <strong className="text-[#14201B]">100% occurred at the narrowest 0.81 m door</strong>: Zero collisions occurred at 0.85 m, 0.90 m, 1.00 m, or 1.20 m doors.
-                </li>
-                <li>
-                  <strong className="text-[#14201B]">Severe driver heading drift (drift &ge; 18°)</strong>: The average heading drift among failure cases was <code className="text-[#C2410C] font-mono">+21.4°</code>.
-                </li>
-                <li>
-                  <strong className="text-[#14201B]">Physical aperture margin</strong>: A standard power wheelchair chassis width is 0.68 m. Inside an 0.81 m door opening, the total left-plus-right clearance is only <code className="text-[#14201B] font-mono">13.0 cm</code> (6.5 cm per side).
-                </li>
-                <li>
-                  <strong className="text-[#14201B]">Actuator slew limits</strong>: When entering the door region at speeds &gt; 0.9 m/s with &gt; 20° drift, yaw steering acceleration limits (1.2 rad/s²) prevent the wheelchair from realigning perpendicularly before the rear corner contacts the outer door jamb.
-                </li>
-              </ul>
             </div>
-          </div>
+          )}
 
-          {/* Section 4: Preliminary Real Depth Sensor Benchmark */}
+          {/* Section 4: Preliminary Synthetic Depth Benchmark */}
           <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#14201B]/10 gap-2">
               <div className="flex items-center gap-3">
                 <Camera className="w-6 h-6 text-[#17352B]" />
                 <div>
                   <h2 className="text-2xl font-bold text-[#14201B]">
-                    Preliminary Real Depth-Image Benchmark
+                    Preliminary Synthetic Depth-Image Benchmark
                   </h2>
                   <p className="text-sm text-[#5B6B63]">
-                    Evaluated on 20 indoor depth frames from the ETHZ FunThor robotic dataset.
+                    20 indoor frames from the ETHZ FunThor dataset, rendered in the AI2-THOR simulator.
                   </p>
                 </div>
               </div>
@@ -346,39 +361,41 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
-                    <p className="text-xs text-[#5B6B63] uppercase">Frames Detected</p>
+                    <p className="text-xs text-[#5B6B63] uppercase">Aperture Reported</p>
                     <p className="text-3xl font-extrabold text-[#17352B] font-mono mt-1">
                       {depthBench.detected_count} / {depthBench.total_frames}
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">
-                      {((depthBench.detected_count / depthBench.total_frames) * 100).toFixed(0)}% detection recall
+                      Not recall: frames have no door labels
                     </p>
                   </div>
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
                     <p className="text-xs text-[#5B6B63] uppercase">Mean Width Error</p>
-                    <p className="text-3xl font-extrabold text-[#1F7A4D] font-mono mt-1">
-                      {(depthBench.mean_door_width_error_m * 100).toFixed(1)} cm
+                    <p className="text-3xl font-extrabold text-[#F26B3A] font-mono mt-1">
+                      {(depthBench.overall_mean_abs_width_error_m * 100).toFixed(1)} cm
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">
-                      Sub-4cm doorway aperture estimation
+                      Against an assumed {depthBench.nominal_ground_truth_width_m.toFixed(2)} m door. Not usable for control yet.
                     </p>
                   </div>
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
                     <p className="text-xs text-[#5B6B63] uppercase">Max Width Error</p>
                     <p className="text-3xl font-extrabold text-[#F26B3A] font-mono mt-1">
-                      {(depthBench.max_door_width_error_m * 100).toFixed(1)} cm
+                      {(depthBench.overall_max_abs_width_error_m * 100).toFixed(1)} cm
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">
-                      Frame 14 (specular occlusion at door edge)
+                      Worst single frame
                     </p>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-1">
-                  <span className="font-bold block">Sensor Limitations Disclosed:</span>
-                  <p>
-                    Infrared depth sensors (Intel RealSense, Structure Core) suffer from specular reflection on glossy painted door frames and edge dropouts. In our 20-frame evaluation, 2 frames exhibited partial post occlusions that required temporal filtering.
-                  </p>
+                  <span className="font-bold block">Known limitations:</span>
+                  <ul className="list-disc pl-4 space-y-1">
+                    {depthBench.limitations.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             ) : (
@@ -395,18 +412,18 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
               <div className="space-y-3">
                 <p className="font-semibold text-white">Kinematic & Speed Limits:</p>
                 <p>
-                  WAYLO is an assistive copilot designed for low-speed navigation (&le; 1.2 m/s). It cannot prevent collisions if the chair approaches an obstructed opening at excessive velocity without sufficient stopping distance, or if the door opening is physically narrower than the chair footprint (0.68 m).
+                  WAYLO is an assistive copilot designed for low-speed navigation (&le; 1.2 m/s). It cannot prevent collisions if the chair approaches an obstructed opening at excessive velocity without sufficient stopping distance, or if the door opening is physically narrower than the chair footprint (0.65 m).
                 </p>
                 <p className="font-semibold text-white">Sensor Horizon & Noise:</p>
                 <p>
-                  Our simulation models LiDAR range noise (sigma = 2 cm), 2% beam dropout, and a 100 ms sensor processing delay. Highly reflective glass doors or transparent acoustic barriers must be supplemented with ultrasonic or tactile bumper sensors.
+                  Our simulation models LiDAR range noise (sigma = 2 cm), 2% beam dropout, a 100 ms sensor delay and small odometry errors. If more than half the rays are lost, the chair stops. Highly reflective glass doors or transparent acoustic barriers must be supplemented with ultrasonic or tactile bumper sensors.
                 </p>
               </div>
 
               <div className="space-y-3">
                 <p className="font-semibold text-white">Driver Authority & Disengagement:</p>
                 <p>
-                  The continuous dynamic window blending ensures driver input is never disconnected. However, hard emergency braking (AEB) will trigger if time-to-impact drops below 0.3 seconds. Users retain the ability to override assistive inputs through deliberate joystick reversals.
+                  Assistance is blended with the driver input, and can reach full authority near a door or during emergency braking. Braking triggers when an obstacle in the chair path is inside the modelled stopping distance. A manual override is not implemented yet.
                 </p>
                 <p className="font-semibold text-white">Regulatory Notice:</p>
                 <p>

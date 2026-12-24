@@ -31,8 +31,7 @@ DEFAULT_COST_ASSUMPTIONS: Dict[str, Any] = {
         "(footrest, caster, and motor-hub realignments: ~$500-$1,200)."
     ),
     "scrape_repair_cost_usd": 150.0,
-    "collision_repair_cost_usd": 850.0,
-    "near_miss_averted_cost_usd": 350.0
+    "collision_repair_cost_usd": 850.0
 }
 
 VALID_EVENT_TYPES = (
@@ -131,9 +130,9 @@ class MobilityLedger:
                     })
 
         # 3. Corrections saved: an automated intervention that prevented collision or deviation
-        if unassisted_collision and not summary.get("collision", False) and summary.get("passed_door", False):
-            self.corrections_saved += 1
-        elif summary.get("peak_alpha", 0.0) >= 0.35 and not summary.get("collision", False):
+        # Counted only against a baseline run that actually collided; high authority alone proves nothing.
+        completed = summary.get("task_success", summary.get("passed_door", False))
+        if unassisted_collision and completed and not summary.get("collision", False):
             self.corrections_saved += 1
 
         return self.compute_metrics()
@@ -168,13 +167,13 @@ class MobilityLedger:
 
         # Heuristic calculation of repair costs avoided
         collision_cost = float(assumptions.get("collision_repair_cost_usd", 850.0))
-        near_miss_cost = float(assumptions.get("near_miss_averted_cost_usd", 350.0))
         scrape_cost = float(assumptions.get("scrape_repair_cost_usd", 150.0))
 
-        # Each saved correction that passed where baseline collided represents an avoided collision
+        # Saved corrections (completed where the baseline collided), net of scrapes that still happened.
+        # Near misses are reported as events only: they are not evidence of an avoided repair.
         avoided_cost = (
-            (self.corrections_saved * collision_cost) +
-            (event_counts["near_miss"] * (near_miss_cost - scrape_cost))
+            (self.corrections_saved * collision_cost) -
+            (event_counts["scrape"] * scrape_cost)
         )
         avoided_cost = round(max(0.0, avoided_cost), 2)
 

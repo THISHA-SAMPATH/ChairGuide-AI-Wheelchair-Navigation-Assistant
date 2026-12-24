@@ -31,6 +31,6 @@ def test_blend_endpoints():
 def test_wheel_speeds_straight_and_turning():
     straight = core.wheel_speeds(0.8, 0.0)
     assert straight["left_mps"] == straight["right_mps"] == 0.8
-    turn = core.wheel_speeds(0.8, 0.5)
-    assert turn["right_mps"] > turn["left_mps"]
+    turn = core.wheel_speeds(0.8, 0.5)                 # positive = clockwise = right turn
+    assert turn["left_mps"] > turn["right_mps"]
     assert math.isclose(turn["right_rad_s"], turn["right_mps"] / core.WHEEL_RADIUS_M)

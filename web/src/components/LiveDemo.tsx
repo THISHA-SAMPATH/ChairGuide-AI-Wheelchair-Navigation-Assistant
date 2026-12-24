@@ -11,7 +11,15 @@ import {
   EyeOff,
 } from 'lucide-react'
 
-export const LiveDemo: React.FC = () => {
+interface LiveDemoProps {
+  /** A new object each time another section asks to try a door width. */
+  doorRequest?: { widthM: number } | null
+}
+
+const clearanceText = (m: number | undefined) =>
+  m === undefined ? 'n/a' : `${m >= 0 ? '+' : ''}${(m * 100).toFixed(1)} cm`
+
+export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
   const [viewMode, setViewMode] = useState<'world' | 'ai'>('world')
   const [doorWidthM, setDoorWidthM] = useState<number>(1.1)
   const [scenarioId, setScenarioId] = useState<'doorway_centering' | 'corridor_navigation' | 'table_docking' | 'dynamic_obstacle'>('doorway_centering')
@@ -74,6 +82,14 @@ export const LiveDemo: React.FC = () => {
     runSimulation()
   }, [])
 
+  // Apply a door width chosen in the standards section (kept inside the API's accepted range)
+  useEffect(() => {
+    if (!doorRequest) return
+    const door = Math.min(2.0, Math.max(0.8, doorRequest.widthM))
+    setDoorWidthM(door)
+    runSimulation({ door })
+  }, [doorRequest])
+
   // Playback timer
   useEffect(() => {
     if (!isPlaying || !simData) return
@@ -131,7 +147,7 @@ export const LiveDemo: React.FC = () => {
             See the Shared-Autonomy <span className="marker-highlight">Twin</span>
           </h2>
           <p className="text-base sm:text-lg text-[#5B6B63] mt-2 max-w-2xl">
-            Compare unassisted driver trajectory against WAYLO continuous dynamic window blending. Orbit, zoom, and test challenging drift angles.
+            Compare unassisted driver trajectory against WAYLO shared-control blending. Orbit, zoom, and test challenging drift angles.
           </p>
         </div>
 
@@ -275,7 +291,7 @@ export const LiveDemo: React.FC = () => {
                 <Sliders className="w-5 h-5 text-[#17352B]" />
                 <h3 className="font-bold text-lg text-[#14201B]">Simulation Controls</h3>
               </div>
-              <span className="text-xs text-[#5B6B63] font-mono">DWA 50Hz</span>
+              <span className="text-xs text-[#5B6B63] font-mono">50 Hz simulation</span>
             </div>
 
             {/* Presets */}
@@ -356,13 +372,13 @@ export const LiveDemo: React.FC = () => {
                   type="range"
                   min="0.80"
                   max="2.00"
-                  step="0.05"
+                  step="0.01"
                   value={doorWidthM}
                   onChange={(e) => setDoorWidthM(parseFloat(e.target.value))}
                   className="w-full accent-[#17352B]"
                 />
                 <div className="flex justify-between text-[10px] text-[#5B6B63]">
-                  <span>0.80m (ADA min)</span>
+                  <span>0.80m (ADA min is 0.815)</span>
                   <span>1.40m (Standard double)</span>
                   <span>2.00m</span>
                 </div>
@@ -487,12 +503,12 @@ export const LiveDemo: React.FC = () => {
             </div>
             <p className="text-2xl font-bold font-mono">
               {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
-                ? `${((simData.unassisted.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm`
+                ? clearanceText(simData.unassisted.summary.min_clearance_m)
                 : simData.unassisted.summary.task_outcome?.toUpperCase() || 'INCOMPLETE'}
             </p>
             <p className="text-xs text-[#5B6B63] mt-1">
               {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
-                ? `Minimum post clearance (${simData.unassisted.summary.scrape_count || 0} scrapes)`
+                ? 'Smallest door-post clearance (steady drift, no correction)'
                 : 'Task outcome'}
             </p>
           </div>
@@ -511,7 +527,7 @@ export const LiveDemo: React.FC = () => {
             </div>
             <p className="text-2xl font-bold font-mono text-white">
               {scenarioId === 'doorway_centering' || scenarioId === 'corridor_navigation'
-                ? `+${((simData.waylo.summary.min_clearance_m ?? 0) * 100).toFixed(1)} cm`
+                ? clearanceText(simData.waylo.summary.min_clearance_m)
                 : simData.waylo.summary.task_outcome?.toUpperCase() || 'INCOMPLETE'}
             </p>
             <p className="text-xs text-white/70 mt-1">
@@ -548,7 +564,7 @@ export const LiveDemo: React.FC = () => {
                 : '—'}
             </p>
             <p className="text-xs text-[#5B6B63] mt-1">
-              Active dynamic window centering
+              LiDAR side clearance
             </p>
           </div>
         </div>

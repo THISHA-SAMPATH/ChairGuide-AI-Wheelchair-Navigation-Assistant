@@ -273,12 +273,9 @@ def extract_doorway_features(
     lateral_offset = (x_l + x_r) / 2.0
     distance = (y_l + y_r) / 2.0
 
-    # Approach angle: relative angle of doorway face normal to wheelchair heading
-    door_dir_angle = math.atan2(y_r - y_l, x_r - x_l)
-    normal_angle = door_dir_angle - math.pi / 2.0
-    # Normalize to [-pi, pi]
-    approach_angle_rad = (normal_angle + math.pi) % (2.0 * math.pi) - math.pi
-    approach_angle_deg = math.degrees(approach_angle_rad)
+    # Approach angle between the doorway normal and the chair heading: 0 = straight on,
+    # positive when the right jamb is the nearer one.
+    approach_angle_deg = -math.degrees(math.atan2(y_r - y_l, x_r - x_l))
 
     # Discard local image variables from memory
     del depth_meters

@@ -41,7 +41,7 @@ try:
     from .tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
     from .privacy_scrubber import anonymize_spatial_feed
     from .ledger import get_global_ledger, VALID_EVENT_TYPES
-    from . import core, perception, simulation
+    from . import core, perception, physics3d, simulation, worlds
 except (ImportError, ValueError):
     from backend.nebius_client import (
         analyze_spatial_frame,
@@ -57,7 +57,7 @@ except (ImportError, ValueError):
     from backend.tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
     from backend.privacy_scrubber import anonymize_spatial_feed
     from backend.ledger import get_global_ledger, VALID_EVENT_TYPES
-    from backend import core, perception, simulation
+    from backend import core, perception, physics3d, simulation, worlds
 
 
 # Load environment configuration
@@ -192,14 +192,17 @@ class KinematicsBlendRequest(BaseModel):
     )
     wheelbase_m: float = Field(
         default=0.60,
+        gt=0.0,
         description="Wheelchair track width / wheelbase L in meters"
     )
     wheel_radius_m: float = Field(
         default=0.16,
+        gt=0.0,
         description="Wheel radius r in meters"
     )
     max_accel_mps2: float = Field(
         default=2.0,
+        gt=0.0,
         description="Maximum braking deceleration in m/s^2"
     )
     obstacle_distance_m: Optional[float] = Field(
@@ -220,9 +223,9 @@ class KinematicsBlendResponse(BaseModel):
     is_emergency_stop: bool
 
 class AccessibilitySearchRequest(BaseModel):
-    query: str = Field(
-        default="wheelchair doorway minimum clear width",
-        description="Query to search accessibility building codes and standards"
+    query: Optional[str] = Field(
+        default=None,
+        description="Custom search query. Omit it to search for the selected region's own standard."
     )
     region: str = Field(
         default="US",
@@ -232,6 +235,8 @@ class AccessibilitySearchRequest(BaseModel):
 class AccessibilitySearchResponse(BaseModel):
     query: str
     region: str
+    region_name: str
+    standard_code: str
     min_doorway_width_m: float
     source: str
     standards_context: str
@@ -270,6 +275,10 @@ class CopilotStepRequest(BaseModel):
         default=0.0,
         description="Current wheelchair Y coordinate in meters"
     )
+    current_heading_deg: float = Field(
+        default=0.0, description="Current heading in degrees, clockwise from +y (toward the door)"
+    )
+    door_width_m: float = Field(default=1.4, ge=0.70, le=2.0, description="Clear door opening in meters")
 
 class VoiceCommandRequest(BaseModel):
     command: Optional[str] = Field(default=None, description="Natural language spoken mobility instruction from user")
@@ -412,7 +421,10 @@ def ledger_events_endpoint():
 def ledger_log_event_endpoint(req: LedgerEventRequest):
     """Logs a single event (assist_engaged, near_miss, scrape, collision, human_rescue)."""
     ledger = get_global_ledger()
-    record = ledger.log_event(event_type=req.event_type, timestamp_s=req.timestamp_s, details=req.details)
+    try:
+        record = ledger.log_event(event_type=req.event_type, timestamp_s=req.timestamp_s, details=req.details)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"status": "SUCCESS", "event": record}
 
 @app.get("/api/v1/ledger/metrics", summary="Get Cumulative Mobility Metrics", tags=["Ledger"])
@@ -441,6 +453,59 @@ def ledger_reset_endpoint():
     ledger.clear()
     return {"status": "SUCCESS", "message": "Mobility ledger reset successfully"}
 
+def intent_is_stop(intent: str) -> bool:
+    return any(w in intent.lower() for w in ("stop", "emergency", "halt"))
+
+
+def local_copilot_step(x: float, y: float, heading_rad: float, steering_deg: float, speed_mps: float,
+                       door_width_m: float = 1.4, stop_requested: bool = False,
+                       measured_left: Optional[float] = None,
+                       measured_right: Optional[float] = None) -> Dict[str, Any]:
+    """
+    One local control step at a given pose. Never calls the cloud.
+    Steering and heading are clockwise-positive (positive = right).
+    """
+    scan = perception.lidar_scan(perception.build_room(door_width_m), x, y, heading_rad)
+    gap = perception.detect_gap(scan, y)
+    left, right = perception.side_clearances(scan)
+    alpha, risk, correction = 0.0, 0.0, 0.0
+    if gap is not None:
+        target = simulation.copilot_target(gap, x, y, heading_rad)
+        left, right = max(0.0, target["clear_left"]), max(0.0, target["clear_right"])
+        alpha, risk = target["alpha"], target["risk"]
+        if target["phi"] is not None:
+            correction = math.degrees(target["phi"] - heading_rad) - steering_deg
+    if measured_left is not None:
+        left = measured_left
+    if measured_right is not None:
+        right = measured_right
+    distance, _ = perception.path_ahead(scan, gap)
+    is_stop = stop_requested or core.aeb_required(speed_mps, distance)
+    alpha = max(alpha, core.compute_alpha(risk, min(left, right), is_stop))
+    speed = 0.0 if is_stop else core.blend(speed_mps, min(speed_mps, 0.65), alpha)
+    return {
+        "copilot_correction_deg": round(correction, 2),
+        "copilot_angle": round(steering_deg + correction, 2),
+        "arbitration_alpha": round(alpha, 3),
+        "clearance_deficit": round(max(0.0, core.SAFE_CLEARANCE_M - min(left, right)), 3),
+        "final_angle": round(steering_deg + alpha * correction, 2),
+        "final_speed": round(speed, 3),
+        "clearance_left": round(left, 3),
+        "clearance_right": round(right, 3),
+        "obstacle_distance_m": round(distance, 3),
+        "emergency_stop": is_stop,
+        "hazard_risk_score": int(round(100 if is_stop else risk)),
+        "spatial_summary": perception.scan_summary_text(scan, gap),
+        "inference_source": "local_geometry"
+    }
+
+
+def yaw_rate(v: float, steering_deg: float, wheelbase_m: float = core.WHEELBASE_M) -> float:
+    """Clockwise-positive yaw rate for a steering angle, held inside the comfort limit."""
+    steer = math.radians(core.clamp(steering_deg, -80.0, 80.0))
+    return core.clamp(v / wheelbase_m * math.tan(steer), -core.MAX_YAW_RATE, core.MAX_YAW_RATE)
+
+
 @app.post(
     "/api/v1/copilot-step",
     summary="Shared-Autonomy Single Step Arbitration",
@@ -448,69 +513,27 @@ def ledger_reset_endpoint():
 )
 def copilot_step(req: CopilotStepRequest):
     """
-    Step-by-step shared-autonomy arbitration endpoint:
-    - Accepts user_intent, manual_steering_deg, speed_input, current_pose_x, and current_pose_y.
-    - Executes spatial inference via analyze_spatial_frame.
-    - Computes arbitration weight alpha scaling with perceived clearance deficit.
+    Step-by-step shared-autonomy arbitration endpoint. Runs entirely locally (no cloud call):
+    - Ray-casts a simulated LiDAR scan at the supplied pose and detects the doorway from it.
+    - Applies the same control law and emergency-braking check as the closed-loop simulator.
     - Blends human vs. AI inputs: final_angle = (1 - alpha) * user_angle + alpha * copilot_angle.
     """
-    user_angle = req.manual_steering_deg
-    user_speed = req.speed_input
-
-    frame_payload = f"pose_x={req.current_pose_x:.2f}_y={req.current_pose_y:.2f}"
-    inference = analyze_spatial_frame(
-        image_payload=frame_payload,
-        user_intent=req.user_intent,
-        steering_deg=user_angle,
-        speed_mps=user_speed
-    )
-
-    left_c = float(inference.get("clearance_left_m", inference.get("clearance_left", 0.42)))
-    right_c = float(inference.get("clearance_right_m", inference.get("clearance_right", 0.38)))
-    min_clearance = min(left_c, right_c)
-
-    min_safe_clearance = 0.40
-    clearance_deficit = max(0.0, min_safe_clearance - min_clearance)
-
-    base_alpha = float(inference.get("arbitration_alpha", 0.0))
-    deficit_alpha = min(1.0, clearance_deficit / min_safe_clearance)
-    alpha = round(max(base_alpha, deficit_alpha), 3)
-
-    is_emergency = bool(inference.get("emergency_stop", False))
-    if is_emergency:
-        alpha = 1.0
-
-    copilot_correction = float(inference.get("steering_correction_deg", 0.0))
-    copilot_angle = user_angle + copilot_correction
-
-    # Shared-autonomy arbitration formula:
-    # final_angle = (1 - alpha) * user_angle + alpha * copilot_angle
-    final_angle = round((1.0 - alpha) * user_angle + alpha * copilot_angle, 2)
-    final_speed = 0.0 if is_emergency else round(min(user_speed, (1.0 - 0.5 * alpha) * user_speed), 2)
-
+    step = local_copilot_step(
+        x=req.current_pose_x, y=req.current_pose_y, heading_rad=math.radians(req.current_heading_deg),
+        steering_deg=req.manual_steering_deg, speed_mps=req.speed_input, door_width_m=req.door_width_m,
+        stop_requested=intent_is_stop(req.user_intent))
     return {
         "status": "SUCCESS",
         "user_intent": req.user_intent,
         "current_pose": {"x": req.current_pose_x, "y": req.current_pose_y},
-        "manual_steering_deg": user_angle,
-        "user_angle": user_angle,
-        "copilot_correction_deg": copilot_correction,
-        "copilot_angle": round(copilot_angle, 2),
-        "arbitration_alpha": alpha,
-        "alpha": alpha,
-        "clearance_deficit": round(clearance_deficit, 3),
-        "final_angle": final_angle,
-        "blended_steering_deg": final_angle,
-        "speed_input": user_speed,
-        "final_speed": final_speed,
-        "clearance_left_m": left_c,
-        "clearance_right_m": right_c,
-        "clearance_left": left_c,
-        "clearance_right": right_c,
-        "emergency_stop": is_emergency,
-        "hazard_risk_score": inference.get("hazard_risk_score", 10),
-        "spatial_summary": inference.get("spatial_summary", ""),
-        "inference_source": inference.get("source", "copilot_engine")
+        "manual_steering_deg": req.manual_steering_deg,
+        "user_angle": req.manual_steering_deg,
+        "speed_input": req.speed_input,
+        "alpha": step["arbitration_alpha"],
+        "blended_steering_deg": step["final_angle"],
+        "clearance_left_m": step["clearance_left"],
+        "clearance_right_m": step["clearance_right"],
+        **step
     }
 
 @app.post(
@@ -557,6 +580,18 @@ def analyze_spatial_telemetry(payload: SpatialInferenceRequest):
             core.compute_alpha(float(raw_result.get("hazard_risk_score", 0)), min_clear,
                                bool(raw_result.get("emergency_stop", False)))), 3)
 
+    if payload.forward_sensor_dist is not None:
+        distance = payload.forward_sensor_dist
+        if core.aeb_required(payload.velocity_mps, distance):
+            raw_result.update({
+                "emergency_stop": True, "arbitration_alpha": 1.0, "hazard_risk_score": 100,
+                "recommended_velocity": "0.0 m/s", "speed_buffer_override": "EMERGENCY_BRAKE",
+                "time_to_collision_sec": 0.0,
+                "spatial_summary": f"Obstacle measured {distance:.2f} m ahead, inside the stopping distance. Stop."
+            })
+        elif not raw_result["emergency_stop"]:
+            raw_result["time_to_collision_sec"] = round(distance / max(0.05, payload.velocity_mps), 2)
+
     return SpatialInferenceResponse(**raw_result)
 
 @app.post(
@@ -572,41 +607,34 @@ def blend_kinematics(req: KinematicsBlendRequest):
         theta_final = (1 - alpha) * theta_user + alpha * (theta_user + copilot_correction)
 
     Converts linear and angular velocities into differential drive wheel velocities:
-        v_R = v + (omega * L) / 2
-        v_L = v - (omega * L) / 2
+        v_R = v - (omega * L) / 2
+        v_L = v + (omega * L) / 2        (omega and steering are positive to the right)
         omega_wheel = v_wheel / r
     """
     alpha = max(0.0, min(1.0, req.arbitration_alpha if req.arbitration_alpha is not None else 0.5))
     copilot_vel = req.copilot_linear_vel if req.copilot_linear_vel is not None else req.user_linear_vel
 
     v = (1.0 - alpha) * req.user_linear_vel + alpha * copilot_vel
-    stopping_dist = (v ** 2) / (2.0 * req.max_accel_mps2)
-
-    is_emergency = False
-    if req.obstacle_distance_m is not None:
-        if req.obstacle_distance_m <= (stopping_dist + 0.15):
-            is_emergency = True
-            v = 0.0
-            alpha = 1.0
+    # Brake for the faster of the current command and the blend: the chair is already moving at v_user.
+    v_brake = max(v, req.user_linear_vel)
+    stopping_dist = core.stopping_distance(v_brake, a_max=req.max_accel_mps2)
+    is_emergency = core.aeb_required(v_brake, req.obstacle_distance_m, a_max=req.max_accel_mps2)
+    if is_emergency:
+        v = 0.0
+        alpha = 1.0
 
     blended_steering_deg = req.user_steering_deg + (alpha * req.copilot_correction_deg)
-    steering_rad = math.radians(blended_steering_deg)
-    omega = (v / req.wheelbase_m) * math.tan(steering_rad) if not is_emergency else 0.0
-
-    v_r = v + (omega * req.wheelbase_m / 2.0)
-    v_l = v - (omega * req.wheelbase_m / 2.0)
-
-    w_r = v_r / req.wheel_radius_m
-    w_l = v_l / req.wheel_radius_m
+    omega = yaw_rate(v, blended_steering_deg, req.wheelbase_m)
+    wheels = core.wheel_speeds(v, omega, req.wheelbase_m, req.wheel_radius_m)
 
     return KinematicsBlendResponse(
         blended_linear_vel_mps=round(v, 3),
         blended_angular_vel_rad_s=round(omega, 3),
         blended_steering_deg=round(blended_steering_deg, 2),
-        left_wheel_rad_s=round(w_l, 3),
-        right_wheel_rad_s=round(w_r, 3),
-        left_wheel_mps=round(v_l, 3),
-        right_wheel_mps=round(v_r, 3),
+        left_wheel_rad_s=round(wheels["left_rad_s"], 3),
+        right_wheel_rad_s=round(wheels["right_rad_s"], 3),
+        left_wheel_mps=round(wheels["left_mps"], 3),
+        right_wheel_mps=round(wheels["right_mps"], 3),
         stopping_distance_m=round(stopping_dist, 3),
         arbitration_alpha=alpha,
         is_emergency_stop=is_emergency
@@ -623,8 +651,10 @@ def search_accessibility_standards(req: AccessibilitySearchRequest):
     spec = fetch_regional_doorway_spec(region=req.region, query_override=req.query)
     specs = get_standard_specs()
     return AccessibilitySearchResponse(
-        query=req.query,
+        query=req.query or "",
         region=spec["region"],
+        region_name=spec["region_name"],
+        standard_code=spec["standard_code"],
         min_doorway_width_m=spec["min_doorway_width_m"],
         source=spec["source"],
         standards_context=spec["formatted_context"],
@@ -657,7 +687,7 @@ def _downsample(sim: dict, step: int = 5) -> dict:
     out = {k: [round(float(x), 3) for x in v[::step]] for k, v in sim.items() if k != "summary"}
     out["summary"] = sim["summary"]
     n = len(out.get("t", []))
-    phi_list = out.get("phi_deg", out.get("phi", [90.0] * n))
+    phi_list = out.get("phi_deg", out.get("phi", [0.0] * n))
     cl_list = out.get("clear_left", out.get("clear_l", [0.5] * n))
     cr_list = out.get("clear_right", out.get("clear_r", [0.5] * n))
     fr_list = out.get("front_range", [4.0] * n)
@@ -667,7 +697,7 @@ def _downsample(sim: dict, step: int = 5) -> dict:
             "t": out["t"][i],
             "x": out["x"][i],
             "y": out["y"][i],
-            "phi": float(phi_list[i]) if i < len(phi_list) else 90.0,
+            "phi": float(phi_list[i]) if i < len(phi_list) else 0.0,
             "v": float(out["v"][i]) if i < len(out["v"]) else 0.8,
             "alpha": float(out["alpha"][i]) if i < len(out["alpha"]) else 0.0,
             "risk": float(out["risk"][i]) if i < len(out["risk"]) else 0.0,
@@ -685,12 +715,73 @@ def simulate_closed_loop(req: ClosedLoopRequest):
     """Runs the same driver input twice (no assist, then WAYLO) through a simulated LiDAR doorway."""
     params = req.model_dump()
     res = simulation.compare(**params)
+    # Simulated runs feed the demo ledger. The fair baseline is the driver who corrects alone.
+    get_global_ledger().record_sim_run(
+        res["waylo"], door_width_m=req.door_width_m,
+        unassisted_collision=res["corrective"]["summary"]["collision"])
     return {
         "params": params,
         "unassisted": _downsample(res["unassisted"]),
         "corrective": _downsample(res.get("corrective", res["unassisted"])),
         "waylo": _downsample(res["waylo"])
     }
+
+def require_physics() -> None:
+    if not physics3d.AVAILABLE:
+        raise HTTPException(status_code=503,
+                            detail="3D physics is not installed. Run: pip install -r requirements-sim.txt")
+
+
+def playback_frames(states: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Every second 50 Hz state (25 Hz), always including the last, rounded for transport."""
+    kept = states[::2] + ([states[-1]] if len(states) % 2 == 0 else [])
+    return [{k: round(v, 4) if isinstance(v, float) else v for k, v in s.items()} for s in kept]
+
+
+class PhysicsManeuverRequest(BaseModel):
+    maneuver: Literal["straight_stop", "turn", "spin"] = "straight_stop"
+    chair: Literal["compact", "standard", "wide"] = "standard"
+    speed_mps: float = Field(default=0.8, ge=0.2, le=1.2)
+    yaw_rate: float = Field(default=0.6, ge=-core.MAX_YAW_RATE, le=core.MAX_YAW_RATE,
+                            description="rad/s, clockwise-positive. Ignored for straight_stop.")
+    slope_deg: float = Field(default=0.0, ge=-15.0, le=15.0, description="Positive drives uphill")
+    friction: float = Field(default=0.9, ge=0.05, le=1.0, description="Tyre-floor friction coefficient")
+
+
+@app.post("/api/physics/maneuver", summary="3D rigid-body manoeuvre checked against hand calculations",
+          tags=["Simulation"])
+def physics_maneuver(req: PhysicsManeuverRequest):
+    require_physics()
+    if req.maneuver != "straight_stop" and abs(req.yaw_rate) < 0.1:
+        raise HTTPException(status_code=422, detail="Turning manoeuvres need a turn rate of at least 0.1 rad/s")
+    result = physics3d.run_maneuver(**req.model_dump())
+    result["frames"] = playback_frames(result.pop("states"))
+    return result
+
+
+class WorldRunRequest(BaseModel):
+    world_id: str
+    chair: Literal["compact", "standard", "wide"] = "standard"
+    seed: int = Field(default=42, ge=0, le=1_000_000)
+    sensor_fault: Literal["none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy"] = "none"
+
+
+@app.get("/api/worlds", summary="3D worlds the chair can drive through", tags=["Simulation"])
+def list_worlds():
+    return {"worlds": [worlds.describe(w) for w in worlds.load_worlds().values()]}
+
+
+@app.post("/api/worlds/run", summary="Drive a world's scripted route in 3D and record what its sensors see (no assistance)",
+          tags=["Simulation"])
+def run_world(req: WorldRunRequest):
+    world = worlds.load_worlds().get(req.world_id)
+    if world is None:
+        raise HTTPException(status_code=404, detail=f"Unknown world '{req.world_id}'")
+    require_physics()
+    result = worlds.run_world(world, req.chair, req.seed, sensor_fault=req.sensor_fault)
+    result["frames"] = playback_frames(result["frames"])
+    return result
+
 
 @app.post("/api/perception/scan", summary="Simulated 2D LiDAR scan and doorway detection", tags=["Perception"])
 def perception_scan(req: ScanRequest):
@@ -756,39 +847,30 @@ def matlab_telemetry_hook(packet: MatlabTelemetryPacket):
     Dedicated endpoint optimized for high-frequency polling from MATLAB / Simulink.
     Receives current physical pose (x, y, theta) and computes optimal control corrections.
     """
-    inference = analyze_spatial_frame(
-        image_payload=f"pose_x={packet.x:.2f}_y={packet.y:.2f}_theta={packet.theta_rad:.2f}",
-        user_intent=f"Align with {packet.scenario or 'Doorway'}",
-        steering_deg=packet.user_steering_deg,
-        speed_mps=packet.linear_velocity
-    )
-
-    alpha = inference.get("arbitration_alpha", 0.5)
-    correction = inference.get("steering_correction_deg", 0.0)
-    is_stop = inference.get("emergency_stop", False)
-
-    v_rec = 0.0 if is_stop else packet.linear_velocity
-    blended_v = (1.0 - alpha) * packet.linear_velocity + alpha * v_rec
-    blended_steer = packet.user_steering_deg + (alpha * correction)
-    rad_steer = math.radians(blended_steer)
-    omega = (blended_v / 0.60) * math.tan(rad_steer) if not is_stop else 0.0
-
-    v_r = blended_v + (omega * 0.60 / 2.0)
-    v_l = blended_v - (omega * 0.60 / 2.0)
+    sent = packet.model_fields_set
+    step = local_copilot_step(
+        x=packet.x, y=packet.y, heading_rad=packet.theta_rad,
+        steering_deg=packet.user_steering_deg, speed_mps=packet.linear_velocity,
+        stop_requested=intent_is_stop(packet.scenario or ""),
+        measured_left=packet.left_clearance if "left_clearance" in sent else None,
+        measured_right=packet.right_clearance if "right_clearance" in sent else None)
+    blended_v = step["final_speed"]
+    omega = yaw_rate(blended_v, step["final_angle"])
+    wheels = core.wheel_speeds(blended_v, omega)
 
     return {
         "status": "ACK",
         "timestamp": time.time(),
         "input_pose": {"x": packet.x, "y": packet.y, "z": packet.z, "theta": packet.theta_rad},
-        "copilot_correction_deg": correction,
-        "arbitration_alpha": alpha,
+        "copilot_correction_deg": step["copilot_correction_deg"],
+        "arbitration_alpha": step["arbitration_alpha"],
         "blended_linear_vel": round(blended_v, 3),
         "blended_angular_vel": round(omega, 3),
-        "left_wheel_speed": round(v_l / 0.16, 3),
-        "right_wheel_speed": round(v_r / 0.16, 3),
-        "emergency_stop": is_stop,
-        "hazard_risk_score": inference.get("hazard_risk_score", 10),
-        "spatial_summary": inference.get("spatial_summary", "")
+        "left_wheel_speed": round(wheels["left_rad_s"], 3),
+        "right_wheel_speed": round(wheels["right_rad_s"], 3),
+        "emergency_stop": step["emergency_stop"],
+        "hazard_risk_score": step["hazard_risk_score"],
+        "spatial_summary": step["spatial_summary"]
     }
 
 # ------------------------------------------------------------------------------
@@ -818,9 +900,9 @@ def get_sensitivity_sweep():
         reader = csv.DictReader(f)
         return {"status": "SUCCESS", "rows": list(reader)}
 
-@app.get("/api/depth-benchmark/results", summary="Real Depth Image Benchmark", tags=["Evaluation"])
+@app.get("/api/depth-benchmark/results", summary="Synthetic Depth Image Benchmark", tags=["Evaluation"])
 def get_depth_benchmark_results():
-    """Serves the real depth benchmark results across 20 indoor frames."""
+    """Serves the depth benchmark results across 20 simulator-rendered indoor frames."""
     bench_path = PROJECT_ROOT / "data" / "depth_benchmark" / "benchmark_results.json"
     if not bench_path.exists():
         raise HTTPException(status_code=404, detail="Depth benchmark results not found")
@@ -843,7 +925,10 @@ def serve_web_spa(full_path: str):
         raise HTTPException(status_code=404, detail=f"API route not found: /{clean_path}")
 
     if WEB_DIST.exists():
-        file_target = WEB_DIST / clean_path
+        web_root = WEB_DIST.resolve()
+        file_target = (web_root / clean_path).resolve()
+        if not file_target.is_relative_to(web_root):      # never serve anything outside the web build
+            raise HTTPException(status_code=404, detail="Not found")
         if clean_path and file_target.is_file():
             return FileResponse(file_target)
         index_target = WEB_DIST / "index.html"
@@ -859,4 +944,4 @@ def serve_web_spa(full_path: str):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host=os.getenv("CHAIRGUIDE_HOST", "127.0.0.1"), port=8000)

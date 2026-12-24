@@ -16,7 +16,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
               <span className="w-2 h-2 rounded-full bg-[#1F7A4D]"></span>
               <span>Physical AI Shared-Autonomy Hackathon Entry</span>
               <span className="text-[#5B6B63]">·</span>
-              <span className="text-[#5B6B63]">Zero Cloud Telemetry in Loop</span>
+              <span className="text-[#5B6B63]">No cloud calls in the control loop</span>
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-[70px] font-bold tracking-tight text-[#14201B] leading-[1.08]">
@@ -24,7 +24,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
             </h1>
 
             <p className="text-lg sm:text-xl text-[#5B6B63] max-w-2xl leading-relaxed">
-              Doorway copilot for power wheelchairs. Continuous shared-autonomy blending that preserves driver intent while guaranteeing frame clearance.
+              Doorway copilot for power wheelchairs. Continuous shared-autonomy blending that keeps the driver in charge. A simulation research prototype.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -49,11 +49,11 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
             <div className="flex flex-wrap items-center gap-6 pt-4 text-xs sm:text-sm text-[#5B6B63]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1F7A4D]" />
-                <span>Audited on Nebius Nemotron</span>
+                <span>Voice and summaries via Nemotron</span>
               </div>
               <div className="flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-[#17352B]" />
-                <span>50 Hz Local Dynamic Window (DWA)</span>
+                <span>Local 50 Hz control simulation</span>
               </div>
               <div className="flex items-center gap-2">
                 <Database className="w-4 h-4 text-[#F26B3A]" />
@@ -73,7 +73,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
                 <div className="flex items-center justify-between pb-4 border-b border-[#14201B]/5">
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full bg-[#1F7A4D]"></span>
-                    <span className="font-semibold text-sm text-[#14201B]">Live Twin Telemetry</span>
+                    <span className="font-semibold text-sm text-[#14201B]">How it works (illustration)</span>
                   </div>
                   <span className="text-xs font-mono text-[#5B6B63] bg-[#F4F2EC] px-2.5 py-1 rounded-md">
                     DOORWAY 0.85m
@@ -120,7 +120,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
 
                   <div className="flex justify-between items-center text-[11px] font-mono text-[#5B6B63]">
                     <span className="text-white/60">Heading drift: +15°</span>
-                    <span className="text-[#E3F26D]">Passed: +7.2cm clearance</span>
+                    <span className="text-[#E3F26D]">Illustration</span>
                   </div>
                 </div>
 
@@ -131,7 +131,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
                     <p className="text-[10px] text-[#5B6B63]">Stored or streamed</p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5 text-center">
-                    <p className="text-xs font-bold text-[#1F7A4D]">Runs on-device</p>
+                    <p className="text-xs font-bold text-[#1F7A4D]">Runs locally</p>
                     <p className="text-[10px] text-[#5B6B63]">50 Hz local loop</p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5 text-center">

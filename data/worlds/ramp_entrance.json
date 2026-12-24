@@ -1,0 +1,94 @@
+{
+ "id": "ramp_entrance",
+ "label": "Ramped entrance",
+ "description": "A 1:12 ramp rising 30 cm to a porch, then a 1.5 cm threshold and a 90 cm front door.",
+ "bounds": [-3, 0, 3, 11],
+ "start": {
+  "x": 0,
+  "y": 1.0,
+  "heading_deg": 0
+ },
+ "speed_mps": 0.6,
+ "route": [
+  [0, 9.4]
+ ],
+ "walls": [
+  {
+   "name": "front wall",
+   "start": [-3, 7.4],
+   "end": [3, 7.4],
+   "doors": [
+    {
+     "name": "front door",
+     "at": 2.55,
+     "width": 0.9
+    }
+   ]
+  },
+  {
+   "name": "left wall",
+   "start": [-3, 7.4],
+   "end": [-3, 11],
+   "doors": []
+  },
+  {
+   "name": "right wall",
+   "start": [3, 7.4],
+   "end": [3, 11],
+   "doors": []
+  },
+  {
+   "name": "back wall",
+   "start": [-3, 11],
+   "end": [3, 11],
+   "doors": []
+  }
+ ],
+ "boxes": [
+  {
+   "name": "porch and floor",
+   "center": [0, 8.3],
+   "size": [6, 5.4, 0.3],
+   "base": 0,
+   "drivable": true
+  },
+  {
+   "name": "threshold",
+   "center": [0, 7.4],
+   "size": [0.9, 0.1, 0.015],
+   "base": 0.3,
+   "drivable": true
+  },
+  {
+   "name": "left handrail",
+   "center": [-0.75, 3.8],
+   "size": [0.05, 3.6, 1.0],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "right handrail",
+   "center": [0.75, 3.8],
+   "size": [0.05, 3.6, 1.0],
+   "base": 0.0,
+   "drivable": false
+  },
+  {
+   "name": "hall cabinet",
+   "center": [2.6, 9.5],
+   "size": [0.5, 1.2, 1.0],
+   "base": 0.3,
+   "drivable": false
+  }
+ ],
+ "ramps": [
+  {
+   "name": "ramp",
+   "start": [0, 2.0],
+   "end": [0, 5.6],
+   "width": 1.4,
+   "rise": 0.3
+  }
+ ],
+ "people": []
+}

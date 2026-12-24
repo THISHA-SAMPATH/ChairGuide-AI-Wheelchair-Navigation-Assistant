@@ -45,9 +45,9 @@ The Nemotron call reasons over a text description of the scene, which in simulat
 | Item | How it is used | Where in the repo |
 |:---|:---|:---|
 | NVIDIA Nemotron-3-Ultra (`nvidia/Nemotron-3-Ultra-550b-a55b`) | Spatial reasoning: clearances, hazard score, steering correction, explanation | `backend/nebius_client.py` |
-| Other NVIDIA models (Nemotron-3-Super, Nemotron-3-Nano, Cosmos3-Super-Reasoner) | Selectable in the dashboard sidebar for comparison | `simulation_streamlit/app.py` |
-| Nebius Token Factory | Hosts the models behind an OpenAI-compatible endpoint (`/models`, `/chat/completions`) | `backend/nebius_client.py`, `scripts/verify_nebius.py` |
-| Where Token Factory sped up our workflow | **[FILL IN from your own experience, for example: one HTTPS call and no SDK; switching models by changing one string; measured latency from `verify_nebius.py`]** | |
+| Other NVIDIA models (Nemotron-3-Super, Nemotron-3-Nano, Cosmos3-Super-Reasoner) | Selectable in the dashboard sidebar for comparison | `legacy/simulation_streamlit/app.py` |
+| Nebius Token Factory | Hosts the models behind an OpenAI-compatible endpoint (`/models`, `/chat/completions`) | `backend/nebius_client.py`, `scripts/test_nebius_audit.py` |
+| Where Token Factory sped up our workflow | **[FILL IN from your own experience, for example: one HTTPS call and no SDK; switching models by changing one string; measured latency from `test_nebius_audit.py`]** | |
 | Other Nebius tools or services | **[FILL IN, or write "None"]** | |
 | Tavily Search API | Live accessibility standards context | `backend/tavily_search.py` |
 
@@ -65,11 +65,11 @@ Candidate items (keep only those whose commits fall inside the period):
 
 | Area | Update |
 |:---|:---|
-| Cloud integration | Moved to the Nebius Token Factory endpoint and current NVIDIA model IDs; added `scripts/verify_nebius.py` for live checks |
+| Cloud integration | Moved to the Nebius Token Factory endpoint and current NVIDIA model IDs; added `scripts/test_nebius_audit.py` for live checks |
 | Safety | Added output validation (`sanitize_inference`) that fills missing fields and clamps α, risk and clearances; tolerant parsing of reasoning-model replies |
-| User experience | Added an interactive five-step walkthrough (`simulation_streamlit/guided_app.py`), a one-command launcher (`run.py`) and a full visual theme (`theme.css`, `.streamlit/config.toml`) |
+| User experience | Added an interactive five-step walkthrough (`legacy/simulation_streamlit/guided_app.py`), a one-command launcher (`run.py`) and a full visual theme (`theme.css`, `.streamlit/config.toml`) |
 | Perception and benchmark | Added a simulated 2D LiDAR with doorway detection from the scan and a closed-loop unassisted-versus-WAYLO benchmark (39-case sweep: WAYLO passed 39, unassisted collided in 34); distance-based emergency braking |
-| Quality | Shared core module, 37 automated tests, GitHub Actions CI, restricted CORS and localhost binding |
+| Quality | Shared core module, 179 backend and 12 web tests, restricted CORS and localhost binding |
 | Documentation | Added this submission package, a demo-video script and a judge-facing README section |
 | **[FILL IN]** | Anything else you built during the period |
 
@@ -77,7 +77,7 @@ Candidate items (keep only those whose commits fall inside the period):
 
 ## 5. Feedback on Nebius and NVIDIA tools
 
-Write this from your own experience; judges can tell. Short, specific notes are best. Run `python scripts/verify_nebius.py` first and paste its measured output where indicated.
+Write this from your own experience; judges can tell. Short, specific notes are best. Run `python scripts/test_nebius_audit.py` first and paste its measured output where indicated.
 
 **Nebius Token Factory**
 - Getting started (account, API key, finding the right model ID and base URL): **[FILL IN]**
@@ -101,7 +101,7 @@ Write this from your own experience; judges can tell. Short, specific notes are 
 
 | Requirement | Status | Where |
 |:---|:---|:---|
-| Working project using Nemotron on Token Factory | Ready; confirm with your key | `scripts/verify_nebius.py`, `python run.py` |
+| Working project using Nemotron on Token Factory | Ready; confirm with your key | `scripts/test_nebius_audit.py`, `python run.py` |
 | Category | Done | Physical AI |
 | Project description | Done | Section 2 |
 | Working demo URL | Not required (Physical AI) | |

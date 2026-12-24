@@ -1,0 +1,4 @@
+# Optional 3D physics (backend/physics3d.py). Kept out of requirements.txt so the
+# Vercel deployment stays small; the API reports clearly when it is not installed.
+-r requirements.txt
+mujoco-core>=4.2,<5

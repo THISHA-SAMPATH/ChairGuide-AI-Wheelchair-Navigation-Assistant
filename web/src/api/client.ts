@@ -3,7 +3,6 @@ import type {
   SimulationConditionResult,
   SimulationSummary,
   TrajectoryPoint,
-  PerceptionScanResponse,
   VoiceCommandResponse,
   IncidentNarrationResponse,
   NebiusAuditResponse,
@@ -12,6 +11,11 @@ import type {
   MonteCarloSummaryResponse,
   SensitivitySweepResponse,
   DepthBenchmarkResponse,
+  PhysicsRequest,
+  PhysicsResponse,
+  World,
+  WorldRunRequest,
+  WorldRunResponse,
 } from '../types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
@@ -45,7 +49,7 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
         task_outcome: rawSum.task_outcome,
         aeb_triggered: rawSum.aeb_triggered,
         collision: Boolean(rawSum.collision),
-        min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? 0,
+        min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? undefined,
         min_door_clearance_m: rawSum.min_door_clearance_m,
         peak_alpha: rawSum.peak_alpha ?? 0,
         duration_s: rawSum.duration_s ?? 0,
@@ -76,7 +80,7 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
       t: tArr[i] ?? 0,
       x: xArr[i] ?? 0,
       y: yArr[i] ?? 0,
-      phi: phiArr[i] ?? 90,
+      phi: phiArr[i] ?? 0,
       v: vArr[i] ?? 0.8,
       alpha: alphaArr[i] ?? 0,
       risk: riskArr[i] ?? 0,
@@ -96,7 +100,7 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
     task_outcome: rawSum.task_outcome,
     aeb_triggered: rawSum.aeb_triggered,
     collision: Boolean(rawSum.collision),
-    min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? 0,
+    min_clearance_m: rawSum.min_door_clearance_m ?? rawSum.min_clearance_m ?? undefined,
     min_door_clearance_m: rawSum.min_door_clearance_m,
     peak_alpha: rawSum.peak_alpha ?? 0,
     duration_s: rawSum.duration_s ?? (tArr[n - 1] || 0),
@@ -153,19 +157,27 @@ export const api = {
     }
   },
 
-  async getPerceptionScan(params: {
-    x?: number
-    y?: number
-    heading?: number
-    door_width_m?: number
-    door_y?: number
-  }): Promise<PerceptionScanResponse> {
-    const res = await fetch(`${API_BASE}/api/perception/scan`, {
+  async runPhysicsManeuver(params: PhysicsRequest): Promise<PhysicsResponse> {
+    const res = await fetch(`${API_BASE}/api/physics/maneuver`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(params),
     })
-    return handleResponse<PerceptionScanResponse>(res, 'Perception scan')
+    return handleResponse<PhysicsResponse>(res, 'Physics simulation')
+  },
+
+  async getWorlds(): Promise<World[]> {
+    const res = await fetch(`${API_BASE}/api/worlds`)
+    return (await handleResponse<{ worlds: World[] }>(res, 'Loading worlds')).worlds
+  },
+
+  async runWorld(params: WorldRunRequest): Promise<WorldRunResponse> {
+    const res = await fetch(`${API_BASE}/api/worlds/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    })
+    return handleResponse<WorldRunResponse>(res, 'World simulation')
   },
 
   async sendVoiceCommand(utterance: string): Promise<VoiceCommandResponse> {
@@ -183,7 +195,6 @@ export const api = {
     speed_mps?: number
     min_clearance_m?: number
     alpha?: number
-    user_profile?: string
   }): Promise<IncidentNarrationResponse> {
     const event = {
       event_type: 'doorway_entry_assist',
@@ -191,7 +202,6 @@ export const api = {
       speed_mps: 0.9,
       min_clearance_m: 0.06,
       alpha: 0.68,
-      user_profile: 'Tremor 2.0 deg, Drift 15.0 deg',
       ...payload,
     }
     const res = await fetch(`${API_BASE}/api/v1/narrate-incident`, {

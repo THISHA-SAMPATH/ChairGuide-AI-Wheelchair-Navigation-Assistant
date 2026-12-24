@@ -1,8 +1,8 @@
-import { BarChart3, Activity } from 'lucide-react'
+import { Box, BarChart3, Activity } from 'lucide-react'
 
 interface NavbarProps {
-  currentTab: 'app' | 'evidence'
-  onSelectTab: (tab: 'app' | 'evidence') => void
+  currentTab: 'app' | 'simulator' | 'evidence'
+  onSelectTab: (tab: 'app' | 'simulator' | 'evidence') => void
   onScrollToSection?: (sectionId: string) => void
 }
 
@@ -71,6 +71,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab, onScrol
               <span>Copilot App</span>
             </button>
             <button
+              onClick={() => onSelectTab('simulator')}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all min-h-[44px] flex items-center gap-2 ${
+                currentTab === 'simulator'
+                  ? 'bg-[#17352B] text-white shadow-sm'
+                  : 'text-[#5B6B63] hover:text-[#14201B]'
+              }`}
+              aria-current={currentTab === 'simulator' ? 'page' : undefined}
+            >
+              <Box className="w-4 h-4 text-[#1F7A4D]" />
+              <span>3D Simulator</span>
+            </button>
+            <button
               onClick={() => onSelectTab('evidence')}
               className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all min-h-[44px] flex items-center gap-2 ${
                 currentTab === 'evidence'
@@ -90,7 +102,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab, onScrol
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1F7A4D] opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#1F7A4D]"></span>
             </span>
-            <span>Local Loop 50Hz</span>
+            <span>Simulation</span>
           </div>
         </nav>
       </div>
