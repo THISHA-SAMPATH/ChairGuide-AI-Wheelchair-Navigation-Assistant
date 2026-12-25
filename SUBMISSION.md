@@ -69,7 +69,7 @@ Candidate items (keep only those whose commits fall inside the period):
 | Safety | Added output validation (`sanitize_inference`) that fills missing fields and clamps α, risk and clearances; tolerant parsing of reasoning-model replies |
 | User experience | Added an interactive five-step walkthrough (`legacy/simulation_streamlit/guided_app.py`), a one-command launcher (`run.py`) and a full visual theme (`theme.css`, `.streamlit/config.toml`) |
 | Perception and benchmark | Added a simulated 2D LiDAR with doorway detection from the scan and a closed-loop unassisted-versus-WAYLO benchmark (39-case sweep: WAYLO passed 39, unassisted collided in 34); distance-based emergency braking |
-| Quality | Shared core module, 179 backend and 12 web tests, restricted CORS and localhost binding |
+| Quality | Shared core module, 291 backend and 19 web tests, restricted CORS and localhost binding |
 | Documentation | Added this submission package, a demo-video script and a judge-facing README section |
 | **[FILL IN]** | Anything else you built during the period |
 

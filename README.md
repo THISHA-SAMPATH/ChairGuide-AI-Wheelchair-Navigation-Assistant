@@ -15,8 +15,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Single_Port_8000-009688?logo=fastapi&logoColor=white)](http://localhost:8000/docs)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-Digital_Twin-black?logo=threedotjs&logoColor=white)](https://threejs.org)
-[![Pytest](https://img.shields.io/badge/Pytest-179_Passed-0A9EDC?logo=pytest&logoColor=white)](tests/)
-[![Vitest](https://img.shields.io/badge/Vitest-12_Passed-FCC72B?logo=vitest&logoColor=white)](web/)
+[![Pytest](https://img.shields.io/badge/Pytest-291_Passed-0A9EDC?logo=pytest&logoColor=white)](tests/)
+[![Vitest](https://img.shields.io/badge/Vitest-19_Passed-FCC72B?logo=vitest&logoColor=white)](web/)
 [![Tavily Search](https://img.shields.io/badge/Tavily-Accessibility_Standards-4F46E5)](https://tavily.com)
 
 ---
@@ -215,7 +215,7 @@ python scripts/validate_physics.py
 ### 3D Worlds (`data/worlds/*.json`)
 Five invented layouts: an apartment, an office corridor with walking people, a 1:12 ramped entrance, a cafe table and a lift. Open **3D Simulator** in the web app to drive them with any of the three chair sizes. The same world, chair and seed repeat exactly.
 
-The chair currently follows a fixed route without using its sensors or any assistance, so it can hit the walking people. These runs test the worlds, not WAYLO's safety. To add a world, copy a JSON file and give it a new `id` that matches its file name.
+You can choose who drives: the simulated driver with the new copilot, with the earlier controller, or alone, or a fixed route with no driver. The fixed route ignores the sensors and can hit people; it only tests the worlds. To add a world, copy a JSON file and give it a new `id` that matches its file name.
 
 ### Virtual Sensors (`data/sensor_benchmark/results.json`)
 `backend/sensors.py` gives the 3D chair a LiDAR and a depth camera with noise, lost readings and a forward-only view. Tested in 600 random cluttered rooms (seed 2026) with known door widths of 70 to 140 cm:
@@ -227,9 +227,110 @@ The chair currently follows a fixed route without using its sensors or any assis
 
 - **Faults:** the sensors' self-check reported a dead, dirty or frozen LiDAR and a dead camera every time, and a very noisy camera 96% of the time.
 - **Blind spots:** nothing behind the chair, no glass, and no steps lower than about 5 cm.
-- **Limits:** these are simulated sensors in simulated rooms. The readings are recorded in the 3D worlds but do not steer the chair yet.
+- **Limits:** these are simulated sensors in simulated rooms. The copilot below uses them to steer.
 
 Rerun with `python scripts/validate_sensors.py`.
+
+### Assisted Driving in 3D (`data/assist_benchmark/results.json`)
+`backend/assist.py` and `backend/navigation.py` let the 3D chair use its sensors. Everything runs locally:
+
+1. **Map and position:** the chair builds a map from its LiDAR and depth camera, and corrects its position by matching each scan to that map.
+2. **Route:** it plans a way to the chosen destination and lines up before narrow doors.
+3. **Shared control:** the copilot takes more of the steering only when the driver needs it. It never drives faster than the driver asks.
+4. **Safety check:** 50 times a second, a fixed set of rules checks whether the chair could still stop in time, and slows or stops it if not.
+5. **Manual override:** the driver can take over at once. If the safety check disagrees, the chair only creeps at 0.15 m/s.
+
+The same simulated driver, whose hand pulls to one side, drove 134 random and built-in scenarios (seed 2027, not used during development) in three ways:
+
+| | Arrived | Stopped before the end | Hit something | A person walked into the still chair |
+| :--- | :--- | :--- | :--- | :--- |
+| Driver alone | 52% | 0% | 48% | 0% |
+| Earlier hand-tuned controller | 43% | 31% | 23% | 3% |
+| New copilot | 82% | 4% | 4% | 10% |
+
+Share of runs where the chair hit something, by type of scenario:
+
+| Scenario | Runs | Driver alone | Earlier controller | New copilot |
+| :--- | :--- | :--- | :--- | :--- |
+| Doorways | 54 | 37% | 4% | 0% |
+| Built-in worlds | 26 | 42% | 8% | 0% |
+| People who stop for the chair | 27 | 44% | 26% | 0% |
+| People who never stop | 27 | 78% | 74% | 19% |
+| Glass panel in the way | 26 | 100% | 88% | 92% |
+
+- **Hits:** any contact while the chair was moving or turning counts. All 5 of the copilot's hits in the first table were people who never stop walking. Four of them were beside or behind the front of the chair at that moment. The 95% range for its hit rate is 2% to 8%.
+- **Glass:** the sensors cannot see it, so the copilot does not help there. Those 26 runs are left out of the first table.
+- **Tight doors:** an 80 cm door leaves a 65 cm chair 7.5 cm on each side. The chair sometimes refuses it and asks the driver to back up, most often at the slow voice setting.
+- **Timing:** a control step takes 0.5 ms typically, but 1% of steps took longer than the 20 ms available on the development PC. A real chair could not wait for them, so this is not real-time ready.
+- **Limits:** the rooms, people and driver are invented. This is not a formal safety guarantee and says nothing about real wheelchair users.
+
+Rerun with `python scripts/evaluate_assist.py` (several minutes).
+
+### Stress Test with Faults (`data/stress_test/results.json`)
+`scripts/stress_test.py` sends the chair through random rooms and homes with random chair sizes, floor grip, driver drift and walking people. In every other drive something breaks at a random moment (`backend/faults.py`).
+
+Result of 360 drives (seed 2028, not used during development):
+
+| | Arrived | Stopped before the end | Hit something | A person walked into the still chair |
+| :--- | :--- | :--- | :--- | :--- |
+| No fault (180) | 71% | 14% | 7% | 8% |
+| With a fault (180) | 42% | 42% | 9% | 7% |
+
+- **Walls and furniture:** none touched in the 180 drives without a fault, and 3 in the 180 with one. A dead motor swung the chair into a door frame twice, and once a stuck joystick pushed it into glass, which the sensors cannot see.
+- **People:** the other 25 hits were people. In 23 of them the person was beside or behind the front of the chair at that moment. A real chair would need sensors on its sides and back.
+- **False alarms:** the chair reported no fault in any drive without one. It did not tip over.
+
+| Fault | Noticed before any contact | Typical delay |
+| :--- | :--- | :--- |
+| LiDAR dead, dirty, frozen, silent, late or flickering | 88 of 88 | 0.2 to 0.4 s |
+| Wheel sensors stuck | 13 of 14 | 0.3 s |
+| Wheel sensors reading 15% wrong | 9 of 14 | 2.4 s |
+| One motor dead | 9 of 15 | 1.2 s |
+| Depth camera dead or noisy | the chair drives on, more slowly | |
+| Joystick stuck | 0 of 14: it looks like a normal command, so only the safety check helps | |
+
+- **What it changed:** the test found that the chair ignored silent sensors and dead motors, and scraped door frames it had driven past. Both are fixed. When the chair does not move as told, it now brakes until the driver lets go of the joystick for a second.
+- **Still weak:** in 13 of the 36 homes without a fault, the chair stopped before the destination or ran out of time (90 s).
+- **Limits:** half of the faults pass after 0.5 to 3 s. How often real parts fail, and how, is not modelled. Passing this test does not show that a real chair is safe.
+
+Rerun with `python scripts/stress_test.py` (about half an hour), or add `--n 48 --out ""` for a quick try. In the app, choose a fault under **3D Simulator → Worlds**.
+
+### Automatic Tests (`.github/workflows`)
+GitHub runs the backend tests, web tests, build and a 48-drive stress test on every push to `main` and every pull request. A larger stress test with new random numbers runs every Monday and can be started by hand. The stress test fails only on a clear step backwards; its limits are not safety targets.
+
+### Drive It Yourself (`backend/live.py`)
+Open **3D Simulator → Drive it yourself** to drive the 3D chair live with a keyboard, a gamepad or on-screen buttons, with or without the copilot. Click the floor to choose a new destination.
+
+- **Letting go stops the chair:** the page reports the joystick 20 times a second. If the reports stop for 0.4 s, for example because the page froze, the chair stops. The copilot never moves the chair on its own.
+- **Voice changes settings only:** a spoken or typed request can set the speed limit, the room to keep from obstacles and extra care at narrow doors. The limits are enforced on this computer. Voice cannot change the safety check, and a request that is not understood changes nothing.
+- **Stop:** the Stop button, the X key, gamepad B or saying "stop" holds the chair until you press Resume. Voice is not an emergency stop.
+- **Privacy:** driving input is not stored or sent anywhere else. Your browser may send speech to its maker to turn it into text, and requests go to Nebius if you set a key.
+- **Limits:** top speed is 0.6 m/s, the speed the copilot was benchmarked at. People in live sessions step aside for the chair. Live driving needs the local server and does not work on Vercel.
+
+### Home Accessibility Checker (`backend/home.py`)
+Open **3D Simulator → Check your home**, draw your rooms with their real measurements, and choose a wheelchair size. The report shows:
+- which places the chair can reach, with the route, and whether it can turn round there
+- which doors are too narrow, tight or have too high a step, next to the door width in the chosen region's guidance
+- a short list of changes (widen a door, remove a step, move or take out furniture), each tested by checking the plan again
+
+*Easy* means driving forwards all the way with 5 cm to spare on every side. *Tight* means the chair fits, perhaps only by reversing. You can save the plan to a file, print the report, or drive the plan in 3D.
+
+**Method:** the chair's rectangular outline is tested against every wall and piece of furniture on a 5 cm grid with 16 headings, driving straight or turning on the spot. No AI model or cloud service is involved.
+
+**Validation** (`data/home_check/results.json`, 60 random homes, seed 2026): the routes were replayed in the MuJoCo model of the same homes.
+
+| Check | Result |
+|---|---|
+| Chair positions replayed / touching something | 25,506 / 0 |
+| Suggested changes that did not deliver what the report said | 0 |
+| Places of 240 called blocked that a grid twice as fine could reach | 1 |
+| Blocked places opened by the suggested changes | 144 of 173 |
+
+These are random, deliberately cluttered homes, so the share of blocked places says nothing about real homes. The replay checks geometry, not whether a person could drive the route.
+
+**Limits:** this is geometry on typed measurements, not a professional assessment. It covers one level and leaves out door swings, knee room under tables, transfers and load-bearing walls. The list has no change that could be left out, but it is not proven to be the cheapest. Guidance values are mostly for public buildings. Ask an occupational therapist, and a builder before changing a wall.
+
+Rerun with `python scripts/validate_home_check.py`.
 
 ### Synthetic Depth Benchmark (ETH Zurich FunThor, rendered in AI2-THOR)
 The depth pipeline was run on **20 simulator-rendered indoor frames**. They have no door labels, so this is a feasibility check, not a measure of recall.
@@ -335,10 +436,10 @@ python run.py
 ```bash
 pip install -r requirements-dev.txt
 
-# Python Backend Test Suite (179 passed)
+# Python Backend Test Suite (291 passed)
 python -m pytest -q
 
-# Web Frontend Smoke Tests (12 Vitest passed)
+# Web Frontend Smoke Tests (19 Vitest passed)
 cd web
 npm test
 ```

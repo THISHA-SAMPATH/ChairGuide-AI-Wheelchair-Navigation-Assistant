@@ -21,11 +21,11 @@ The goal is a 3D wheelchair simulator plus a home accessibility checker that peo
 | 1 | 3D chair physics in MuJoCo, checked against hand calculations | Done |
 | 2 | 3D worlds: homes, corridors, doors, ramps, thresholds, lifts, moving people | Done |
 | 3 | Virtual LiDAR and depth camera with noise, blind spots and failures | Done |
-| 4 | Safer control: route planning, off-centre recovery, manual override | Next |
-| 5 | Drive it yourself, with voice settings that affect the chair | Planned |
-| 6 | Home accessibility checker: room editor, fit report, suggested changes | Planned |
-| 7 | Large random test runs, deliberate faults, automatic tests on GitHub | Planned |
-| 8 | Installer, user guide, accessible interface, new screenshots | Planned |
+| 4 | Safer control: route planning, off-centre recovery, manual override | Done |
+| 5 | Drive it yourself, with voice settings that affect the chair | Done |
+| 6 | Home accessibility checker: room editor, fit report, suggested changes | Done |
+| 7 | Large random test runs, deliberate faults, automatic tests on GitHub | Done |
+| 8 | Installer, user guide, accessible interface, new screenshots | Next |
 
 The phases below are the original research plan, kept for reference.
 
