@@ -1,6 +1,6 @@
 # ChairGuide user guide
 
-ChairGuide (shown as WAYLO in the app) is a simulator of a power wheelchair with a driving copilot. You can watch it drive, drive it yourself, and check whether a wheelchair fits in your home.
+ChairGuide is a simulator of a power wheelchair with a driving copilot. You can watch it drive, drive it yourself, and check whether a wheelchair fits in your home.
 
 **It is a simulation.** It does not control a real wheelchair, is not a medical device, and has not been tested with wheelchair users.
 
@@ -20,13 +20,13 @@ Keep the window open while you use ChairGuide. To stop, press Ctrl+C in it or cl
 
 ## Watch it drive
 
-**3D Simulator → Worlds.** Choose a world, a wheelchair, and who drives: the simulated driver with the copilot, with the earlier controller, alone, or a fixed route. Press **Drive this world**. This can take a minute on a slow computer. Then use the bar under the picture to move through the drive.
+Open **Watch**. Choose a world, a wheelchair, and who drives: the simulated driver with the copilot, with the earlier controller, alone, or a fixed route. Press **Drive this world**. This can take a minute on a slow computer. Then use the bar under the picture to move through the drive.
 
 Under **Fault** you can break something after 3 seconds, such as the LiDAR or a motor, and see what the chair does.
 
 ## Drive it yourself
 
-**3D Simulator → Drive it yourself → Start driving.**
+Open **Drive** and press **Start driving**.
 
 | | Keyboard | Gamepad | On screen |
 |---|---|---|---|
@@ -44,13 +44,13 @@ What the chair may tell you:
 | Message | Meaning |
 |---|---|
 | waiting for a person | It stopped until the person has passed. |
-| please back up | It found no safe way forward. Look behind you and back up a little. |
+| please back up | It found no safe way forward. Look behind you and back up a little. The scanners at the back miss low and high things. |
 | sensor fault | The LiDAR readings are bad or too old, so it stopped. |
 | drive fault | The chair is not moving as told, so the brakes are on. Let go for a second to try again. |
 
 ## Check your home
 
-**3D Simulator → Check your home.**
+Open **Check a home**.
 
 1. Draw your rooms, doors and furniture with their real measurements, or load the example flat.
 2. Choose a wheelchair size, or type your own.
@@ -60,6 +60,12 @@ What the chair may tell you:
 Without a mouse, use the **Things in the plan** panel: add walls, doors, furniture and places there, choose any item from the **Edit** list, and type its position. With the plan itself focused, the arrow keys move the chosen item and Delete removes it.
 
 The report only compares the measurements you typed. Ask an occupational therapist before you rely on it, and a builder before you change a wall.
+
+## See the results
+
+Open **Results** for the saved tests: how often the chair arrived or hit something, with and without the copilot, and what happened when parts broke. All of it comes from simulation.
+
+The first 2D prototype, with its voice settings, caregiver summary and door-width standards, is under **More tools → Doorway lab** at the bottom of the start page. The physics check is there too.
 
 ## Accessibility
 
@@ -71,7 +77,6 @@ The report only compares the measurements you typed. Ask an occupational therapi
 
 ChairGuide runs on your computer and accepts connections only from it. Your home plan and driving are not sent anywhere. These parts do use the internet:
 
-- **Fonts** come from Google when the page opens.
 - **Speech** may be sent to your browser's maker to turn it into text.
 - **Voice requests and incident reports** go to Nebius, and standards searches to Tavily, but only if you put your own keys in a file called `.env`. Without keys, built-in answers are used.
 

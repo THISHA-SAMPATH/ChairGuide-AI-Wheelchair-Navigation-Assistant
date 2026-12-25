@@ -8,7 +8,7 @@ ChairGuide uses a FastAPI backend and a Vite/React frontend. Deploy them as two 
 2. Set **Root Directory** to the repository root (the folder containing `pyproject.toml` and `requirements.txt`).
 3. Let Vercel detect FastAPI/Python. The `pyproject.toml` entrypoint points to `backend.main:app`.
 4. Add this environment variable, replacing the URL with the frontend's production URL after step 2:
-   - `WAYLO_CORS_ORIGINS=https://your-chairguide-web.vercel.app`
+   - `CHAIRGUIDE_CORS_ORIGINS=https://your-chairguide-web.vercel.app`
 5. Optional integrations can be enabled with Vercel environment variables:
    - `NEBIUS_API_KEY`
    - `NEBIUS_BASE_URL` (defaults to the Nebius Token Factory URL)
@@ -22,7 +22,7 @@ ChairGuide uses a FastAPI backend and a Vite/React frontend. Deploy them as two 
 2. Set **Root Directory** to `web` and let Vercel detect Vite.
 3. Set the frontend environment variable:
    - `VITE_API_BASE=https://your-chairguide-api.vercel.app`
-4. Deploy. If the frontend's final production URL differs from the URL used in step 1, update `WAYLO_CORS_ORIGINS` on the backend and redeploy it.
+4. Deploy. If the frontend's final production URL differs from the URL used in step 1, update `CHAIRGUIDE_CORS_ORIGINS` on the backend and redeploy it.
 
 `VITE_API_BASE` is embedded during the frontend build, so redeploy the frontend after changing it. Do not put Nebius or Tavily keys in frontend environment variables or in `VITE_*` variables. Store those only in the backend project's Vercel environment settings.
 

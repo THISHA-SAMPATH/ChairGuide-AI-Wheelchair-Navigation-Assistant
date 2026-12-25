@@ -26,8 +26,21 @@ The goal is a 3D wheelchair simulator plus a home accessibility checker that peo
 | 6 | Home accessibility checker: room editor, fit report, suggested changes | Done |
 | 7 | Large random test runs, deliberate faults, automatic tests on GitHub | Done |
 | 8 | Installer, user guide, accessible interface, new screenshots | Done |
+| 9 | Side and rear scanners, compared with and without in the same drives | Done |
 
-The phases below are the original research plan, kept for reference.
+A [review of the whole project](docs/AUDIT.md) on 25 December 2026 lists the open problems and what comes next.
+
+The phases below are the original research plan. Where they stand:
+
+| Phase | Status |
+|---|---|
+| 0 Baseline | Done |
+| 1 Scenarios and 3D | Done (steps 1 to 3 above) |
+| 2 Learned joystick intent | Not started. The research hypothesis is untested |
+| 3 Independent safety check | Done for the hand-tuned copilot, not yet with a learned one |
+| 4 and 5 EEG, ECG and EDA | Not started, and not planned for now |
+| 6 Learned depth perception | Not started. The older depth detector was measured and does not work as a door detector |
+| 7 Packaging | Installer, automatic tests and guides are done; splitting large files and model versions are open |
 
 ## Implementation phases
 
