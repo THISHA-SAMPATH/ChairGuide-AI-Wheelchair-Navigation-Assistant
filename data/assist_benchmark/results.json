@@ -1,0 +1,7610 @@
+{
+ "scenarios": 160,
+ "seed": 2027,
+ "still_below": {
+  "mps": 0.05,
+  "rad_s": 0.1
+ },
+ "modes": {
+  "driver": {
+   "overall_without_glass": {
+    "runs": 134,
+    "arrived": {
+     "count": 70,
+     "pct": 52.2,
+     "ci95": [
+      43.8,
+      60.5
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      2.8
+     ]
+    },
+    "hit": {
+     "count": 64,
+     "pct": 47.8,
+     "ci95": [
+      39.5,
+      56.2
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      2.8
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      2.8
+     ]
+    },
+    "median_time_s": 11.1,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.0
+   },
+   "doorway": {
+    "runs": 54,
+    "arrived": {
+     "count": 34,
+     "pct": 63.0,
+     "ci95": [
+      49.6,
+      74.6
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "hit": {
+     "count": 20,
+     "pct": 37.0,
+     "ci95": [
+      25.4,
+      50.4
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "median_time_s": 11.4,
+    "median_hit_speed_mps": 0.58,
+    "mean_authority": 0.0
+   },
+   "people": {
+    "runs": 27,
+    "arrived": {
+     "count": 15,
+     "pct": 55.6,
+     "ci95": [
+      37.3,
+      72.4
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "hit": {
+     "count": 12,
+     "pct": 44.4,
+     "ci95": [
+      27.6,
+      62.7
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 10.9,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.0
+   },
+   "unaware_people": {
+    "runs": 27,
+    "arrived": {
+     "count": 6,
+     "pct": 22.2,
+     "ci95": [
+      10.6,
+      40.8
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "hit": {
+     "count": 21,
+     "pct": 77.8,
+     "ci95": [
+      59.2,
+      89.4
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 11.0,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.0
+   },
+   "built_in": {
+    "runs": 26,
+    "arrived": {
+     "count": 15,
+     "pct": 57.7,
+     "ci95": [
+      38.9,
+      74.5
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "hit": {
+     "count": 11,
+     "pct": 42.3,
+     "ci95": [
+      25.5,
+      61.1
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": 14.5,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.0
+   },
+   "glass": {
+    "runs": 26,
+    "arrived": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "hit": {
+     "count": 26,
+     "pct": 100.0,
+     "ci95": [
+      87.1,
+      100.0
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": null,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.0
+   }
+  },
+  "hand_tuned": {
+   "overall_without_glass": {
+    "runs": 134,
+    "arrived": {
+     "count": 58,
+     "pct": 43.3,
+     "ci95": [
+      35.2,
+      51.7
+     ]
+    },
+    "stopped": {
+     "count": 41,
+     "pct": 30.6,
+     "ci95": [
+      23.4,
+      38.8
+     ]
+    },
+    "hit": {
+     "count": 31,
+     "pct": 23.1,
+     "ci95": [
+      16.8,
+      31.0
+     ]
+    },
+    "walked_into": {
+     "count": 4,
+     "pct": 3.0,
+     "ci95": [
+      1.2,
+      7.4
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      2.8
+     ]
+    },
+    "median_time_s": 11.7,
+    "median_hit_speed_mps": 0.57,
+    "mean_authority": 0.64
+   },
+   "doorway": {
+    "runs": 54,
+    "arrived": {
+     "count": 37,
+     "pct": 68.5,
+     "ci95": [
+      55.3,
+      79.3
+     ]
+    },
+    "stopped": {
+     "count": 15,
+     "pct": 27.8,
+     "ci95": [
+      17.6,
+      40.9
+     ]
+    },
+    "hit": {
+     "count": 2,
+     "pct": 3.7,
+     "ci95": [
+      1.0,
+      12.5
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "median_time_s": 12.3,
+    "median_hit_speed_mps": 0.52,
+    "mean_authority": 0.54
+   },
+   "people": {
+    "runs": 27,
+    "arrived": {
+     "count": 8,
+     "pct": 29.6,
+     "ci95": [
+      15.9,
+      48.5
+     ]
+    },
+    "stopped": {
+     "count": 12,
+     "pct": 44.4,
+     "ci95": [
+      27.6,
+      62.7
+     ]
+    },
+    "hit": {
+     "count": 7,
+     "pct": 25.9,
+     "ci95": [
+      13.2,
+      44.7
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 11.3,
+    "median_hit_speed_mps": 0.5,
+    "mean_authority": 0.74
+   },
+   "unaware_people": {
+    "runs": 27,
+    "arrived": {
+     "count": 5,
+     "pct": 18.5,
+     "ci95": [
+      8.2,
+      36.7
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "hit": {
+     "count": 20,
+     "pct": 74.1,
+     "ci95": [
+      55.3,
+      86.8
+     ]
+    },
+    "walked_into": {
+     "count": 2,
+     "pct": 7.4,
+     "ci95": [
+      2.1,
+      23.4
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 12.5,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.66
+   },
+   "built_in": {
+    "runs": 26,
+    "arrived": {
+     "count": 8,
+     "pct": 30.8,
+     "ci95": [
+      16.5,
+      50.0
+     ]
+    },
+    "stopped": {
+     "count": 14,
+     "pct": 53.8,
+     "ci95": [
+      35.5,
+      71.2
+     ]
+    },
+    "hit": {
+     "count": 2,
+     "pct": 7.7,
+     "ci95": [
+      2.1,
+      24.1
+     ]
+    },
+    "walked_into": {
+     "count": 2,
+     "pct": 7.7,
+     "ci95": [
+      2.1,
+      24.1
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": 9.6,
+    "median_hit_speed_mps": 0.25,
+    "mean_authority": 0.73
+   },
+   "glass": {
+    "runs": 26,
+    "arrived": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "stopped": {
+     "count": 3,
+     "pct": 11.5,
+     "ci95": [
+      4.0,
+      29.0
+     ]
+    },
+    "hit": {
+     "count": 23,
+     "pct": 88.5,
+     "ci95": [
+      71.0,
+      96.0
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": null,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.62
+   }
+  },
+  "assisted": {
+   "overall_without_glass": {
+    "runs": 134,
+    "arrived": {
+     "count": 110,
+     "pct": 82.1,
+     "ci95": [
+      74.7,
+      87.7
+     ]
+    },
+    "stopped": {
+     "count": 6,
+     "pct": 4.5,
+     "ci95": [
+      2.1,
+      9.4
+     ]
+    },
+    "hit": {
+     "count": 5,
+     "pct": 3.7,
+     "ci95": [
+      1.6,
+      8.4
+     ]
+    },
+    "walked_into": {
+     "count": 13,
+     "pct": 9.7,
+     "ci95": [
+      5.8,
+      15.9
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      2.8
+     ]
+    },
+    "median_time_s": 14.6,
+    "median_hit_speed_mps": 0.4,
+    "mean_authority": 0.7
+   },
+   "doorway": {
+    "runs": 54,
+    "arrived": {
+     "count": 51,
+     "pct": 94.4,
+     "ci95": [
+      84.9,
+      98.1
+     ]
+    },
+    "stopped": {
+     "count": 3,
+     "pct": 5.6,
+     "ci95": [
+      1.9,
+      15.1
+     ]
+    },
+    "hit": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      6.6
+     ]
+    },
+    "median_time_s": 14.1,
+    "median_hit_speed_mps": null,
+    "mean_authority": 0.66
+   },
+   "people": {
+    "runs": 27,
+    "arrived": {
+     "count": 25,
+     "pct": 92.6,
+     "ci95": [
+      76.6,
+      97.9
+     ]
+    },
+    "stopped": {
+     "count": 2,
+     "pct": 7.4,
+     "ci95": [
+      2.1,
+      23.4
+     ]
+    },
+    "hit": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 14.6,
+    "median_hit_speed_mps": null,
+    "mean_authority": 0.69
+   },
+   "unaware_people": {
+    "runs": 27,
+    "arrived": {
+     "count": 12,
+     "pct": 44.4,
+     "ci95": [
+      27.6,
+      62.7
+     ]
+    },
+    "stopped": {
+     "count": 1,
+     "pct": 3.7,
+     "ci95": [
+      0.7,
+      18.3
+     ]
+    },
+    "hit": {
+     "count": 5,
+     "pct": 18.5,
+     "ci95": [
+      8.2,
+      36.7
+     ]
+    },
+    "walked_into": {
+     "count": 9,
+     "pct": 33.3,
+     "ci95": [
+      18.6,
+      52.2
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.5
+     ]
+    },
+    "median_time_s": 13.1,
+    "median_hit_speed_mps": 0.4,
+    "mean_authority": 0.71
+   },
+   "built_in": {
+    "runs": 26,
+    "arrived": {
+     "count": 22,
+     "pct": 84.6,
+     "ci95": [
+      66.5,
+      93.9
+     ]
+    },
+    "stopped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "hit": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "walked_into": {
+     "count": 4,
+     "pct": 15.4,
+     "ci95": [
+      6.1,
+      33.5
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": 16.3,
+    "median_hit_speed_mps": null,
+    "mean_authority": 0.78
+   },
+   "glass": {
+    "runs": 26,
+    "arrived": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "stopped": {
+     "count": 2,
+     "pct": 7.7,
+     "ci95": [
+      2.1,
+      24.1
+     ]
+    },
+    "hit": {
+     "count": 24,
+     "pct": 92.3,
+     "ci95": [
+      75.9,
+      97.9
+     ]
+    },
+    "walked_into": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "tipped": {
+     "count": 0,
+     "pct": 0.0,
+     "ci95": [
+      0.0,
+      12.9
+     ]
+    },
+    "median_time_s": null,
+    "median_hit_speed_mps": 0.59,
+    "mean_authority": 0.72
+   }
+  }
+ },
+ "runs": [
+  {
+   "index": 0,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.3,
+   "contact": null,
+   "time_s": 10.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 0,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 4.3,
+   "contact": null,
+   "time_s": 19.02,
+   "mean_alpha": 0.949,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 0,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.3,
+   "contact": null,
+   "time_s": 26.88,
+   "mean_alpha": 0.837,
+   "final_status": "arrived"
+  },
+  {
+   "index": 1,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.3,
+   "contact": null,
+   "time_s": 10.7,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 1,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 7.3,
+   "contact": null,
+   "time_s": 12.46,
+   "mean_alpha": 0.311,
+   "final_status": "following driver"
+  },
+  {
+   "index": 1,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.3,
+   "contact": null,
+   "time_s": 19.22,
+   "mean_alpha": 0.785,
+   "final_status": "arrived"
+  },
+  {
+   "index": 2,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 10.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 2,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 10.84,
+   "mean_alpha": 0.413,
+   "final_status": "following driver"
+  },
+  {
+   "index": 2,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 23.1,
+   "mean_alpha": 0.849,
+   "final_status": "arrived"
+  },
+  {
+   "index": 3,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 6.6,
+   "contact": {
+    "object": "door wall",
+    "t": 5.24,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.26
+   },
+   "time_s": 6.26,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 3,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 6.6,
+   "contact": {
+    "object": "door wall",
+    "t": 5.68,
+    "speed_mps": 0.604,
+    "turning_rad_s": 0.957
+   },
+   "time_s": 6.7,
+   "mean_alpha": 0.71,
+   "final_status": "helping"
+  },
+  {
+   "index": 3,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 6.6,
+   "contact": {
+    "object": "person 0",
+    "t": 17.52,
+    "speed_mps": 0.484,
+    "turning_rad_s": 0.727,
+    "out_of_view": true
+   },
+   "time_s": 18.54,
+   "mean_alpha": 0.87,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 4,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 14.48,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 4,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 45.54,
+   "mean_alpha": 0.899,
+   "final_status": "helping"
+  },
+  {
+   "index": 4,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 27.16,
+   "mean_alpha": 0.886,
+   "final_status": "arrived"
+  },
+  {
+   "index": 5,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.88,
+    "speed_mps": 0.593,
+    "turning_rad_s": 0.122
+   },
+   "time_s": 8.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 5,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.84,
+    "speed_mps": 0.572,
+    "turning_rad_s": 1.487
+   },
+   "time_s": 8.86,
+   "mean_alpha": 0.574,
+   "final_status": "following driver"
+  },
+  {
+   "index": 5,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.46,
+    "speed_mps": 0.589,
+    "turning_rad_s": 0.398
+   },
+   "time_s": 9.48,
+   "mean_alpha": 0.586,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 6,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.4,
+   "contact": null,
+   "time_s": 10.7,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 6,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.4,
+   "contact": null,
+   "time_s": 11.38,
+   "mean_alpha": 0.391,
+   "final_status": "following driver"
+  },
+  {
+   "index": 6,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.4,
+   "contact": null,
+   "time_s": 11.14,
+   "mean_alpha": 0.514,
+   "final_status": "arrived"
+  },
+  {
+   "index": 7,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.8,
+   "contact": null,
+   "time_s": 11.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 7,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.8,
+   "contact": null,
+   "time_s": 13.0,
+   "mean_alpha": 0.289,
+   "final_status": "following driver"
+  },
+  {
+   "index": 7,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.8,
+   "contact": null,
+   "time_s": 11.92,
+   "mean_alpha": 0.563,
+   "final_status": "arrived"
+  },
+  {
+   "index": 8,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.8,
+   "contact": {
+    "object": "door wall",
+    "t": 4.62,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.331
+   },
+   "time_s": 5.64,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 8,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.8,
+   "contact": {
+    "object": "door wall",
+    "t": 5.12,
+    "speed_mps": 0.001,
+    "turning_rad_s": 1.455
+   },
+   "time_s": 6.14,
+   "mean_alpha": 0.746,
+   "final_status": "helping"
+  },
+  {
+   "index": 8,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.8,
+   "contact": null,
+   "time_s": 13.8,
+   "mean_alpha": 0.763,
+   "final_status": "arrived"
+  },
+  {
+   "index": 9,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "door wall",
+    "t": 4.84,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.56
+   },
+   "time_s": 5.86,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 9,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "door wall",
+    "t": 5.84,
+    "speed_mps": 0.59,
+    "turning_rad_s": 1.385
+   },
+   "time_s": 6.86,
+   "mean_alpha": 0.649,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 9,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "person 0",
+    "t": 12.52,
+    "speed_mps": 0.551,
+    "turning_rad_s": 0.513,
+    "out_of_view": true
+   },
+   "time_s": 13.54,
+   "mean_alpha": 0.841,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 10,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 7.44,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 10,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 17.76,
+   "mean_alpha": 0.743,
+   "final_status": "helping"
+  },
+  {
+   "index": 10,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 20.52,
+   "mean_alpha": 0.859,
+   "final_status": "arrived"
+  },
+  {
+   "index": 11,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "door wall",
+    "t": 5.36,
+    "speed_mps": 0.584,
+    "turning_rad_s": 0.087
+   },
+   "time_s": 6.38,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 11,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "door wall",
+    "t": 7.12,
+    "speed_mps": 0.567,
+    "turning_rad_s": 1.237
+   },
+   "time_s": 8.14,
+   "mean_alpha": 0.638,
+   "final_status": "following driver"
+  },
+  {
+   "index": 11,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 11.74,
+    "speed_mps": 0.376,
+    "turning_rad_s": 0.207
+   },
+   "time_s": 12.76,
+   "mean_alpha": 0.775,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 12,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 10.2,
+   "contact": null,
+   "time_s": 12.54,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 12,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 10.2,
+   "contact": null,
+   "time_s": 12.72,
+   "mean_alpha": 0.395,
+   "final_status": "following driver"
+  },
+  {
+   "index": 12,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 10.2,
+   "contact": null,
+   "time_s": 14.22,
+   "mean_alpha": 0.661,
+   "final_status": "arrived"
+  },
+  {
+   "index": 13,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.3,
+   "contact": {
+    "object": "door wall",
+    "t": 5.58,
+    "speed_mps": 0.576,
+    "turning_rad_s": 0.015
+   },
+   "time_s": 6.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 13,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 15.3,
+   "contact": null,
+   "time_s": 22.1,
+   "mean_alpha": 0.833,
+   "final_status": "helping"
+  },
+  {
+   "index": 13,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 15.3,
+   "contact": null,
+   "time_s": 12.24,
+   "mean_alpha": 0.601,
+   "final_status": "following driver"
+  },
+  {
+   "index": 14,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "door wall",
+    "t": 6.08,
+    "speed_mps": 0.58,
+    "turning_rad_s": 0.117
+   },
+   "time_s": 7.1,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 14,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 11.6,
+   "contact": null,
+   "time_s": 14.82,
+   "mean_alpha": 0.886,
+   "final_status": "helping"
+  },
+  {
+   "index": 14,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.6,
+   "contact": null,
+   "time_s": 22.6,
+   "mean_alpha": 0.812,
+   "final_status": "arrived"
+  },
+  {
+   "index": 15,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 10.6,
+   "contact": null,
+   "time_s": 9.9,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 15,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.6,
+   "contact": {
+    "object": "box 0",
+    "t": 9.3,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.063
+   },
+   "time_s": 10.32,
+   "mean_alpha": 0.782,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 15,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 10.6,
+   "contact": null,
+   "time_s": 10.06,
+   "mean_alpha": 0.618,
+   "final_status": "arrived"
+  },
+  {
+   "index": 16,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 16.0,
+   "contact": {
+    "object": "lift front wall",
+    "t": 6.56,
+    "speed_mps": 0.382,
+    "turning_rad_s": 0.013
+   },
+   "time_s": 7.58,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 16,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 16.0,
+   "contact": null,
+   "time_s": 10.06,
+   "mean_alpha": 0.772,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 16,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 16.0,
+   "contact": null,
+   "time_s": 14.64,
+   "mean_alpha": 0.924,
+   "final_status": "arrived"
+  },
+  {
+   "index": 17,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.7,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.4,
+    "speed_mps": 0.588,
+    "turning_rad_s": 0.008
+   },
+   "time_s": 7.42,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 17,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.7,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.14,
+    "speed_mps": 0.591,
+    "turning_rad_s": 0.054
+   },
+   "time_s": 7.16,
+   "mean_alpha": 0.587,
+   "final_status": "following driver"
+  },
+  {
+   "index": 17,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.7,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.64,
+    "speed_mps": 0.595,
+    "turning_rad_s": 0.354
+   },
+   "time_s": 7.66,
+   "mean_alpha": 0.714,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 18,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 11.8,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 18,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 13.54,
+   "mean_alpha": 0.282,
+   "final_status": "following driver"
+  },
+  {
+   "index": 18,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 11.88,
+   "mean_alpha": 0.469,
+   "final_status": "arrived"
+  },
+  {
+   "index": 19,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "door wall",
+    "t": 6.32,
+    "speed_mps": 0.591,
+    "turning_rad_s": 0.229
+   },
+   "time_s": 7.34,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 19,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 32.66,
+   "mean_alpha": 0.923,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 19,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 25.3,
+   "mean_alpha": 0.757,
+   "final_status": "arrived"
+  },
+  {
+   "index": 20,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 10.86,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 20,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.992,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 20,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 25.18,
+   "mean_alpha": 0.802,
+   "final_status": "arrived"
+  },
+  {
+   "index": 21,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.6,
+   "contact": {
+    "object": "person 0",
+    "t": 2.94,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.746,
+    "out_of_view": true
+   },
+   "time_s": 3.96,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 21,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 14.6,
+   "contact": {
+    "object": "person 0",
+    "t": 2.82,
+    "speed_mps": 0.594,
+    "turning_rad_s": 0.045,
+    "out_of_view": true
+   },
+   "time_s": 3.84,
+   "mean_alpha": 0.801,
+   "final_status": "helping"
+  },
+  {
+   "index": 21,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.6,
+   "contact": null,
+   "time_s": 15.64,
+   "mean_alpha": 0.814,
+   "final_status": "arrived"
+  },
+  {
+   "index": 22,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "water cooler",
+    "t": 2.72,
+    "speed_mps": 0.694,
+    "turning_rad_s": 0.381
+   },
+   "time_s": 3.74,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 22,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "hand_tuned",
+   "result": "walked_into",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "person walking",
+    "t": 4.36,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 5.38,
+   "mean_alpha": 0.851,
+   "final_status": "helping"
+  },
+  {
+   "index": 22,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "person crossing",
+    "t": 23.36,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": false
+   },
+   "time_s": 24.38,
+   "mean_alpha": 0.867,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 23,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.02,
+    "speed_mps": 0.587,
+    "turning_rad_s": 0.113
+   },
+   "time_s": 9.04,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 23,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.94,
+    "speed_mps": 0.592,
+    "turning_rad_s": 0.054
+   },
+   "time_s": 8.96,
+   "mean_alpha": 0.594,
+   "final_status": "following driver"
+  },
+  {
+   "index": 23,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 7.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 13.38,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.085
+   },
+   "time_s": 14.4,
+   "mean_alpha": 0.721,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 24,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.5,
+   "contact": {
+    "object": "door wall",
+    "t": 6.36,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.037
+   },
+   "time_s": 7.38,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 24,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.979,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 24,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 43.54,
+   "mean_alpha": 0.783,
+   "final_status": "arrived"
+  },
+  {
+   "index": 25,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.4,
+   "contact": {
+    "object": "door wall",
+    "t": 6.48,
+    "speed_mps": 0.571,
+    "turning_rad_s": 0.033
+   },
+   "time_s": 7.5,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 25,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 14.4,
+   "contact": null,
+   "time_s": 14.12,
+   "mean_alpha": 0.295,
+   "final_status": "following driver"
+  },
+  {
+   "index": 25,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.4,
+   "contact": null,
+   "time_s": 14.12,
+   "mean_alpha": 0.73,
+   "final_status": "arrived"
+  },
+  {
+   "index": 26,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 5.5,
+   "contact": {
+    "object": "person 1",
+    "t": 2.12,
+    "speed_mps": 0.597,
+    "turning_rad_s": 0.009,
+    "out_of_view": false
+   },
+   "time_s": 3.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 26,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 12.5,
+   "mean_alpha": 0.42,
+   "final_status": "following driver"
+  },
+  {
+   "index": 26,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 16.72,
+   "mean_alpha": 0.732,
+   "final_status": "arrived"
+  },
+  {
+   "index": 27,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 6.2,
+   "contact": {
+    "object": "person 0",
+    "t": 10.08,
+    "speed_mps": 0.592,
+    "turning_rad_s": 0.206,
+    "out_of_view": true
+   },
+   "time_s": 11.1,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 27,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 6.2,
+   "contact": {
+    "object": "door wall",
+    "t": 6.66,
+    "speed_mps": 0.604,
+    "turning_rad_s": 1.197
+   },
+   "time_s": 7.68,
+   "mean_alpha": 0.628,
+   "final_status": "helping"
+  },
+  {
+   "index": 27,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 6.2,
+   "contact": {
+    "object": "person 0",
+    "t": 20.98,
+    "speed_mps": 0.015,
+    "turning_rad_s": 0.013,
+    "out_of_view": true
+   },
+   "time_s": 22.0,
+   "mean_alpha": 0.762,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 28,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 15.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 28,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.93,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 28,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 15.66,
+   "mean_alpha": 0.627,
+   "final_status": "arrived"
+  },
+  {
+   "index": 29,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "door wall",
+    "t": 5.28,
+    "speed_mps": 0.593,
+    "turning_rad_s": 0.296
+   },
+   "time_s": 6.3,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 29,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.62,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.04
+   },
+   "time_s": 7.64,
+   "mean_alpha": 0.632,
+   "final_status": "following driver"
+  },
+  {
+   "index": 29,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "glass panel",
+    "t": 14.02,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.39
+   },
+   "time_s": 15.04,
+   "mean_alpha": 0.925,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 30,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.2,
+   "contact": {
+    "object": "door wall",
+    "t": 5.88,
+    "speed_mps": 0.558,
+    "turning_rad_s": 0.383
+   },
+   "time_s": 6.9,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 30,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 14.2,
+   "contact": null,
+   "time_s": 11.76,
+   "mean_alpha": 0.424,
+   "final_status": "following driver"
+  },
+  {
+   "index": 30,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.2,
+   "contact": null,
+   "time_s": 12.64,
+   "mean_alpha": 0.586,
+   "final_status": "arrived"
+  },
+  {
+   "index": 31,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 10.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 31,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 10.34,
+   "mean_alpha": 0.355,
+   "final_status": "following driver"
+  },
+  {
+   "index": 31,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.9,
+   "contact": null,
+   "time_s": 10.82,
+   "mean_alpha": 0.469,
+   "final_status": "arrived"
+  },
+  {
+   "index": 32,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "door wall",
+    "t": 5.58,
+    "speed_mps": 0.567,
+    "turning_rad_s": 0.191
+   },
+   "time_s": 6.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 32,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "door wall",
+    "t": 6.58,
+    "speed_mps": 0.598,
+    "turning_rad_s": 1.532
+   },
+   "time_s": 7.6,
+   "mean_alpha": 0.785,
+   "final_status": "helping"
+  },
+  {
+   "index": 32,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 26.92,
+   "mean_alpha": 0.649,
+   "final_status": "arrived"
+  },
+  {
+   "index": 33,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.9,
+   "contact": {
+    "object": "door wall",
+    "t": 5.6,
+    "speed_mps": 0.61,
+    "turning_rad_s": 0.036
+   },
+   "time_s": 6.62,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 33,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.9,
+   "contact": {
+    "object": "door wall",
+    "t": 12.52,
+    "speed_mps": 0.309,
+    "turning_rad_s": 1.045
+   },
+   "time_s": 13.54,
+   "mean_alpha": 0.906,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 33,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 7.9,
+   "contact": {
+    "object": "person 0",
+    "t": 14.4,
+    "speed_mps": 0.395,
+    "turning_rad_s": 0.696,
+    "out_of_view": true
+   },
+   "time_s": 15.42,
+   "mean_alpha": 0.835,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 34,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.8,
+   "contact": {
+    "object": "living room wall",
+    "t": 5.26,
+    "speed_mps": 0.588,
+    "turning_rad_s": 1.181
+   },
+   "time_s": 6.28,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 34,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.8,
+   "contact": null,
+   "time_s": 17.68,
+   "mean_alpha": 0.885,
+   "final_status": "helping"
+  },
+  {
+   "index": 34,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.8,
+   "contact": null,
+   "time_s": 19.64,
+   "mean_alpha": 0.772,
+   "final_status": "arrived"
+  },
+  {
+   "index": 35,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 9.3,
+   "contact": {
+    "object": "door wall",
+    "t": 5.5,
+    "speed_mps": 0.594,
+    "turning_rad_s": 0.011
+   },
+   "time_s": 6.52,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 35,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 9.3,
+   "contact": null,
+   "time_s": 18.48,
+   "mean_alpha": 0.883,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 35,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 9.3,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.676,
+   "final_status": "steering clear"
+  },
+  {
+   "index": 36,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.4,
+   "contact": {
+    "object": "door wall",
+    "t": 4.8,
+    "speed_mps": 0.589,
+    "turning_rad_s": 0.252
+   },
+   "time_s": 5.82,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 36,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 15.4,
+   "contact": null,
+   "time_s": 17.72,
+   "mean_alpha": 0.518,
+   "final_status": "following driver"
+  },
+  {
+   "index": 36,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 15.4,
+   "contact": null,
+   "time_s": 15.14,
+   "mean_alpha": 0.71,
+   "final_status": "arrived"
+  },
+  {
+   "index": 37,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.1,
+   "contact": null,
+   "time_s": 10.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 37,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.1,
+   "contact": null,
+   "time_s": 10.22,
+   "mean_alpha": 0.647,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 37,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.1,
+   "contact": null,
+   "time_s": 10.98,
+   "mean_alpha": 0.589,
+   "final_status": "arrived"
+  },
+  {
+   "index": 38,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 10.82,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 38,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 10.86,
+   "mean_alpha": 0.461,
+   "final_status": "following driver"
+  },
+  {
+   "index": 38,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 18.8,
+   "mean_alpha": 0.836,
+   "final_status": "arrived"
+  },
+  {
+   "index": 39,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.2,
+   "contact": null,
+   "time_s": 10.94,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 39,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.2,
+   "contact": {
+    "object": "door wall",
+    "t": 6.02,
+    "speed_mps": 0.603,
+    "turning_rad_s": 1.198
+   },
+   "time_s": 7.04,
+   "mean_alpha": 0.556,
+   "final_status": "helping"
+  },
+  {
+   "index": 39,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 7.2,
+   "contact": {
+    "object": "person 0",
+    "t": 10.16,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 11.18,
+   "mean_alpha": 0.59,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 40,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 15.4,
+   "contact": null,
+   "time_s": 8.24,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 40,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 15.4,
+   "contact": null,
+   "time_s": 9.6,
+   "mean_alpha": 0.109,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 40,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 15.4,
+   "contact": null,
+   "time_s": 21.36,
+   "mean_alpha": 0.852,
+   "final_status": "arrived"
+  },
+  {
+   "index": 41,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.9,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.091
+   },
+   "time_s": 8.92,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 41,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.88,
+    "speed_mps": 0.579,
+    "turning_rad_s": 0.71
+   },
+   "time_s": 8.88,
+   "mean_alpha": 0.674,
+   "final_status": "helping"
+  },
+  {
+   "index": 41,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.84,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.021
+   },
+   "time_s": 9.86,
+   "mean_alpha": 0.557,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 42,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 10.62,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 42,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 11.1,
+   "mean_alpha": 0.325,
+   "final_status": "following driver"
+  },
+  {
+   "index": 42,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 11.12,
+   "mean_alpha": 0.543,
+   "final_status": "arrived"
+  },
+  {
+   "index": 43,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.7,
+   "contact": null,
+   "time_s": 9.34,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 43,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 4.7,
+   "contact": {
+    "object": "door wall",
+    "t": 5.5,
+    "speed_mps": 0.435,
+    "turning_rad_s": 0.04
+   },
+   "time_s": 6.52,
+   "mean_alpha": 0.601,
+   "final_status": "following driver"
+  },
+  {
+   "index": 43,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.7,
+   "contact": null,
+   "time_s": 14.92,
+   "mean_alpha": 0.788,
+   "final_status": "arrived"
+  },
+  {
+   "index": 44,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.1,
+   "contact": {
+    "object": "door wall",
+    "t": 6.2,
+    "speed_mps": 0.585,
+    "turning_rad_s": 0.043
+   },
+   "time_s": 7.22,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 44,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 12.1,
+   "contact": null,
+   "time_s": 14.76,
+   "mean_alpha": 0.451,
+   "final_status": "following driver"
+  },
+  {
+   "index": 44,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 12.1,
+   "contact": null,
+   "time_s": 29.5,
+   "mean_alpha": 0.844,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 45,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "door wall",
+    "t": 3.3,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.005
+   },
+   "time_s": 4.32,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 45,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "walked_into",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "person 0",
+    "t": 10.46,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 11.48,
+   "mean_alpha": 0.301,
+   "final_status": "following driver"
+  },
+  {
+   "index": 45,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.0,
+   "contact": null,
+   "time_s": 22.4,
+   "mean_alpha": 0.843,
+   "final_status": "arrived"
+  },
+  {
+   "index": 46,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 9.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 46,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 9.64,
+   "mean_alpha": 0.673,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 46,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 11.06,
+   "mean_alpha": 0.742,
+   "final_status": "arrived"
+  },
+  {
+   "index": 47,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 4.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.72,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.405
+   },
+   "time_s": 6.74,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 47,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 4.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.8,
+    "speed_mps": 0.576,
+    "turning_rad_s": 1.282
+   },
+   "time_s": 6.82,
+   "mean_alpha": 0.532,
+   "final_status": "following driver"
+  },
+  {
+   "index": 47,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 4.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.14,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.22
+   },
+   "time_s": 7.16,
+   "mean_alpha": 0.719,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 48,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.7,
+   "contact": null,
+   "time_s": 11.74,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 48,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 7.7,
+   "contact": null,
+   "time_s": 11.46,
+   "mean_alpha": 0.409,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 48,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.7,
+   "contact": null,
+   "time_s": 18.94,
+   "mean_alpha": 0.766,
+   "final_status": "arrived"
+  },
+  {
+   "index": 49,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.0,
+   "contact": null,
+   "time_s": 12.04,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 49,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 7.0,
+   "contact": null,
+   "time_s": 13.2,
+   "mean_alpha": 0.366,
+   "final_status": "following driver"
+  },
+  {
+   "index": 49,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.0,
+   "contact": null,
+   "time_s": 17.5,
+   "mean_alpha": 0.702,
+   "final_status": "arrived"
+  },
+  {
+   "index": 50,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.0,
+   "contact": {
+    "object": "person 0",
+    "t": 3.66,
+    "speed_mps": 0.584,
+    "turning_rad_s": 0.004,
+    "out_of_view": false
+   },
+   "time_s": 4.68,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 50,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.0,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.993,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 50,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.0,
+   "contact": null,
+   "time_s": 23.0,
+   "mean_alpha": 0.857,
+   "final_status": "arrived"
+  },
+  {
+   "index": 51,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.9,
+   "contact": {
+    "object": "door wall",
+    "t": 4.86,
+    "speed_mps": 0.568,
+    "turning_rad_s": 0.099
+   },
+   "time_s": 5.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 51,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.9,
+   "contact": null,
+   "time_s": 9.82,
+   "mean_alpha": 0.409,
+   "final_status": "following driver"
+  },
+  {
+   "index": 51,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.9,
+   "contact": null,
+   "time_s": 10.2,
+   "mean_alpha": 0.638,
+   "final_status": "arrived"
+  },
+  {
+   "index": 52,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "person crossing",
+    "t": 17.5,
+    "speed_mps": 0.68,
+    "turning_rad_s": 0.131,
+    "out_of_view": false
+   },
+   "time_s": 18.52,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 52,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "hand_tuned",
+   "result": "walked_into",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "person walking",
+    "t": 7.52,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 8.54,
+   "mean_alpha": 0.769,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 52,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 14.9,
+   "contact": {
+    "object": "person walking",
+    "t": 6.08,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 7.1,
+   "mean_alpha": 0.816,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 53,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 5.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.38,
+    "speed_mps": 0.584,
+    "turning_rad_s": 0.277
+   },
+   "time_s": 7.4,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 53,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 5.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.36,
+    "speed_mps": 0.586,
+    "turning_rad_s": 0.307
+   },
+   "time_s": 7.38,
+   "mean_alpha": 0.571,
+   "final_status": "following driver"
+  },
+  {
+   "index": 53,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 5.5,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.58,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.323
+   },
+   "time_s": 7.6,
+   "mean_alpha": 0.577,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 54,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 8.6,
+   "contact": {
+    "object": "door wall",
+    "t": 4.96,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.493
+   },
+   "time_s": 5.98,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 54,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 14.06,
+   "mean_alpha": 0.889,
+   "final_status": "helping"
+  },
+  {
+   "index": 54,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 15.86,
+   "mean_alpha": 0.757,
+   "final_status": "arrived"
+  },
+  {
+   "index": 55,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.3,
+   "contact": {
+    "object": "door wall",
+    "t": 3.26,
+    "speed_mps": 0.588,
+    "turning_rad_s": 0.002
+   },
+   "time_s": 4.28,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 55,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.3,
+   "contact": null,
+   "time_s": 9.46,
+   "mean_alpha": 0.388,
+   "final_status": "following driver"
+  },
+  {
+   "index": 55,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.3,
+   "contact": null,
+   "time_s": 14.18,
+   "mean_alpha": 0.78,
+   "final_status": "arrived"
+  },
+  {
+   "index": 56,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 4.9,
+   "contact": {
+    "object": "person 0",
+    "t": 3.78,
+    "speed_mps": 0.587,
+    "turning_rad_s": 0.292,
+    "out_of_view": true
+   },
+   "time_s": 4.78,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 56,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 4.9,
+   "contact": null,
+   "time_s": 14.84,
+   "mean_alpha": 0.931,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 56,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.9,
+   "contact": null,
+   "time_s": 21.1,
+   "mean_alpha": 0.739,
+   "final_status": "helping"
+  },
+  {
+   "index": 57,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 4.5,
+   "contact": {
+    "object": "person 0",
+    "t": 5.44,
+    "speed_mps": 0.561,
+    "turning_rad_s": 0.284,
+    "out_of_view": true
+   },
+   "time_s": 6.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 57,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 4.5,
+   "contact": {
+    "object": "door wall",
+    "t": 4.8,
+    "speed_mps": 0.021,
+    "turning_rad_s": 0.351
+   },
+   "time_s": 5.82,
+   "mean_alpha": 0.731,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 57,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.5,
+   "contact": null,
+   "time_s": 26.86,
+   "mean_alpha": 0.623,
+   "final_status": "arrived"
+  },
+  {
+   "index": 58,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.4,
+   "contact": null,
+   "time_s": 15.84,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 58,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 8.4,
+   "contact": null,
+   "time_s": 15.1,
+   "mean_alpha": 0.831,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 58,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.4,
+   "contact": null,
+   "time_s": 16.32,
+   "mean_alpha": 0.715,
+   "final_status": "arrived"
+  },
+  {
+   "index": 59,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.4,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.94,
+    "speed_mps": 0.561,
+    "turning_rad_s": 0.465
+   },
+   "time_s": 6.96,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 59,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.4,
+   "contact": {
+    "object": "door wall",
+    "t": 4.76,
+    "speed_mps": 0.607,
+    "turning_rad_s": 1.562
+   },
+   "time_s": 5.78,
+   "mean_alpha": 0.749,
+   "final_status": "helping"
+  },
+  {
+   "index": 59,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.4,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.18,
+    "speed_mps": 0.595,
+    "turning_rad_s": 0.082
+   },
+   "time_s": 7.2,
+   "mean_alpha": 0.816,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 60,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.3,
+   "contact": null,
+   "time_s": 12.76,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 60,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 11.3,
+   "contact": null,
+   "time_s": 21.54,
+   "mean_alpha": 0.75,
+   "final_status": "helping"
+  },
+  {
+   "index": 60,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.3,
+   "contact": null,
+   "time_s": 12.8,
+   "mean_alpha": 0.662,
+   "final_status": "arrived"
+  },
+  {
+   "index": 61,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 9.2,
+   "contact": null,
+   "time_s": 11.96,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 61,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 9.2,
+   "contact": null,
+   "time_s": 14.6,
+   "mean_alpha": 0.233,
+   "final_status": "following driver"
+  },
+  {
+   "index": 61,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.2,
+   "contact": null,
+   "time_s": 12.1,
+   "mean_alpha": 0.584,
+   "final_status": "arrived"
+  },
+  {
+   "index": 62,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 14.1,
+   "contact": null,
+   "time_s": 11.8,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 62,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 14.1,
+   "contact": null,
+   "time_s": 11.6,
+   "mean_alpha": 0.427,
+   "final_status": "following driver"
+  },
+  {
+   "index": 62,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.1,
+   "contact": null,
+   "time_s": 12.26,
+   "mean_alpha": 0.468,
+   "final_status": "following driver"
+  },
+  {
+   "index": 63,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 8.7,
+   "contact": {
+    "object": "person 0",
+    "t": 7.7,
+    "speed_mps": 0.57,
+    "turning_rad_s": 0.499,
+    "out_of_view": true
+   },
+   "time_s": 8.72,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 63,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "walked_into",
+   "drift_deg": 8.7,
+   "contact": {
+    "object": "person 0",
+    "t": 7.46,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": false
+   },
+   "time_s": 8.48,
+   "mean_alpha": 0.662,
+   "final_status": "helping"
+  },
+  {
+   "index": 63,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 8.7,
+   "contact": {
+    "object": "person 0",
+    "t": 9.46,
+    "speed_mps": 0.004,
+    "turning_rad_s": 0.267,
+    "out_of_view": false
+   },
+   "time_s": 10.48,
+   "mean_alpha": 0.714,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 64,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.9,
+   "contact": null,
+   "time_s": 14.48,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 64,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 4.9,
+   "contact": null,
+   "time_s": 22.32,
+   "mean_alpha": 0.887,
+   "final_status": "helping"
+  },
+  {
+   "index": 64,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.9,
+   "contact": null,
+   "time_s": 22.66,
+   "mean_alpha": 0.858,
+   "final_status": "arrived"
+  },
+  {
+   "index": 65,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 6.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.36,
+    "speed_mps": 0.585,
+    "turning_rad_s": 0.406
+   },
+   "time_s": 7.38,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 65,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 6.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.32,
+    "speed_mps": 0.593,
+    "turning_rad_s": 0.13
+   },
+   "time_s": 7.34,
+   "mean_alpha": 0.563,
+   "final_status": "following driver"
+  },
+  {
+   "index": 65,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 6.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.62,
+    "speed_mps": 0.597,
+    "turning_rad_s": 0.067
+   },
+   "time_s": 8.64,
+   "mean_alpha": 0.639,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 66,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 12.04,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 66,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 15.36,
+   "mean_alpha": 0.983,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 66,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.9,
+   "contact": null,
+   "time_s": 14.88,
+   "mean_alpha": 0.765,
+   "final_status": "arrived"
+  },
+  {
+   "index": 67,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 10.8,
+   "contact": null,
+   "time_s": 11.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 67,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 10.8,
+   "contact": null,
+   "time_s": 11.58,
+   "mean_alpha": 0.369,
+   "final_status": "following driver"
+  },
+  {
+   "index": 67,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 10.8,
+   "contact": null,
+   "time_s": 11.86,
+   "mean_alpha": 0.493,
+   "final_status": "following driver"
+  },
+  {
+   "index": 68,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.4,
+   "contact": {
+    "object": "person 0",
+    "t": 4.16,
+    "speed_mps": 0.572,
+    "turning_rad_s": 0.227,
+    "out_of_view": false
+   },
+   "time_s": 5.18,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 68,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.4,
+   "contact": null,
+   "time_s": 15.88,
+   "mean_alpha": 0.961,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 68,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.4,
+   "contact": null,
+   "time_s": 13.36,
+   "mean_alpha": 0.542,
+   "final_status": "arrived"
+  },
+  {
+   "index": 69,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 5.0,
+   "contact": {
+    "object": "person 0",
+    "t": 3.9,
+    "speed_mps": 0.597,
+    "turning_rad_s": 0.006,
+    "out_of_view": false
+   },
+   "time_s": 4.92,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 69,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 12.76,
+   "mean_alpha": 0.442,
+   "final_status": "following driver"
+  },
+  {
+   "index": 69,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 13.02,
+   "mean_alpha": 0.57,
+   "final_status": "arrived"
+  },
+  {
+   "index": 70,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.5,
+   "contact": null,
+   "time_s": 7.44,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 70,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 7.5,
+   "contact": null,
+   "time_s": 7.38,
+   "mean_alpha": 0.119,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 70,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.5,
+   "contact": null,
+   "time_s": 16.34,
+   "mean_alpha": 0.79,
+   "final_status": "arrived"
+  },
+  {
+   "index": 71,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.18,
+    "speed_mps": 0.571,
+    "turning_rad_s": 0.228
+   },
+   "time_s": 7.2,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 71,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.78,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.131
+   },
+   "time_s": 6.8,
+   "mean_alpha": 0.583,
+   "final_status": "following driver"
+  },
+  {
+   "index": 71,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 13.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.28,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.03
+   },
+   "time_s": 7.3,
+   "mean_alpha": 0.707,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 72,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 10.34,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 72,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 11.5,
+   "mean_alpha": 0.315,
+   "final_status": "following driver"
+  },
+  {
+   "index": 72,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 16.12,
+   "mean_alpha": 0.822,
+   "final_status": "arrived"
+  },
+  {
+   "index": 73,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 12.7,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 73,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 13.76,
+   "mean_alpha": 0.287,
+   "final_status": "following driver"
+  },
+  {
+   "index": 73,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 13.58,
+   "mean_alpha": 0.427,
+   "final_status": "arrived"
+  },
+  {
+   "index": 74,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.7,
+   "contact": null,
+   "time_s": 12.2,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 74,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 6.7,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.854,
+   "final_status": "helping"
+  },
+  {
+   "index": 74,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.7,
+   "contact": null,
+   "time_s": 16.4,
+   "mean_alpha": 0.609,
+   "final_status": "arrived"
+  },
+  {
+   "index": 75,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 11.12,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 75,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.9,
+   "contact": null,
+   "time_s": 13.44,
+   "mean_alpha": 0.264,
+   "final_status": "following driver"
+  },
+  {
+   "index": 75,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 8.9,
+   "contact": {
+    "object": "person 0",
+    "t": 17.58,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 18.6,
+   "mean_alpha": 0.9,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 76,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 9.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 76,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 9.58,
+   "mean_alpha": 0.65,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 76,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 12.88,
+   "mean_alpha": 0.774,
+   "final_status": "arrived"
+  },
+  {
+   "index": 77,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 9.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.18,
+    "speed_mps": 0.592,
+    "turning_rad_s": 0.113
+   },
+   "time_s": 6.2,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 77,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 9.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.2,
+    "speed_mps": 0.601,
+    "turning_rad_s": 0.689
+   },
+   "time_s": 6.22,
+   "mean_alpha": 0.371,
+   "final_status": "following driver"
+  },
+  {
+   "index": 77,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 9.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.26,
+    "speed_mps": 0.591,
+    "turning_rad_s": 0.21
+   },
+   "time_s": 6.28,
+   "mean_alpha": 0.691,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 78,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 12.3,
+   "contact": null,
+   "time_s": 12.8,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 78,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 12.3,
+   "contact": null,
+   "time_s": 13.02,
+   "mean_alpha": 0.402,
+   "final_status": "following driver"
+  },
+  {
+   "index": 78,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 12.3,
+   "contact": null,
+   "time_s": 12.62,
+   "mean_alpha": 0.415,
+   "final_status": "arrived"
+  },
+  {
+   "index": 79,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.5,
+   "contact": {
+    "object": "door wall",
+    "t": 5.28,
+    "speed_mps": 0.59,
+    "turning_rad_s": 0.105
+   },
+   "time_s": 6.3,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 79,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 12.5,
+   "contact": null,
+   "time_s": 13.08,
+   "mean_alpha": 0.555,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 79,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 12.5,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.754,
+   "final_status": "arrived"
+  },
+  {
+   "index": 80,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 9.5,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 80,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 5.2,
+   "contact": {
+    "object": "person 1",
+    "t": 11.82,
+    "speed_mps": 0.159,
+    "turning_rad_s": 0.459,
+    "out_of_view": false
+   },
+   "time_s": 12.84,
+   "mean_alpha": 0.79,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 80,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 11.98,
+   "mean_alpha": 0.635,
+   "final_status": "arrived"
+  },
+  {
+   "index": 81,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.0,
+   "contact": {
+    "object": "person 0",
+    "t": 8.32,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.262,
+    "out_of_view": false
+   },
+   "time_s": 9.34,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 81,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.0,
+   "contact": {
+    "object": "person 0",
+    "t": 8.4,
+    "speed_mps": 0.585,
+    "turning_rad_s": 1.54,
+    "out_of_view": false
+   },
+   "time_s": 9.42,
+   "mean_alpha": 0.562,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 81,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.0,
+   "contact": null,
+   "time_s": 15.72,
+   "mean_alpha": 0.544,
+   "final_status": "arrived"
+  },
+  {
+   "index": 82,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 20.18,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 82,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 5.0,
+   "contact": null,
+   "time_s": 37.62,
+   "mean_alpha": 0.87,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 82,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 5.0,
+   "contact": {
+    "object": "person crossing",
+    "t": 22.24,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 23.26,
+   "mean_alpha": 0.837,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 83,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.44,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.014
+   },
+   "time_s": 7.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 83,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 12.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.3,
+    "speed_mps": 0.584,
+    "turning_rad_s": 1.482
+   },
+   "time_s": 7.32,
+   "mean_alpha": 0.544,
+   "final_status": "following driver"
+  },
+  {
+   "index": 83,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 12.1,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.66,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.018
+   },
+   "time_s": 7.68,
+   "mean_alpha": 0.794,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 84,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 8.3,
+   "contact": {
+    "object": "door wall",
+    "t": 3.66,
+    "speed_mps": 0.592,
+    "turning_rad_s": 0.02
+   },
+   "time_s": 4.68,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 84,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.3,
+   "contact": null,
+   "time_s": 11.52,
+   "mean_alpha": 0.288,
+   "final_status": "following driver"
+  },
+  {
+   "index": 84,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.3,
+   "contact": null,
+   "time_s": 10.4,
+   "mean_alpha": 0.632,
+   "final_status": "arrived"
+  },
+  {
+   "index": 85,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.8,
+   "contact": null,
+   "time_s": 10.58,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 85,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 6.8,
+   "contact": null,
+   "time_s": 11.66,
+   "mean_alpha": 0.228,
+   "final_status": "following driver"
+  },
+  {
+   "index": 85,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.8,
+   "contact": null,
+   "time_s": 15.22,
+   "mean_alpha": 0.775,
+   "final_status": "arrived"
+  },
+  {
+   "index": 86,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.5,
+   "contact": {
+    "object": "door wall",
+    "t": 4.92,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.401
+   },
+   "time_s": 5.94,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 86,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 19.8,
+   "mean_alpha": 0.946,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 86,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 16.7,
+   "mean_alpha": 0.815,
+   "final_status": "arrived"
+  },
+  {
+   "index": 87,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 9.8,
+   "contact": null,
+   "time_s": 9.4,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 87,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 9.8,
+   "contact": {
+    "object": "door wall",
+    "t": 4.4,
+    "speed_mps": 0.588,
+    "turning_rad_s": 1.398
+   },
+   "time_s": 5.42,
+   "mean_alpha": 0.76,
+   "final_status": "helping"
+  },
+  {
+   "index": 87,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.8,
+   "contact": null,
+   "time_s": 9.56,
+   "mean_alpha": 0.591,
+   "final_status": "arrived"
+  },
+  {
+   "index": 88,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 15.42,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 88,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.924,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 88,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 15.62,
+   "mean_alpha": 0.45,
+   "final_status": "arrived"
+  },
+  {
+   "index": 89,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.6,
+   "contact": {
+    "object": "door wall",
+    "t": 5.84,
+    "speed_mps": 0.576,
+    "turning_rad_s": 0.298
+   },
+   "time_s": 6.86,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 89,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.34,
+    "speed_mps": 0.602,
+    "turning_rad_s": 0.814
+   },
+   "time_s": 8.36,
+   "mean_alpha": 0.597,
+   "final_status": "following driver"
+  },
+  {
+   "index": 89,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.32,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.012
+   },
+   "time_s": 9.34,
+   "mean_alpha": 0.745,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 90,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 11.52,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 90,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 11.52,
+   "mean_alpha": 0.471,
+   "final_status": "following driver"
+  },
+  {
+   "index": 90,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 13.16,
+   "mean_alpha": 0.575,
+   "final_status": "arrived"
+  },
+  {
+   "index": 91,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.9,
+   "contact": {
+    "object": "door wall",
+    "t": 4.88,
+    "speed_mps": 0.587,
+    "turning_rad_s": 0.128
+   },
+   "time_s": 5.9,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 91,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 12.9,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.882,
+   "final_status": "helping"
+  },
+  {
+   "index": 91,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 12.9,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.675,
+   "final_status": "steering clear"
+  },
+  {
+   "index": 92,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 10.68,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 92,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 11.08,
+   "mean_alpha": 0.415,
+   "final_status": "following driver"
+  },
+  {
+   "index": 92,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.6,
+   "contact": null,
+   "time_s": 12.34,
+   "mean_alpha": 0.525,
+   "final_status": "arrived"
+  },
+  {
+   "index": 93,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 6.9,
+   "contact": {
+    "object": "person 0",
+    "t": 1.88,
+    "speed_mps": 0.549,
+    "turning_rad_s": 0.763,
+    "out_of_view": false
+   },
+   "time_s": 2.9,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 93,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 6.9,
+   "contact": {
+    "object": "person 1",
+    "t": 12.36,
+    "speed_mps": 0.003,
+    "turning_rad_s": 0.25,
+    "out_of_view": false
+   },
+   "time_s": 13.38,
+   "mean_alpha": 0.766,
+   "final_status": "sensor fault"
+  },
+  {
+   "index": 93,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 6.9,
+   "contact": {
+    "object": "person 1",
+    "t": 18.3,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 19.32,
+   "mean_alpha": 0.789,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 94,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.3,
+   "contact": {
+    "object": "living room wall",
+    "t": 5.26,
+    "speed_mps": 0.591,
+    "turning_rad_s": 1.125
+   },
+   "time_s": 6.28,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 94,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 15.3,
+   "contact": null,
+   "time_s": 27.04,
+   "mean_alpha": 0.895,
+   "final_status": "helping"
+  },
+  {
+   "index": 94,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 15.3,
+   "contact": null,
+   "time_s": 22.88,
+   "mean_alpha": 0.848,
+   "final_status": "arrived"
+  },
+  {
+   "index": 95,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "door wall",
+    "t": 4.96,
+    "speed_mps": 0.594,
+    "turning_rad_s": 0.288
+   },
+   "time_s": 5.98,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 95,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.14,
+    "speed_mps": 0.561,
+    "turning_rad_s": 0.508
+   },
+   "time_s": 7.16,
+   "mean_alpha": 0.59,
+   "final_status": "following driver"
+  },
+  {
+   "index": 95,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.24,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.357
+   },
+   "time_s": 7.26,
+   "mean_alpha": 0.798,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 96,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.2,
+   "contact": null,
+   "time_s": 12.02,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 96,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.2,
+   "contact": null,
+   "time_s": 12.94,
+   "mean_alpha": 0.362,
+   "final_status": "following driver"
+  },
+  {
+   "index": 96,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.2,
+   "contact": null,
+   "time_s": 14.06,
+   "mean_alpha": 0.568,
+   "final_status": "arrived"
+  },
+  {
+   "index": 97,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 11.66,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 97,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 17.58,
+   "mean_alpha": 0.946,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 97,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 23.92,
+   "mean_alpha": 0.833,
+   "final_status": "arrived"
+  },
+  {
+   "index": 98,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.1,
+   "contact": {
+    "object": "person 0",
+    "t": 2.58,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.048,
+    "out_of_view": false
+   },
+   "time_s": 3.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 98,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.1,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.993,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 98,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.1,
+   "contact": null,
+   "time_s": 14.56,
+   "mean_alpha": 0.756,
+   "final_status": "arrived"
+  },
+  {
+   "index": 99,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.2,
+   "contact": {
+    "object": "door wall",
+    "t": 5.08,
+    "speed_mps": 0.592,
+    "turning_rad_s": 0.001
+   },
+   "time_s": 6.1,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 99,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 10.2,
+   "contact": null,
+   "time_s": 12.5,
+   "mean_alpha": 0.459,
+   "final_status": "following driver"
+  },
+  {
+   "index": 99,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.2,
+   "contact": {
+    "object": "person 0",
+    "t": 11.34,
+    "speed_mps": 0.04,
+    "turning_rad_s": 0.166,
+    "out_of_view": true
+   },
+   "time_s": 12.36,
+   "mean_alpha": 0.778,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 100,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 9.9,
+   "contact": null,
+   "time_s": 7.48,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 100,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 9.9,
+   "contact": null,
+   "time_s": 8.74,
+   "mean_alpha": 0.23,
+   "final_status": "following driver"
+  },
+  {
+   "index": 100,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.9,
+   "contact": null,
+   "time_s": 15.88,
+   "mean_alpha": 0.778,
+   "final_status": "arrived"
+  },
+  {
+   "index": 101,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.2,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.58,
+    "speed_mps": 0.59,
+    "turning_rad_s": 0.106
+   },
+   "time_s": 8.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 101,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 12.2,
+   "contact": null,
+   "time_s": 15.96,
+   "mean_alpha": 0.948,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 101,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 12.2,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.24,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.118
+   },
+   "time_s": 9.26,
+   "mean_alpha": 0.669,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 102,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 11.26,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 102,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 12.88,
+   "mean_alpha": 0.599,
+   "final_status": "following driver"
+  },
+  {
+   "index": 102,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 11.4,
+   "mean_alpha": 0.61,
+   "final_status": "arrived"
+  },
+  {
+   "index": 103,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.5,
+   "contact": {
+    "object": "door wall",
+    "t": 5.08,
+    "speed_mps": 0.579,
+    "turning_rad_s": 0.013
+   },
+   "time_s": 6.1,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 103,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.5,
+   "contact": null,
+   "time_s": 19.9,
+   "mean_alpha": 0.949,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 103,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.5,
+   "contact": null,
+   "time_s": 26.5,
+   "mean_alpha": 0.874,
+   "final_status": "arrived"
+  },
+  {
+   "index": 104,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.8,
+   "contact": null,
+   "time_s": 10.92,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 104,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 8.8,
+   "contact": {
+    "object": "door wall",
+    "t": 5.32,
+    "speed_mps": 0.606,
+    "turning_rad_s": 1.415
+   },
+   "time_s": 6.34,
+   "mean_alpha": 0.672,
+   "final_status": "helping"
+  },
+  {
+   "index": 104,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.8,
+   "contact": null,
+   "time_s": 11.32,
+   "mean_alpha": 0.537,
+   "final_status": "arrived"
+  },
+  {
+   "index": 105,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 9.5,
+   "contact": {
+    "object": "person 0",
+    "t": 4.74,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.16,
+    "out_of_view": true
+   },
+   "time_s": 5.76,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 105,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 9.5,
+   "contact": {
+    "object": "person 0",
+    "t": 4.46,
+    "speed_mps": 0.588,
+    "turning_rad_s": 0.011,
+    "out_of_view": true
+   },
+   "time_s": 5.48,
+   "mean_alpha": 0.825,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 105,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.5,
+   "contact": null,
+   "time_s": 17.8,
+   "mean_alpha": 0.662,
+   "final_status": "arrived"
+  },
+  {
+   "index": 106,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.7,
+   "contact": {
+    "object": "lift front wall",
+    "t": 6.46,
+    "speed_mps": 0.386,
+    "turning_rad_s": 0.064
+   },
+   "time_s": 7.48,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 106,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.7,
+   "contact": null,
+   "time_s": 9.56,
+   "mean_alpha": 0.753,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 106,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.7,
+   "contact": null,
+   "time_s": 13.26,
+   "mean_alpha": 0.894,
+   "final_status": "arrived"
+  },
+  {
+   "index": 107,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.38,
+    "speed_mps": 0.595,
+    "turning_rad_s": 0.13
+   },
+   "time_s": 6.4,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 107,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.42,
+    "speed_mps": 0.554,
+    "turning_rad_s": 0.264
+   },
+   "time_s": 6.44,
+   "mean_alpha": 0.707,
+   "final_status": "helping"
+  },
+  {
+   "index": 107,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 7.3,
+   "contact": {
+    "object": "glass panel",
+    "t": 9.58,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.022
+   },
+   "time_s": 10.6,
+   "mean_alpha": 0.886,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 108,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 10.4,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 108,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 10.36,
+   "mean_alpha": 0.404,
+   "final_status": "following driver"
+  },
+  {
+   "index": 108,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.5,
+   "contact": null,
+   "time_s": 10.54,
+   "mean_alpha": 0.588,
+   "final_status": "arrived"
+  },
+  {
+   "index": 109,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.7,
+   "contact": {
+    "object": "door wall",
+    "t": 5.5,
+    "speed_mps": 0.566,
+    "turning_rad_s": 0.036
+   },
+   "time_s": 6.52,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 109,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.7,
+   "contact": null,
+   "time_s": 11.46,
+   "mean_alpha": 0.441,
+   "final_status": "following driver"
+  },
+  {
+   "index": 109,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.7,
+   "contact": null,
+   "time_s": 11.54,
+   "mean_alpha": 0.542,
+   "final_status": "arrived"
+  },
+  {
+   "index": 110,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 9.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 110,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 9.22,
+   "mean_alpha": 0.374,
+   "final_status": "following driver"
+  },
+  {
+   "index": 110,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.2,
+   "contact": null,
+   "time_s": 14.06,
+   "mean_alpha": 0.615,
+   "final_status": "arrived"
+  },
+  {
+   "index": 111,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "door wall",
+    "t": 5.92,
+    "speed_mps": 0.575,
+    "turning_rad_s": 0.027
+   },
+   "time_s": 6.94,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 111,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "door wall",
+    "t": 6.38,
+    "speed_mps": 0.522,
+    "turning_rad_s": 0.825
+   },
+   "time_s": 7.4,
+   "mean_alpha": 0.784,
+   "final_status": "helping"
+  },
+  {
+   "index": 111,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "person 0",
+    "t": 9.42,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 10.44,
+   "mean_alpha": 0.647,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 112,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 20.54,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 112,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 4.8,
+   "contact": {
+    "object": "person walking",
+    "t": 4.9,
+    "speed_mps": 0.501,
+    "turning_rad_s": 0.167,
+    "out_of_view": true
+   },
+   "time_s": 5.92,
+   "mean_alpha": 0.446,
+   "final_status": "helping"
+  },
+  {
+   "index": 112,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 30.1,
+   "mean_alpha": 0.71,
+   "final_status": "arrived"
+  },
+  {
+   "index": 113,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 4.8,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.64,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.249
+   },
+   "time_s": 7.66,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 113,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 4.8,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.62,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.37
+   },
+   "time_s": 7.64,
+   "mean_alpha": 0.353,
+   "final_status": "following driver"
+  },
+  {
+   "index": 113,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 4.8,
+   "contact": {
+    "object": "glass panel",
+    "t": 8.46,
+    "speed_mps": 0.595,
+    "turning_rad_s": 0.286
+   },
+   "time_s": 9.48,
+   "mean_alpha": 0.63,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 114,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 9.46,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 114,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 11.12,
+   "mean_alpha": 0.193,
+   "final_status": "following driver"
+  },
+  {
+   "index": 114,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 6.4,
+   "contact": null,
+   "time_s": 10.7,
+   "mean_alpha": 0.576,
+   "final_status": "arrived"
+  },
+  {
+   "index": 115,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 9.9,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 115,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 10.54,
+   "mean_alpha": 0.31,
+   "final_status": "following driver"
+  },
+  {
+   "index": 115,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.2,
+   "contact": null,
+   "time_s": 10.22,
+   "mean_alpha": 0.639,
+   "final_status": "arrived"
+  },
+  {
+   "index": 116,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.4,
+   "contact": null,
+   "time_s": 12.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 116,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 7.4,
+   "contact": null,
+   "time_s": 14.9,
+   "mean_alpha": 0.474,
+   "final_status": "following driver"
+  },
+  {
+   "index": 116,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 7.4,
+   "contact": null,
+   "time_s": 34.24,
+   "mean_alpha": 0.821,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 117,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.8,
+   "contact": {
+    "object": "person 0",
+    "t": 2.04,
+    "speed_mps": 0.573,
+    "turning_rad_s": 0.078,
+    "out_of_view": true
+   },
+   "time_s": 3.06,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 117,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 13.8,
+   "contact": {
+    "object": "person 0",
+    "t": 2.16,
+    "speed_mps": 0.587,
+    "turning_rad_s": 0.173,
+    "out_of_view": true
+   },
+   "time_s": 3.18,
+   "mean_alpha": 0.841,
+   "final_status": "helping"
+  },
+  {
+   "index": 117,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.8,
+   "contact": null,
+   "time_s": 13.14,
+   "mean_alpha": 0.815,
+   "final_status": "arrived"
+  },
+  {
+   "index": 118,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 15.7,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 118,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 15.1,
+   "mean_alpha": 0.827,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 118,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.2,
+   "contact": null,
+   "time_s": 16.18,
+   "mean_alpha": 0.474,
+   "final_status": "following driver"
+  },
+  {
+   "index": 119,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.4,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.14,
+    "speed_mps": 0.569,
+    "turning_rad_s": 0.204
+   },
+   "time_s": 8.16,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 119,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 13.4,
+   "contact": {
+    "object": "glass panel",
+    "t": 6.76,
+    "speed_mps": 0.58,
+    "turning_rad_s": 0.075
+   },
+   "time_s": 7.78,
+   "mean_alpha": 0.622,
+   "final_status": "following driver"
+  },
+  {
+   "index": 119,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 13.4,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.24,
+    "speed_mps": 0.586,
+    "turning_rad_s": 0.28
+   },
+   "time_s": 8.26,
+   "mean_alpha": 0.682,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 120,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 11.18,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 120,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 19.3,
+   "mean_alpha": 0.944,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 120,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.1,
+   "contact": null,
+   "time_s": 14.1,
+   "mean_alpha": 0.614,
+   "final_status": "arrived"
+  },
+  {
+   "index": 121,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.7,
+   "contact": {
+    "object": "door wall",
+    "t": 5.12,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.288
+   },
+   "time_s": 6.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 121,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.7,
+   "contact": null,
+   "time_s": 12.28,
+   "mean_alpha": 0.485,
+   "final_status": "following driver"
+  },
+  {
+   "index": 121,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.7,
+   "contact": null,
+   "time_s": 19.06,
+   "mean_alpha": 0.84,
+   "final_status": "arrived"
+  },
+  {
+   "index": 122,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 8.5,
+   "contact": {
+    "object": "person 0",
+    "t": 5.48,
+    "speed_mps": 0.594,
+    "turning_rad_s": 0.054,
+    "out_of_view": false
+   },
+   "time_s": 6.5,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 122,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 8.5,
+   "contact": null,
+   "time_s": 17.3,
+   "mean_alpha": 0.915,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 122,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.5,
+   "contact": null,
+   "time_s": 13.16,
+   "mean_alpha": 0.608,
+   "final_status": "arrived"
+  },
+  {
+   "index": 123,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.1,
+   "contact": null,
+   "time_s": 12.32,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 123,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.1,
+   "contact": {
+    "object": "door wall",
+    "t": 7.28,
+    "speed_mps": 0.605,
+    "turning_rad_s": 1.555
+   },
+   "time_s": 8.3,
+   "mean_alpha": 0.553,
+   "final_status": "helping"
+  },
+  {
+   "index": 123,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.1,
+   "contact": null,
+   "time_s": 12.66,
+   "mean_alpha": 0.525,
+   "final_status": "arrived"
+  },
+  {
+   "index": 124,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.3,
+   "contact": {
+    "object": "living room wall",
+    "t": 5.34,
+    "speed_mps": 0.584,
+    "turning_rad_s": 1.061
+   },
+   "time_s": 6.36,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 124,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 10.3,
+   "contact": null,
+   "time_s": 20.72,
+   "mean_alpha": 0.889,
+   "final_status": "helping"
+  },
+  {
+   "index": 124,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 10.3,
+   "contact": null,
+   "time_s": 20.04,
+   "mean_alpha": 0.747,
+   "final_status": "arrived"
+  },
+  {
+   "index": 125,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "door wall",
+    "t": 5.74,
+    "speed_mps": 0.59,
+    "turning_rad_s": 0.104
+   },
+   "time_s": 6.76,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 125,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.42,
+    "speed_mps": 0.591,
+    "turning_rad_s": 1.465
+   },
+   "time_s": 8.44,
+   "mean_alpha": 0.471,
+   "final_status": "following driver"
+  },
+  {
+   "index": 125,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 11.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.8,
+    "speed_mps": 0.579,
+    "turning_rad_s": 0.368
+   },
+   "time_s": 8.82,
+   "mean_alpha": 0.699,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 126,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.6,
+   "contact": {
+    "object": "door wall",
+    "t": 6.52,
+    "speed_mps": 0.584,
+    "turning_rad_s": 0.033
+   },
+   "time_s": 7.54,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 126,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.6,
+   "contact": null,
+   "time_s": 20.24,
+   "mean_alpha": 0.618,
+   "final_status": "following driver"
+  },
+  {
+   "index": 126,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.6,
+   "contact": null,
+   "time_s": 14.32,
+   "mean_alpha": 0.651,
+   "final_status": "arrived"
+  },
+  {
+   "index": 127,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.4,
+   "contact": {
+    "object": "door wall",
+    "t": 6.02,
+    "speed_mps": 0.59,
+    "turning_rad_s": 0.068
+   },
+   "time_s": 7.04,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 127,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.4,
+   "contact": null,
+   "time_s": 11.76,
+   "mean_alpha": 0.455,
+   "final_status": "following driver"
+  },
+  {
+   "index": 127,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.4,
+   "contact": null,
+   "time_s": 17.26,
+   "mean_alpha": 0.747,
+   "final_status": "arrived"
+  },
+  {
+   "index": 128,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 4.1,
+   "contact": {
+    "object": "person 0",
+    "t": 2.68,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.051,
+    "out_of_view": false
+   },
+   "time_s": 3.7,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 128,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 4.1,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.99,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 128,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.1,
+   "contact": null,
+   "time_s": 12.32,
+   "mean_alpha": 0.595,
+   "final_status": "arrived"
+  },
+  {
+   "index": 129,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.1,
+   "contact": {
+    "object": "door wall",
+    "t": 6.26,
+    "speed_mps": 0.577,
+    "turning_rad_s": 0.033
+   },
+   "time_s": 7.28,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 129,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 14.1,
+   "contact": {
+    "object": "person 0",
+    "t": 8.02,
+    "speed_mps": 0.549,
+    "turning_rad_s": 1.421,
+    "out_of_view": false
+   },
+   "time_s": 9.04,
+   "mean_alpha": 0.744,
+   "final_status": "helping"
+  },
+  {
+   "index": 129,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 14.1,
+   "contact": {
+    "object": "person 0",
+    "t": 8.76,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": false
+   },
+   "time_s": 9.78,
+   "mean_alpha": 0.671,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 130,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 7.38,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 130,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 25.44,
+   "mean_alpha": 0.776,
+   "final_status": "helping"
+  },
+  {
+   "index": 130,
+   "kind": "built_in",
+   "world": "cafe_table",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.7,
+   "contact": null,
+   "time_s": 20.46,
+   "mean_alpha": 0.849,
+   "final_status": "arrived"
+  },
+  {
+   "index": 131,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.2,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.6,
+    "speed_mps": 0.581,
+    "turning_rad_s": 0.055
+   },
+   "time_s": 8.62,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 131,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.2,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.52,
+    "speed_mps": 0.586,
+    "turning_rad_s": 0.124
+   },
+   "time_s": 8.54,
+   "mean_alpha": 0.561,
+   "final_status": "following driver"
+  },
+  {
+   "index": 131,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 11.2,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.6,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.334
+   },
+   "time_s": 8.62,
+   "mean_alpha": 0.555,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 132,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.4,
+   "contact": {
+    "object": "box 1",
+    "t": 1.16,
+    "speed_mps": 0.541,
+    "turning_rad_s": 0.421
+   },
+   "time_s": 2.18,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 132,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.4,
+   "contact": null,
+   "time_s": 12.64,
+   "mean_alpha": 0.353,
+   "final_status": "following driver"
+  },
+  {
+   "index": 132,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.4,
+   "contact": null,
+   "time_s": 10.14,
+   "mean_alpha": 0.696,
+   "final_status": "arrived"
+  },
+  {
+   "index": 133,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 12.08,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 133,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 8.6,
+   "contact": {
+    "object": "door wall",
+    "t": 6.84,
+    "speed_mps": 0.595,
+    "turning_rad_s": 1.281
+   },
+   "time_s": 7.86,
+   "mean_alpha": 0.742,
+   "final_status": "helping"
+  },
+  {
+   "index": 133,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 16.24,
+   "mean_alpha": 0.654,
+   "final_status": "arrived"
+  },
+  {
+   "index": 134,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 7.9,
+   "contact": null,
+   "time_s": 11.24,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 134,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 7.9,
+   "contact": null,
+   "time_s": 16.62,
+   "mean_alpha": 0.926,
+   "final_status": "helping"
+  },
+  {
+   "index": 134,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.9,
+   "contact": null,
+   "time_s": 14.4,
+   "mean_alpha": 0.759,
+   "final_status": "arrived"
+  },
+  {
+   "index": 135,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 13.2,
+   "contact": {
+    "object": "door wall",
+    "t": 5.0,
+    "speed_mps": 0.598,
+    "turning_rad_s": 0.606
+   },
+   "time_s": 6.02,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 135,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 13.2,
+   "contact": {
+    "object": "door wall",
+    "t": 5.48,
+    "speed_mps": 0.183,
+    "turning_rad_s": 0.623
+   },
+   "time_s": 6.5,
+   "mean_alpha": 0.779,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 135,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.763,
+   "final_status": "please back up"
+  },
+  {
+   "index": 136,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.7,
+   "contact": {
+    "object": "lift front wall",
+    "t": 6.6,
+    "speed_mps": 0.196,
+    "turning_rad_s": 0.243
+   },
+   "time_s": 7.62,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 136,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 10.7,
+   "contact": null,
+   "time_s": 14.44,
+   "mean_alpha": 0.629,
+   "final_status": "following driver"
+  },
+  {
+   "index": 136,
+   "kind": "built_in",
+   "world": "lift",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 10.7,
+   "contact": null,
+   "time_s": 10.72,
+   "mean_alpha": 0.721,
+   "final_status": "arrived"
+  },
+  {
+   "index": 137,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.6,
+   "contact": {
+    "object": "door wall",
+    "t": 3.62,
+    "speed_mps": 0.534,
+    "turning_rad_s": 0.508
+   },
+   "time_s": 4.64,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 137,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 15.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.14,
+    "speed_mps": 0.602,
+    "turning_rad_s": 0.919
+   },
+   "time_s": 8.16,
+   "mean_alpha": 0.679,
+   "final_status": "following driver"
+  },
+  {
+   "index": 137,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 15.6,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.736,
+   "final_status": "helping"
+  },
+  {
+   "index": 138,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 13.6,
+   "contact": null,
+   "time_s": 12.88,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 138,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 13.6,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.86,
+   "final_status": "helping"
+  },
+  {
+   "index": 138,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.6,
+   "contact": null,
+   "time_s": 13.0,
+   "mean_alpha": 0.54,
+   "final_status": "arrived"
+  },
+  {
+   "index": 139,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.3,
+   "contact": {
+    "object": "door wall",
+    "t": 6.92,
+    "speed_mps": 0.551,
+    "turning_rad_s": 0.138
+   },
+   "time_s": 7.94,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 139,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 12.3,
+   "contact": null,
+   "time_s": 20.58,
+   "mean_alpha": 0.945,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 139,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "stopped",
+   "drift_deg": 12.3,
+   "contact": null,
+   "time_s": 60.0,
+   "mean_alpha": 0.675,
+   "final_status": "please back up"
+  },
+  {
+   "index": 140,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 10.84,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 140,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 5.5,
+   "contact": {
+    "object": "person 0",
+    "t": 3.18,
+    "speed_mps": 0.496,
+    "turning_rad_s": 1.345,
+    "out_of_view": true
+   },
+   "time_s": 4.2,
+   "mean_alpha": 0.813,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 140,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 5.5,
+   "contact": null,
+   "time_s": 14.92,
+   "mean_alpha": 0.613,
+   "final_status": "arrived"
+  },
+  {
+   "index": 141,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 11.84,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 141,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 11.96,
+   "mean_alpha": 0.381,
+   "final_status": "following driver"
+  },
+  {
+   "index": 141,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 13.2,
+   "contact": null,
+   "time_s": 12.62,
+   "mean_alpha": 0.541,
+   "final_status": "arrived"
+  },
+  {
+   "index": 142,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "person walking",
+    "t": 4.96,
+    "speed_mps": 0.687,
+    "turning_rad_s": 0.235,
+    "out_of_view": false
+   },
+   "time_s": 5.98,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 142,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "person walking",
+    "t": 7.7,
+    "speed_mps": 0.001,
+    "turning_rad_s": 0.499,
+    "out_of_view": false
+   },
+   "time_s": 8.72,
+   "mean_alpha": 0.881,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 142,
+   "kind": "built_in",
+   "world": "office_corridor",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 15.9,
+   "contact": {
+    "object": "person walking",
+    "t": 6.3,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 7.32,
+   "mean_alpha": 0.787,
+   "final_status": "helping"
+  },
+  {
+   "index": 143,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 10.0,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.46,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.106
+   },
+   "time_s": 6.48,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 143,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 10.0,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.44,
+    "speed_mps": 0.595,
+    "turning_rad_s": 1.209
+   },
+   "time_s": 6.46,
+   "mean_alpha": 0.505,
+   "final_status": "following driver"
+  },
+  {
+   "index": 143,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 10.0,
+   "contact": {
+    "object": "glass panel",
+    "t": 5.96,
+    "speed_mps": 0.599,
+    "turning_rad_s": 0.006
+   },
+   "time_s": 6.98,
+   "mean_alpha": 0.908,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 144,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.0,
+   "contact": null,
+   "time_s": 12.6,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 144,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.0,
+   "contact": null,
+   "time_s": 12.46,
+   "mean_alpha": 0.428,
+   "final_status": "following driver"
+  },
+  {
+   "index": 144,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.0,
+   "contact": null,
+   "time_s": 12.96,
+   "mean_alpha": 0.529,
+   "final_status": "arrived"
+  },
+  {
+   "index": 145,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 9.98,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 145,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 12.36,
+   "mean_alpha": 0.255,
+   "final_status": "following driver"
+  },
+  {
+   "index": 145,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 4.8,
+   "contact": null,
+   "time_s": 11.14,
+   "mean_alpha": 0.56,
+   "final_status": "arrived"
+  },
+  {
+   "index": 146,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 10.86,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 146,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 24.02,
+   "mean_alpha": 0.908,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 146,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.6,
+   "contact": null,
+   "time_s": 11.92,
+   "mean_alpha": 0.684,
+   "final_status": "arrived"
+  },
+  {
+   "index": 147,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "person 0",
+    "t": 5.12,
+    "speed_mps": 0.583,
+    "turning_rad_s": 0.082,
+    "out_of_view": true
+   },
+   "time_s": 6.14,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 147,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "person 0",
+    "t": 4.74,
+    "speed_mps": 0.572,
+    "turning_rad_s": 0.006,
+    "out_of_view": true
+   },
+   "time_s": 5.76,
+   "mean_alpha": 0.858,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 147,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 15.1,
+   "contact": {
+    "object": "person 0",
+    "t": 9.74,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 10.76,
+   "mean_alpha": 0.656,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 148,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.4,
+   "contact": {
+    "object": "front wall",
+    "t": 10.6,
+    "speed_mps": 0.59,
+    "turning_rad_s": 0.122
+   },
+   "time_s": 11.62,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 148,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 11.4,
+   "contact": null,
+   "time_s": 13.5,
+   "mean_alpha": 0.922,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 148,
+   "kind": "built_in",
+   "world": "ramp_entrance",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.4,
+   "contact": null,
+   "time_s": 15.96,
+   "mean_alpha": 0.741,
+   "final_status": "arrived"
+  },
+  {
+   "index": 149,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.4,
+    "speed_mps": 0.587,
+    "turning_rad_s": 0.144
+   },
+   "time_s": 8.42,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 149,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 7.6,
+   "contact": null,
+   "time_s": 19.74,
+   "mean_alpha": 0.938,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 149,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 7.6,
+   "contact": {
+    "object": "glass panel",
+    "t": 10.5,
+    "speed_mps": 0.377,
+    "turning_rad_s": 0.013
+   },
+   "time_s": 11.52,
+   "mean_alpha": 0.768,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 150,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.5,
+   "contact": null,
+   "time_s": 12.12,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 150,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 11.5,
+   "contact": null,
+   "time_s": 13.7,
+   "mean_alpha": 0.249,
+   "final_status": "following driver"
+  },
+  {
+   "index": 150,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.5,
+   "contact": null,
+   "time_s": 18.16,
+   "mean_alpha": 0.725,
+   "final_status": "arrived"
+  },
+  {
+   "index": 151,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 14.8,
+   "contact": {
+    "object": "door wall",
+    "t": 5.94,
+    "speed_mps": 0.575,
+    "turning_rad_s": 0.091
+   },
+   "time_s": 6.96,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 151,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 14.8,
+   "contact": null,
+   "time_s": 22.24,
+   "mean_alpha": 0.82,
+   "final_status": "helping"
+  },
+  {
+   "index": 151,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.8,
+   "contact": null,
+   "time_s": 17.36,
+   "mean_alpha": 0.731,
+   "final_status": "arrived"
+  },
+  {
+   "index": 152,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 14.2,
+   "contact": null,
+   "time_s": 10.5,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 152,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 14.2,
+   "contact": {
+    "object": "door wall",
+    "t": 4.8,
+    "speed_mps": 0.606,
+    "turning_rad_s": 1.56
+   },
+   "time_s": 5.82,
+   "mean_alpha": 0.612,
+   "final_status": "helping"
+  },
+  {
+   "index": 152,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 14.2,
+   "contact": null,
+   "time_s": 18.02,
+   "mean_alpha": 0.724,
+   "final_status": "arrived"
+  },
+  {
+   "index": 153,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 5.1,
+   "contact": {
+    "object": "person 0",
+    "t": 2.64,
+    "speed_mps": 0.597,
+    "turning_rad_s": 0.515,
+    "out_of_view": true
+   },
+   "time_s": 3.66,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 153,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 5.1,
+   "contact": {
+    "object": "person 0",
+    "t": 3.04,
+    "speed_mps": 0.565,
+    "turning_rad_s": 0.025,
+    "out_of_view": true
+   },
+   "time_s": 4.06,
+   "mean_alpha": 0.764,
+   "final_status": "following driver"
+  },
+  {
+   "index": 153,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 5.1,
+   "contact": {
+    "object": "person 0",
+    "t": 3.18,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": false
+   },
+   "time_s": 4.2,
+   "mean_alpha": 0.912,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 154,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 9.2,
+   "contact": {
+    "object": "living room wall",
+    "t": 5.4,
+    "speed_mps": 0.578,
+    "turning_rad_s": 1.102
+   },
+   "time_s": 6.42,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 154,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 9.2,
+   "contact": null,
+   "time_s": 17.1,
+   "mean_alpha": 0.884,
+   "final_status": "helping"
+  },
+  {
+   "index": 154,
+   "kind": "built_in",
+   "world": "apartment",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 9.2,
+   "contact": null,
+   "time_s": 27.16,
+   "mean_alpha": 0.896,
+   "final_status": "arrived"
+  },
+  {
+   "index": 155,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 12.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.62,
+    "speed_mps": 0.584,
+    "turning_rad_s": 0.013
+   },
+   "time_s": 8.64,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 155,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 12.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 7.36,
+    "speed_mps": 0.589,
+    "turning_rad_s": 0.203
+   },
+   "time_s": 8.38,
+   "mean_alpha": 0.749,
+   "final_status": "helping"
+  },
+  {
+   "index": 155,
+   "kind": "glass",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "hit",
+   "drift_deg": 12.9,
+   "contact": {
+    "object": "glass panel",
+    "t": 9.0,
+    "speed_mps": 0.593,
+    "turning_rad_s": 0.374
+   },
+   "time_s": 10.02,
+   "mean_alpha": 0.643,
+   "final_status": "drive fault"
+  },
+  {
+   "index": 156,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 8.5,
+   "contact": null,
+   "time_s": 11.22,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 156,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "arrived",
+   "drift_deg": 8.5,
+   "contact": null,
+   "time_s": 10.96,
+   "mean_alpha": 0.435,
+   "final_status": "following driver"
+  },
+  {
+   "index": 156,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 8.5,
+   "contact": null,
+   "time_s": 11.52,
+   "mean_alpha": 0.526,
+   "final_status": "arrived"
+  },
+  {
+   "index": 157,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 7.5,
+   "contact": {
+    "object": "box 4",
+    "t": 10.64,
+    "speed_mps": 0.369,
+    "turning_rad_s": 0.019
+   },
+   "time_s": 11.66,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 157,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "stopped",
+   "drift_deg": 7.5,
+   "contact": null,
+   "time_s": 22.84,
+   "mean_alpha": 0.848,
+   "final_status": "helping"
+  },
+  {
+   "index": 157,
+   "kind": "doorway",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 7.5,
+   "contact": null,
+   "time_s": 18.4,
+   "mean_alpha": 0.701,
+   "final_status": "arrived"
+  },
+  {
+   "index": 158,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "arrived",
+   "drift_deg": 11.2,
+   "contact": null,
+   "time_s": 9.96,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 158,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.2,
+   "contact": {
+    "object": "door wall",
+    "t": 11.82,
+    "speed_mps": 0.003,
+    "turning_rad_s": 0.761
+   },
+   "time_s": 12.84,
+   "mean_alpha": 0.936,
+   "final_status": "stopped for an obstacle"
+  },
+  {
+   "index": 158,
+   "kind": "people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "arrived",
+   "drift_deg": 11.2,
+   "contact": null,
+   "time_s": 10.24,
+   "mean_alpha": 0.484,
+   "final_status": "arrived"
+  },
+  {
+   "index": 159,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "driver",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "door wall",
+    "t": 6.8,
+    "speed_mps": 0.546,
+    "turning_rad_s": 0.023
+   },
+   "time_s": 7.82,
+   "mean_alpha": 0.0,
+   "final_status": "driver only"
+  },
+  {
+   "index": 159,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "hand_tuned",
+   "result": "hit",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "door wall",
+    "t": 6.9,
+    "speed_mps": 0.596,
+    "turning_rad_s": 0.724
+   },
+   "time_s": 7.92,
+   "mean_alpha": 0.834,
+   "final_status": "helping"
+  },
+  {
+   "index": 159,
+   "kind": "unaware_people",
+   "world": "random_room",
+   "mode": "assisted",
+   "result": "walked_into",
+   "drift_deg": 11.6,
+   "contact": {
+    "object": "person 0",
+    "t": 10.98,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 12.0,
+   "mean_alpha": 0.605,
+   "final_status": "drive fault"
+  }
+ ]
+}

@@ -157,6 +157,7 @@ class Chair3D:
         self.v_cmd = 0.0
         self.w_cmd = 0.0
         self._integral = np.zeros(2)
+        self.motor_strength = np.ones(2)         # left, right; 0 means the motor no longer pulls
         self._set_brake(True)
         for _ in range(round(SETTLE_S / PHYSICS_DT)):
             mujoco.mj_step(self.model, self.data)
@@ -177,10 +178,15 @@ class Chair3D:
         torque = spec.total_mass * accel * spec.wheel_radius / 2 + MOTOR_KP * error + MOTOR_KI * self._integral
         limited = np.clip(torque, -spec.max_wheel_torque, spec.max_wheel_torque)
         self._integral += np.where(limited == torque, error * PHYSICS_DT, 0.0)   # no wind-up at the limit
-        return limited
+        return limited * self.motor_strength
 
-    def step(self, v_target: float, w_target: float) -> Dict[str, float]:
-        """Advance 20 ms. The motor controller ramps toward the target within the accel/decel limits."""
+    def step(self, v_target: float, w_target: float, brake: bool = False) -> Dict[str, float]:
+        """Advance 20 ms. The motor controller ramps toward the target within the accel/decel limits.
+
+        `brake` is for a drive fault: the motors are switched off and both wheels are braked, without needing either motor.
+        """
+        if brake:
+            return self._brake_to_stop()
         w_target = core.clamp(w_target, -core.MAX_YAW_RATE, core.MAX_YAW_RATE)
         dw = MAX_YAW_ACCEL * PHYSICS_DT
         for _ in range(STEPS_PER_CONTROL):
@@ -192,6 +198,20 @@ class Chair3D:
             stationary = float(np.abs(wheel_speed).max()) < 0.05
             self._set_brake(self.v_cmd == 0.0 and self.w_cmd == 0.0 and (self.brake or stationary))
             self.data.ctrl[:] = self._motor_torque(dv / PHYSICS_DT, wheel_speed)
+            self._mj.mj_step(self.model, self.data)
+        return self.state()
+
+    def _brake_to_stop(self) -> Dict[str, float]:
+        """Brake both wheels about as hard as a normal stop, then hold with the parking brake."""
+        spec = self.spec
+        gentle = spec.total_mass * core.MAX_DECEL_MPS2 * spec.wheel_radius / 2
+        self.v_cmd = self.w_cmd = 0.0
+        self._integral[:] = 0.0
+        self.data.ctrl[:] = 0.0
+        for _ in range(STEPS_PER_CONTROL):
+            stationary = float(np.abs(self.data.qvel[self._drive_dofs]).max()) < 0.05
+            self.brake = self.brake or stationary
+            self.model.dof_frictionloss[self._drive_dofs] = spec.brake_torque if self.brake else gentle
             self._mj.mj_step(self.model, self.data)
         return self.state()
 

@@ -9,16 +9,18 @@ from __future__ import annotations
 import base64
 import json
 import math
+import time
+from html import escape
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 try:
-    from . import core, physics3d, sensors
+    from . import assist, core, faults, navigation, physics3d, sensors
 except ImportError:
-    from backend import core, physics3d, sensors
+    from backend import assist, core, faults, navigation, physics3d, sensors
 
 WORLDS_DIR = Path(__file__).resolve().parent.parent / "data" / "worlds"
 WALL_THICKNESS = 0.10
@@ -97,10 +99,11 @@ class Ramp(_Strict):
 
 
 class Person(_Strict):
-    """Walks back and forth along a path without reacting to the chair."""
+    """Walks back and forth along a path. Only a person who `gives_way` stops for a chair in front of them."""
     name: str
     path: List[Point] = Field(min_length=2)
     speed_mps: float = Field(gt=0, le=2.0)
+    gives_way: bool = False
 
 
 class Start(_Strict):
@@ -153,13 +156,13 @@ def geometry_xml(world: World, friction: float) -> str:
     for wall in world.walls:
         for j, (a, b) in enumerate(wall.solid_parts()):
             angle = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-            out.append(f'<geom name="solid:{wall.name}#{j}" type="box" pos="{(a[0]+b[0])/2} {(a[1]+b[1])/2} {WALL_HEIGHT/2}" '
+            out.append(f'<geom name="solid:{escape(wall.name)}#{j}" type="box" pos="{(a[0]+b[0])/2} {(a[1]+b[1])/2} {WALL_HEIGHT/2}" '
                        f'size="{math.dist(a, b)/2} {WALL_THICKNESS/2} {WALL_HEIGHT/2}" euler="0 0 {angle}" {solid}/>')
     for b in world.boxes:
         kind, extra = ("floor", drive) if b.drivable else ("solid", solid)
         if b.glass:
             extra += ' group="2"'
-        out.append(f'<geom name="{kind}:{b.name}" type="box" pos="{b.center[0]} {b.center[1]} {b.base + b.size[2]/2}" '
+        out.append(f'<geom name="{kind}:{escape(b.name)}" type="box" pos="{b.center[0]} {b.center[1]} {b.base + b.size[2]/2}" '
                    f'size="{b.size[0]/2} {b.size[1]/2} {b.size[2]/2}" {extra}/>')
     for r in world.ramps:
         run = math.dist(r.start, r.end)
@@ -169,11 +172,11 @@ def geometry_xml(world: World, friction: float) -> str:
         shift, z = half * math.sin(tilt), r.rise / 2 - half * math.cos(tilt)
         cx = (r.start[0] + r.end[0]) / 2 + shift * math.cos(math.radians(yaw))
         cy = (r.start[1] + r.end[1]) / 2 + shift * math.sin(math.radians(yaw))
-        out.append(f'<body pos="{cx} {cy} {z}" euler="0 0 {yaw}"><geom name="floor:{r.name}" type="box" '
+        out.append(f'<body pos="{cx} {cy} {z}" euler="0 0 {yaw}"><geom name="floor:{escape(r.name)}" type="box" '
                    f'size="{math.hypot(run, r.rise)/2} {r.width/2} {half}" euler="0 {-r.slope_deg} 0" {drive}/></body>')
     for p in world.people:
-        out.append(f'<body name="person:{p.name}" mocap="true" pos="{p.path[0][0]} {p.path[0][1]} {PERSON_HEIGHT/2}">'
-                   f'<geom name="solid:{p.name}" type="cylinder" size="{PERSON_RADIUS} {PERSON_HEIGHT/2}" {solid}/></body>')
+        out.append(f'<body name="person:{escape(p.name)}" mocap="true" pos="{p.path[0][0]} {p.path[0][1]} {PERSON_HEIGHT/2}">'
+                   f'<geom name="solid:{escape(p.name)}" type="cylinder" size="{PERSON_RADIUS} {PERSON_HEIGHT/2}" {solid}/></body>')
     return "\n    ".join(out)
 
 
@@ -205,10 +208,27 @@ class Walker:
         return along(self.path, d if d <= self.length else 2 * self.length - d)
 
 
+def solid_rects(world: World) -> List[Tuple[float, float, float, float]]:
+    """Walls and furniture that block the chair, as centre and half sizes seen from above."""
+    rects = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, max(abs(a[0] - b[0]), WALL_THICKNESS) / 2, max(abs(a[1] - b[1]), WALL_THICKNESS) / 2)
+             for w in world.walls for a, b in w.solid_parts()]
+    return rects + [(*b.center, b.size[0] / 2, b.size[1] / 2) for b in world.boxes if not b.drivable]
+
+
+GIVE_WAY_M = 0.35
+
+
+def chair_gap(point: Point, state: Dict[str, float], spec: physics3d.ChairSpec) -> float:
+    """Distance from a floor point to the chair's outline."""
+    c, s = math.cos(state["heading_rad"]), math.sin(state["heading_rad"])
+    dx, dy = point[0] - state["x"], point[1] - state["y"]
+    return math.hypot(max(abs(dx * c - dy * s) - spec.width / 2, 0.0), max(abs(dx * s + dy * c) - spec.length / 2, 0.0))
+
+
 class RouteDriver:
     """Follows the world's route by dead geometry. It ignores the sensors and does not avoid anything.
 
-    It exists to exercise the worlds; assisted control that uses the sensors is separate work.
+    It exists to exercise the worlds; assisted control that uses the sensors is in assist.py.
     """
     LOOKAHEAD_M = 0.25
 
@@ -235,17 +255,15 @@ class RouteDriver:
 
 
 SENSE_EVERY_STEPS = 20       # 2.5 readings a second
-FAULT_STARTS_S = 3.0
+FAULT_STARTS_S = faults.DEFAULT_START_S
+ARRIVED_M = 0.40             # the chair must stop this close to the true destination
 DOOR_MATCH_M = 0.40
 
 
 class SensorLog:
-    """Reads both sensors during a run and compares measured door widths with the true ones.
+    """Reads both sensors during a run and compares measured door widths with the true ones."""
 
-    The readings are recorded only. They do not steer or stop the chair yet.
-    """
-
-    def __init__(self, world: World, sim: physics3d.Chair3D, seed: int, fault: str):
+    def __init__(self, world: World, sim: physics3d.Chair3D, seed: int, fault: faults.Fault):
         self.sensors = {"lidar": sensors.VirtualSensor(sim, sensors.LidarSpec(), seed),
                         "camera": sensors.VirtualSensor(sim, sensors.CameraSpec(), seed)}
         self.fault = fault
@@ -253,9 +271,11 @@ class SensorLog:
         self.widths: Dict[str, Dict[str, List[float]]] = {d.name: {"lidar": [], "camera": []} for d, _ in self.doors}
         self.readings: List[Dict[str, Any]] = []
 
-    def record(self, state: Dict[str, float]) -> None:
-        fault = self.fault if state["t"] >= FAULT_STARTS_S else "none"
-        scans = {name: s.read(fault) for name, s in self.sensors.items()}
+    def read(self, t: float, names=("lidar", "camera")) -> Dict[str, sensors.Scan]:
+        fault = self.fault.in_sensors(t)
+        return {name: self.sensors[name].read(fault) for name in names}
+
+    def record(self, state: Dict[str, float], scans: Dict[str, sensors.Scan]) -> None:
         for name, scan in scans.items():
             if scan.problems:
                 continue                             # never measure with a sensor that reports a fault
@@ -291,62 +311,212 @@ def _depth_picture(ranges: np.ndarray) -> str:
     return base64.b64encode(pixels.tobytes()).decode()
 
 
-def run_world(world: World, chair: str = "standard", seed: int = 42, friction: float = 0.9,
-              max_time_s: float = 90.0, sensor_fault: str = "none") -> Dict[str, Any]:
-    """Drive the scripted route once. The same inputs repeat exactly.
+MODES = ("route", "driver", "hand_tuned", "assisted")
+CONTROL_SCAN_STEPS = 5       # LiDAR at 10 Hz when it is used for control; the camera at half that rate
+SENSOR_LATENCY_STEPS = 5     # 0.1 s from taking a reading to being able to use it
+OVERRIDE_WINDOW_S = (4.0, 8.0)
+GIVE_UP_AFTER_S = 12.0       # a chair standing still this long ends the run
 
-    A sensor fault, if chosen, starts after FAULT_STARTS_S so the change is visible.
-    """
-    if sensor_fault not in sensors.FAULTS:
-        raise ValueError(f"Unknown sensor fault '{sensor_fault}'")
-    rng = np.random.default_rng(seed)
-    start = (world.start.x + float(rng.uniform(-0.03, 0.03)), world.start.y + float(rng.uniform(-0.03, 0.03)),
-             math.radians(world.start.heading_deg + float(rng.uniform(-2.0, 2.0))))
-    walkers = [Walker(p, rng) for p in world.people]
-    sim = physics3d.Chair3D(chair, friction, start=start, world_xml=geometry_xml(world, friction))
-    state = sim.state()
-    driver = RouteDriver([(state["axle_x"], state["axle_y"]), *world.route], world.speed_mps)
 
-    def move_people(t: float) -> List[List[float]]:
-        spots = [w.position(t) for w in walkers]
-        for p, (x, y) in zip(world.people, spots):
-            sim.set_mocap(f"person:{p.name}", x, y)
+class Pilot:
+    """One simulated driver, with or without a controller helping, and the odometry it relies on."""
+
+    def __init__(self, mode: str, world: World, sim: physics3d.Chair3D, state: Dict[str, float], log: "SensorLog",
+                 seed: int, drift_deg: float, override: bool):
+        rng = np.random.default_rng([seed, 5])
+        pose = (state["axle_x"], state["axle_y"], state["heading_rad"])
+        self.goal = tuple(world.route[-1])
+        self.driver = assist.DriverModel([pose[:2], *world.route], world.speed_mps, drift_deg, 2.0, rng)
+        self.odometry = navigation.Odometry(*pose, np.random.default_rng([seed, 6]))
+        self.log, self.override, self.sim, self.spec, self.fault = log, override, sim, sim.spec, log.fault
+        self.fault_rng = np.random.default_rng([seed, 7])
+        self.last_user = (0.0, 0.0)
+        self.solid = solid_rects(world)
+        self.keep_readings = True    # for playback; mass testing leaves it out
+        self.controller = {"driver": None, "hand_tuned": assist.HandTuned(sim.spec, world.speed_mps),
+                           "assisted": assist.Copilot(sim.spec, pose, self.goal, world.speed_mps)}[mode]
+        self.pending: List[Tuple[int, Dict[str, sensors.Scan], Tuple[float, float, float], float]] = []
+        self.step, self.latest = 0, {}
+        self.cycle_ms: List[float] = []
+        self.plans_counted = 0       # route planning is timed separately
+        self.still_since = 0.0
+
+    def _clear_behind(self, state: Dict[str, float], people: List[List[float]]) -> bool:
+        """What the driver sees when looking over their shoulder before backing up."""
+        c, s = math.cos(state["heading_rad"]), math.sin(state["heading_rad"])
+        for back in (0.05, 0.15, 0.25):
+            for side in np.linspace(-0.5, 0.5, 6) * self.spec.width:
+                b = self.spec.length / 2 + back
+                x, y = state["x"] + side * c - b * s, state["y"] - side * s - b * c
+                if any(abs(x - rx) < hx and abs(y - ry) < hy for rx, ry, hx, hy in self.solid):
+                    return False
+        return not any((x - state["x"]) * s + (y - state["y"]) * c < 0
+                       and chair_gap((x, y), state, self.spec) < PERSON_RADIUS + 0.8 for x, y in people)
+
+    def command(self, state: Dict[str, float], people: List[List[float]], user: Optional[Tuple[float, float]] = None,
+                holding: bool = False) -> Tuple[float, float, Dict[str, Any]]:
+        """One control step. `user` is a real person's joystick; without it the simulated driver is asked."""
+        fault = self.fault.now(state["t"])
+        self.sim.motor_strength[1] = 0.0 if fault == "motor_dead" else 1.0
+        if self.step and fault != "odometry_stuck":
+            v, omega = state["v"], state["omega"]
+            if fault == "odometry_drift":
+                v, omega = v * 1.15, omega + math.radians(2.0)
+            self.odometry.update(v, omega, physics3d.CONTROL_DT)
+        if self.step % CONTROL_SCAN_STEPS == 0 and (self.controller or self.step % SENSE_EVERY_STEPS == 0):
+            names = ("lidar", "camera") if self.step % (2 * CONTROL_SCAN_STEPS) == 0 else ("lidar",)
+            scans = self.log.read(state["t"], names)
+            if fault == "lidar_flicker" and self.fault_rng.random() < 0.5:
+                scans["lidar"] = self.log.sensors["lidar"].read("lidar_dead")
+            self.latest.update(scans)
+            sent = {k: v for k, v in scans.items() if not (fault == "lidar_silent" and k == "lidar")}
+            late = round(faults.LATE_BY_S / physics3d.CONTROL_DT) if fault == "lidar_late" else 0
+            self.pending.append((self.step + SENSOR_LATENCY_STEPS + late, sent, self.odometry.pose, state["t"]))
+            if self.keep_readings and self.step % SENSE_EVERY_STEPS == 0:
+                self.log.record(state, self.latest)
+                self._note_plan()
+        if user is None:
+            user = self.driver.command((state["axle_x"], state["axle_y"], state["heading_rad"]), state["t"],
+                                       self._clear_behind(state, people))
+            holding = self.override and OVERRIDE_WINDOW_S[0] <= state["t"] < OVERRIDE_WINDOW_S[1]
+        if fault == "joystick_stuck":
+            user = self.last_user
+        self.last_user = user
+        out = assist.Output(*user, 0.0, "driver only")
+        if self.controller:
+            began = time.perf_counter()
+            while self.pending and self.pending[0][0] <= self.step:
+                _, scans, pose, taken = self.pending.pop(0)
+                self.controller.sense(scans, pose, taken)
+            out = self.controller.command(self.odometry.pose, user, state["t"], holding)
+            self.driver.hear(out.status, state["t"])
+            took, plans = (time.perf_counter() - began) * 1000, getattr(self.controller, "plan_ms", [])
+            self.cycle_ms.append(took - sum(plans[self.plans_counted:]))
+            self.plans_counted = len(plans)
+        self.step += 1
+        if abs(state["v"]) > 0.02 or abs(state["omega"]) > 0.05:
+            self.still_since = state["t"]
+        return out.v, out.omega, {"alpha": round(out.alpha, 3), "status": out.status,
+                                  "user_v": round(user[0], 3), "user_omega": round(user[1], 3)}
+
+    def _note_plan(self) -> None:
+        """Add the copilot's current route and tracked people to the latest reading, for display."""
+        c = self.controller
+        route = getattr(c, "route", None)
+        self.log.readings[-1]["plan"] = [] if route is None else [[round(float(x), 2), round(float(y), 2)] for x, y in route[::3]]
+        people = c.people.moving() if isinstance(c, assist.Copilot) else []
+        self.log.readings[-1]["people"] = [[round(p.x, 2), round(p.y, 2), round(p.vx, 2), round(p.vy, 2)] for p in people]
+
+    def near_goal(self, state: Dict[str, float]) -> float:
+        return math.dist((state["axle_x"], state["axle_y"]), self.goal)
+
+
+class Scene:
+    """The world, the chair and the people walking in it. Used by recorded runs and by live driving."""
+
+    def __init__(self, world: World, chair: str, seed: int, friction: float = 0.9):
+        rng = np.random.default_rng(seed)
+        self.world = world
+        start = (world.start.x + float(rng.uniform(-0.03, 0.03)), world.start.y + float(rng.uniform(-0.03, 0.03)),
+                 math.radians(world.start.heading_deg + float(rng.uniform(-2.0, 2.0))))
+        self.walkers = [Walker(p, rng) for p in world.people]
+        self.clocks = [0.0] * len(self.walkers)      # walking time; stands still while someone gives way
+        self.sim = physics3d.Chair3D(chair, friction, start=start, world_xml=geometry_xml(world, friction))
+        self.state = self.sim.state()
+        self.people = self._move_people(0.0)
+
+    def _move_people(self, dt: float) -> List[List[float]]:
+        state, spec = self.state, self.sim.spec
+        for i, (person, walker) in enumerate(zip(self.world.people, self.walkers)):
+            here, there = walker.position(self.clocks[i]), walker.position(self.clocks[i] + dt)
+            gap = chair_gap(there, state, spec) - PERSON_RADIUS
+            if not (person.gives_way and gap < GIVE_WAY_M and gap < chair_gap(here, state, spec) - PERSON_RADIUS):
+                self.clocks[i] += dt
+        spots = [w.position(c) for w, c in zip(self.walkers, self.clocks)]
+        for p, (x, y) in zip(self.world.people, spots):
+            self.sim.set_mocap(f"person:{p.name}", x, y)
         return [[round(x, 3), round(y, 3)] for x, y in spots]
 
-    frames, contact, outcome = [{**state, "people": move_people(0.0)}], None, "timeout"
-    log = SensorLog(world, sim, seed, sensor_fault)
+    def step(self, v: float, w: float, brake: bool = False) -> Dict[str, float]:
+        self.people = self._move_people(physics3d.CONTROL_DT)
+        self.state = self.sim.step(v, w, brake)
+        return self.state
+
+
+def run_world(world: World, chair: str = "standard", seed: int = 42, friction: float = 0.9,
+              max_time_s: float = 90.0, sensor_fault: "str | faults.Fault" = "none", mode: str = "route",
+              drift_deg: float = 10.0, override: bool = False, keep_readings: bool = True) -> Dict[str, Any]:
+    """Drive one world once. The same inputs repeat exactly.
+
+    Modes: "route" follows the scripted route exactly; "driver" is the simulated drifting driver alone;
+    "hand_tuned" and "assisted" add the earlier controller or the new copilot to that same driver.
+
+    A fault, if chosen by name, starts after FAULT_STARTS_S so the change is visible. Pass a Fault to choose when.
+    """
+    fault = sensor_fault if isinstance(sensor_fault, faults.Fault) else faults.Fault(sensor_fault)
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode '{mode}'")
+    scene = Scene(world, chair, seed, friction)
+    sim, state, people = scene.sim, scene.state, scene.people
+    driver = RouteDriver([(state["axle_x"], state["axle_y"]), *world.route], world.speed_mps)
+
+    frames, contact, outcome = [{**state, "people": people}], None, "timeout"
+    log = SensorLog(world, sim, seed, fault)
+    pilot = None if mode == "route" else Pilot(mode, world, sim, state, log, seed, drift_deg, override)
+    if pilot:
+        pilot.keep_readings = keep_readings
+    travelled = 0.0
     while state["t"] < max_time_s:
-        v, w, arrived = driver.command(state["axle_x"], state["axle_y"], state["heading_rad"])
+        if pilot:
+            v, w, control = pilot.command(state, people)
+            arrived = pilot.near_goal(state) < ARRIVED_M and state["t"] > pilot.still_since + 0.5
+        else:
+            v, w, arrived = driver.command(state["axle_x"], state["axle_y"], state["heading_rad"])
+            control = {}
         if contact:
             v, w = 0.0, 0.0
-        people = move_people(state["t"] + physics3d.CONTROL_DT)
-        state = sim.step(v, w)
-        frames.append({**state, "people": people})
-        if (len(frames) - 2) % SENSE_EVERY_STEPS == 0:
-            log.record(state)
+        state = scene.step(v, w, control.get("status") == assist.DRIVE_FAULT)
+        people = scene.people
+        frames.append({**state, "people": people, **control})
+        travelled += abs(state["v"]) * physics3d.CONTROL_DT
+        if not pilot and (len(frames) - 2) % SENSE_EVERY_STEPS == 0:
+            log.record(state, log.read(state["t"]))
         hit = sim.obstacle_contact()
         if hit and not contact:
-            contact = {"object": hit, "t": state["t"], "speed_mps": round(abs(frames[-2]["v"]), 3)}
+            contact = {"object": hit, "t": state["t"], "speed_mps": round(abs(frames[-2]["v"]), 3),
+                       "turning_rad_s": round(abs(frames[-2]["omega"]), 3)}
+            for p, (x, y) in zip(world.people, people):
+                if p.name == hit:                    # could the forward-facing sensors have seen this person?
+                    c, s = math.cos(state["heading_rad"]), math.sin(state["heading_rad"])
+                    contact["out_of_view"] = (x - state["x"]) * s + (y - state["y"]) * c < sim.spec.length / 2
         if state["tilt_deg"] > physics3d.TIPPED_DEG:
             outcome = "tipped"
             break
         if contact and state["t"] > contact["t"] + 1.0:
             outcome = "contact"
             break
-        if arrived and abs(state["v"]) < 0.01:
+        if arrived and abs(state["v"]) < 0.01 and not contact:
             outcome = "arrived"
             break
+        if pilot and state["t"] > pilot.still_since + GIVE_UP_AFTER_S:
+            outcome = "stopped"
+            break
+    if contact and outcome == "timeout":
+        outcome = "contact"
     return {
-        "world_id": world.id, "chair": chair, "seed": seed,
+        "world_id": world.id, "chair": chair, "seed": seed, "mode": mode,
         "outcome": outcome, "contact": contact,
         "spec": physics3d.spec_dict(sim.spec),
-        "summary": {"duration_s": state["t"], "distance_m": round(driver.progress, 2),
+        "summary": {"duration_s": state["t"], "distance_m": round(travelled if pilot else driver.progress, 2),
                     "route_m": round(driver.length, 2),
                     "max_tilt_deg": round(max(f["tilt_deg"] for f in frames), 2),
-                    "max_slip_mps": round(max(abs(f["slip_mps"]) for f in frames), 3)},
-        "sensors": {"fault": sensor_fault, "fault_starts_s": FAULT_STARTS_S, "depth_picture": DEPTH_PICTURE,
+                    "max_slip_mps": round(max(abs(f["slip_mps"]) for f in frames), 3),
+                    "mean_alpha": round(float(np.mean([f.get("alpha", 0.0) for f in frames])), 3),
+                    "final_status": frames[-1].get("status")},
+        "sensors": {"fault": fault.kind, "fault_starts_s": fault.start_s, "depth_picture": DEPTH_PICTURE,
                     "readings": log.readings, "doors": log.door_report()},
         "frames": frames,
+        "timing_ms": {"control": pilot.cycle_ms if pilot else [], "planning": getattr(pilot and pilot.controller, "plan_ms", [])},
     }
 
 
