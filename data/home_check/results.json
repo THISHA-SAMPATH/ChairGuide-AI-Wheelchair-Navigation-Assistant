@@ -1,0 +1,21 @@
+{
+ "seed": 2026,
+ "grid_m": 0.05,
+ "homes": 60,
+ "places": 240,
+ "easy": 42,
+ "tight": 25,
+ "blocked": 173,
+ "poses": 25506,
+ "poses_touching": 0,
+ "broken_promises": 0,
+ "missed_by_coarse_grid": 1,
+ "start_blocked": 0,
+ "homes_needing_changes": 55,
+ "opened_by_changes": 144,
+ "still_blocked": 29,
+ "needed_widen": 48,
+ "needed_ramp": 30,
+ "needed_move": 44,
+ "needed_remove": 23
+}

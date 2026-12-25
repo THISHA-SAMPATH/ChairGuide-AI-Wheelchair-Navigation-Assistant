@@ -128,6 +128,7 @@ _NEGATIONS = {"not", "don't", "dont", "never", "no", "without", "isn't", "won't"
 _STOP_WORDS = {"stop", "halt", "pause", "wait", "brake", "freeze"}
 _SLOW_WORDS = {"slow", "slower", "slowly", "careful", "carefully", "tight", "crawl", "cautious",
                "cautiously", "narrow", "gentle", "gently"}
+_NORMAL_WORDS = {"normal", "normally", "standard", "usual", "default", "regular"}
 _FAST_WORDS = {"fast", "faster", "hurry", "quick", "quickly", "quicker", "max", "maximum", "rush"}
 
 
@@ -178,10 +179,12 @@ def _fallback_compile_voice(text: str) -> Dict[str, Any]:
         speed, clearance, mode = 1.0, 0.10, "standard"
     else:
         speed, clearance, mode = 0.7, 0.15, "standard"
+    understood = slow is not None or fast is not None or more_room or bool(_NORMAL_WORDS & set(words))
 
     return {
         "status": "SUCCESS",
         "stop_requested": False,
+        "understood": understood,                    # False: these are only defaults, so change nothing
         "speed_cap_mps": speed,
         "clearance_margin_m": clearance,
         "door_mode": mode,

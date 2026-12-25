@@ -2,3 +2,5 @@
 # Vercel deployment stays small; the API reports clearly when it is not installed.
 -r requirements.txt
 mujoco-core>=4.2,<5
+# Live driving (backend/live.py) talks to the browser over a WebSocket, which uvicorn needs this for.
+websockets>=13

@@ -4,17 +4,19 @@ FastAPI Middleware connecting Electric Wheelchair Kinematics, MATLAB 3D World,
 NVIDIA Nemotron / Cosmos on Nebius AI Cloud, and Tavily Accessibility Search.
 """
 
+import asyncio
 import os
 import math
 import time
 import json
 import csv
 from typing import Optional, Dict, Any, List, Literal
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
+from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
 import sys
@@ -41,7 +43,7 @@ try:
     from .tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
     from .privacy_scrubber import anonymize_spatial_feed
     from .ledger import get_global_ledger, VALID_EVENT_TYPES
-    from . import core, perception, physics3d, simulation, worlds
+    from . import core, home, live, perception, physics3d, simulation, worlds
 except (ImportError, ValueError):
     from backend.nebius_client import (
         analyze_spatial_frame,
@@ -57,7 +59,7 @@ except (ImportError, ValueError):
     from backend.tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
     from backend.privacy_scrubber import anonymize_spatial_feed
     from backend.ledger import get_global_ledger, VALID_EVENT_TYPES
-    from backend import core, perception, physics3d, simulation, worlds
+    from backend import core, home, live, perception, physics3d, simulation, worlds
 
 
 # Load environment configuration
@@ -82,6 +84,7 @@ local_origins = [
     "http://localhost:8501",
     "http://localhost:8000",
     "http://localhost:3000",
+    "http://localhost:5173",                         # Vite development server
     "http://127.0.0.1",
     "http://127.0.0.1:8501",
     "http://127.0.0.1:8000",
@@ -726,10 +729,12 @@ def simulate_closed_loop(req: ClosedLoopRequest):
         "waylo": _downsample(res["waylo"])
     }
 
+PHYSICS_HINT = "3D physics is not installed. Run: pip install -r requirements-sim.txt"
+
+
 def require_physics() -> None:
     if not physics3d.AVAILABLE:
-        raise HTTPException(status_code=503,
-                            detail="3D physics is not installed. Run: pip install -r requirements-sim.txt")
+        raise HTTPException(status_code=503, detail=PHYSICS_HINT)
 
 
 def playback_frames(states: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -763,7 +768,12 @@ class WorldRunRequest(BaseModel):
     world_id: str
     chair: Literal["compact", "standard", "wide"] = "standard"
     seed: int = Field(default=42, ge=0, le=1_000_000)
-    sensor_fault: Literal["none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy"] = "none"
+    sensor_fault: Literal["none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy",
+                          "lidar_silent", "lidar_late", "lidar_flicker", "odometry_stuck", "odometry_drift",
+                          "joystick_stuck", "motor_dead"] = Field(default="none", description="Starts after 3 s and stays")
+    mode: Literal["route", "driver", "hand_tuned", "assisted"] = "route"
+    drift_deg: float = Field(default=10.0, ge=0, le=20, description="How far the simulated driver pulls to one side")
+    override: bool = Field(default=False, description="The driver holds manual override from 4 to 8 s")
 
 
 @app.get("/api/worlds", summary="3D worlds the chair can drive through", tags=["Simulation"])
@@ -771,16 +781,127 @@ def list_worlds():
     return {"worlds": [worlds.describe(w) for w in worlds.load_worlds().values()]}
 
 
-@app.post("/api/worlds/run", summary="Drive a world's scripted route in 3D and record what its sensors see (no assistance)",
+@app.post("/api/worlds/run", summary="Drive a 3D world on a fixed route, with the simulated driver alone, or with a controller helping",
           tags=["Simulation"])
 def run_world(req: WorldRunRequest):
     world = worlds.load_worlds().get(req.world_id)
     if world is None:
         raise HTTPException(status_code=404, detail=f"Unknown world '{req.world_id}'")
     require_physics()
-    result = worlds.run_world(world, req.chair, req.seed, sensor_fault=req.sensor_fault)
+    result = worlds.run_world(world, req.chair, req.seed, sensor_fault=req.sensor_fault, mode=req.mode,
+                              drift_deg=req.drift_deg, override=req.override)
+    result.pop("timing_ms")                          # host timings differ on every run
     result["frames"] = playback_frames(result["frames"])
     return result
+
+
+class HomeCheckRequest(BaseModel):
+    home: Dict[str, Any]                             # checked below, to answer with one plain sentence
+    chair: home.ChairSize = home.ChairSize()
+    region: Literal["US", "UK", "EU", "AU", "CA", "GLOBAL"] = "US"
+    suggest: bool = Field(default=False, description="Also look for changes that open up more of the home (slower)")
+
+
+@app.get("/api/home/sample", summary="An invented home plan to start from", tags=["Home check"])
+def home_sample():
+    return json.loads((PROJECT_ROOT / "data" / "homes" / "small_flat.json").read_text(encoding="utf-8"))
+
+
+@app.post("/api/home/check", summary="Where does this wheelchair fit in this home?", tags=["Home check"])
+def home_check(req: HomeCheckRequest):
+    """Geometry only, on this server. The plan is not stored and not sent anywhere else."""
+    try:
+        plan = home.Home.model_validate(req.home)
+        world = home.to_world(plan)
+    except ValidationError as exc:
+        problem = exc.errors()[0]
+        where = " > ".join(str(p + 1) if isinstance(p, int) else p for p in problem["loc"])
+        text = problem["msg"].removeprefix("Value error, ")
+        raise HTTPException(status_code=422, detail=f"Problem in the plan: {text}" + (f" ({where})" if where else "")) from exc
+    report = home.check(plan, req.chair, req.region, req.suggest)
+    return {**report, "world": worlds.describe(world), "drive_chair": home.closest_chair(req.chair)}
+
+
+MAX_LIVE_SESSIONS = 2                # each one keeps a processor core busy
+MAX_LIVE_S = 20 * 60
+LIVE_STEPS = 2                       # control steps between pictures: 25 pictures a second
+_live_sessions = 0
+
+
+def _same_site(ws: WebSocket) -> bool:
+    """Browsers do not apply CORS to WebSockets, so another website could otherwise connect to this computer."""
+    origin = ws.headers.get("origin")
+    return origin is None or origin in cors_origins or urlsplit(origin).netloc == ws.headers.get("host")
+
+
+@app.websocket("/api/live")
+async def live_drive(ws: WebSocket):
+    """Drive a 3D world by hand. The first message starts the session; see backend/live.py for the rest."""
+    global _live_sessions
+    if not _same_site(ws):
+        await ws.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+    await ws.accept()
+
+    async def refuse(reason: str):
+        await ws.send_json({"error": reason})
+        await ws.close()
+
+    if _live_sessions >= MAX_LIVE_SESSIONS:
+        return await refuse("Too many live sessions are open. Close another tab and try again.")
+    _live_sessions += 1
+    listener = None
+    try:
+        begin = live.StartMessage.model_validate_json(await asyncio.wait_for(ws.receive_text(), 10))
+        world = await asyncio.to_thread(begin.world)
+        if world is None:
+            return await refuse("Unknown world")
+        if not physics3d.AVAILABLE:
+            return await refuse(PHYSICS_HINT)
+        drive = await asyncio.to_thread(live.LiveDrive, world, begin.chair, begin.seed, begin.assist)
+        inbox: List[live.LiveMessage] = []
+
+        async def listen():
+            while True:
+                inbox.append(live.LiveMessage.model_validate_json(await ws.receive_text()))
+
+        def advance():
+            for _ in range(LIVE_STEPS):
+                drive.step(time.monotonic())
+
+        listener = asyncio.create_task(listen())
+        await ws.send_json({"spec": physics3d.spec_dict(drive.scene.sim.spec), **drive.snapshot()})
+        period = LIVE_STEPS * physics3d.CONTROL_DT
+        began = due = time.monotonic()
+        pace, last_reading = 1.0, None
+        while not listener.done():
+            if time.monotonic() - began > MAX_LIVE_S:
+                return await refuse("This session reached its 20-minute limit. Start again to continue.")
+            while inbox:
+                drive.receive(inbox.pop(0), time.monotonic())
+            started = time.monotonic()
+            await asyncio.to_thread(advance)
+            picture = drive.snapshot()
+            if picture["reading"] is last_reading:
+                picture.pop("reading")               # unchanged since the last picture
+            else:
+                last_reading = picture["reading"]
+            due += period
+            wait = due - time.monotonic()
+            if wait < -0.25:                         # this computer is too slow: slow the world, never skip steps
+                due = time.monotonic()
+            pace += 0.05 * (min(1.0, period / max(time.monotonic() - started, 1e-6)) - pace)
+            await ws.send_json({**picture, "pace": round(pace, 2)})
+            await asyncio.sleep(max(0.0, wait))
+        listener.result()                            # raises whatever ended the listener
+    except (WebSocketDisconnect, asyncio.TimeoutError):
+        pass
+    except ValidationError:
+        await refuse("The page sent a message the simulator does not understand. Reload the page.")
+    finally:
+        _live_sessions -= 1
+        if listener:
+            listener.cancel()
 
 
 @app.post("/api/perception/scan", summary="Simulated 2D LiDAR scan and doorway detection", tags=["Perception"])
