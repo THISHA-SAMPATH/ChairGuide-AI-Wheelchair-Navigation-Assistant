@@ -1,38 +1,36 @@
-# WAYLO Demo Video: 3-Minute Script and Shot List
+# Demo video script (under 3 minutes)
 
-**Requirements to meet:** 3 minutes or shorter, public on YouTube, at least 1 minute showing the key application modules in action (WAYLO has no physical hardware, so the dashboard and simulations are the "robot"), and a clear view of how Nebius Token Factory and NVIDIA Nemotron are used.
+Every number below comes from a saved result in this repository. If you rerun a benchmark, update the number here too.
 
-## Before you record (5 minutes)
+## Before you record
 
-1. Add your key to `.env`, then run `python scripts/test_nebius_audit.py` and keep its output visible in a terminal window.
-2. Start everything with `python run.py` and open `http://localhost:8501`.
-3. Check the sidebar shows **🟢 Nebius Cloud: Connected**, and that a cockpit result says **Nebius AI Cloud (Live Token Factory)**. If it says "Deterministic Physical Sim Engine", the key or model name is wrong.
-4. Close the walkthrough once so you can show it on camera by clicking **❓ How it works**.
-5. Browser zoom 110%, 1920x1080, hide bookmarks and notifications. Record with OBS or the built-in screen recorder, with a clear voice-over.
+1. Plug in the laptop and close other programs, so the live drive runs in real time.
+2. Start with `start.bat` and open **3D Simulator**. In **Worlds**, run the apartment once so you know how long it takes.
+3. Set the browser to 1920x1080 at 110% zoom. Hide bookmarks and notifications.
+4. If you want to show Nebius and Nemotron, put your key in `.env` and run `python scripts/test_nebius_audit.py`. Keep its output visible. Without a key the app says that it uses a fallback. Do not present that as a cloud answer.
 
 ## Timeline
 
-| Time | On screen | Voice-over (adapt to your own words) |
-|:---|:---|:---|
-| 0:00 to 0:20 | Title slide, then a doorway image | "Over 75 million people use wheelchairs. For many, a 32-inch doorway is stressful and one small drift means a collision. Existing help either takes over completely or slams the brakes." |
-| 0:20 to 0:40 | Architecture diagram from the README | "WAYLO is a shared-autonomy copilot. It blends the driver's joystick with NVIDIA Nemotron guidance running on Nebius Token Factory, so the person stays in control." |
-| 0:40 to 0:55 | Click **❓ How it works**, step through quickly, show the α slider demo | "The dashboard explains itself. Here, α is how much the copilot helps: zero is all human, one is full copilot." |
-| 0:55 to 1:25 | Doorway scenario at 14° drift. Point at the red arrow, the green arrow, clearances, α, banner | "With a 14 degree drift, the red arrow is where the chair would go alone. The green arrow is WAYLO's blended path. Clearances, hazard risk and authority update live." |
-| 1:25 to 1:45 | Drag the steering slider to 40°, then switch to Tight Corridor and Dock at Table | "More drift gives more help. In the corridor speed is capped, and at the table WAYLO slows the approach." |
-| 1:45 to 2:00 | Open the **🚪 Closed-Loop Doorway Run** tab; drag the time slider so the red chair hits the doorpost while the green one centres, with the LiDAR rays visible | "Same driver, same drift, run twice. Without help the chair hits the doorframe. WAYLO finds the opening in the LiDAR scan and steers through the centre." |
-| 2:00 to 2:15 | Cockpit: Emergency Stop Test (red banner), then the Kinematics tab | "For a sudden obstacle, authority goes to 100 percent and the emergency brake fires. The blend becomes left and right wheel speeds through differential-drive kinematics." |
-| 2:15 to 2:40 | **API Telemetry** tab showing `source: nebius_cloud` and the model name; then the terminal with `test_nebius_audit.py` output (model list, latency) | "Every decision here comes from NVIDIA Nemotron on Nebius Token Factory through an OpenAI-compatible endpoint. Replies are validated and clamped by a safety layer, and if the cloud is unavailable a deterministic engine takes over." |
-| 2:40 to 2:55 | Swagger page at `localhost:8000/docs` or the MATLAB figure | "The same logic is exposed as a REST API for MATLAB and for future hardware." |
-| 2:55 to 3:00 | End card with repo URL and license | "WAYLO: your world, your way. Code is open source under MIT." |
+| Time | On screen | Say (in your own words) |
+|---|---|---|
+| 0:00 to 0:15 | Start page | "For someone with a tremor or weak hands, an ordinary doorway can mean a collision. This is ChairGuide, a copilot for power wheelchairs, in simulation." |
+| 0:15 to 0:45 | **Worlds**: play the finished apartment drive. Point at the LiDAR points and the *copilot* bar | "The chair sees only what its simulated LiDAR and depth camera see. It plans a route and helps only as much as the driver needs. A separate safety check looks at every command." |
+| 0:45 to 1:25 | **Drive it yourself**: drive badly towards a door, let the copilot straighten the chair, hold *take over* once, then let go | "I'm steering badly on purpose. The copilot lines me up. I can take over at any time, and when I let go, it stops." |
+| 1:25 to 1:40 | Tick *I can't hold buttons* and drive with single presses | "Not everyone can hold a button, so one press is enough." |
+| 1:40 to 2:10 | **Check your home**: example flat, narrow a door, show the report and suggested changes | "Draw your home, and it tells you where the chair fits, which door is the problem, and what to change." |
+| 2:10 to 2:30 | **Worlds** with the fault *One motor stops pulling* (run it before recording) | "I also break things on purpose. Here a motor dies. The chair notices that it isn't moving as told, and brakes." |
+| 2:30 to 2:50 | README results table | "In 134 simulated drives, the same driver hit something 48% of the time alone, 23% with my earlier controller, and 4% with the copilot. In 360 stress drives it still hit people coming from the side, where it has no sensors. That is the next thing to solve." |
+| 2:50 to 3:00 | Repository page | "It's open source, and all results can be reproduced." |
 
-The "key application modules in action" minute is 0:40 to 2:15 and 2:40 to 2:55, comfortably above one minute.
+**For the NVIDIA x Nebius hackathon,** also show Nemotron on Token Factory: replace 2:10 to 2:30 with a voice request in **Voice Copilot** on the start page and the `test_nebius_audit.py` output. Say that the cloud only turns words into settings and never drives the chair.
 
-**Optional:** Only show the MATLAB scripts if you have run them and the figures look right. Otherwise stay in the dashboard.
+## Do not say
+
+- that it is safe, tested with patients, or ready for a real wheelchair
+- that it "prevents" collisions; it had fewer of them in these simulations
 
 ## Upload checklist
 
-1. Export as MP4, 1080p, under 3:00.
-2. YouTube Studio, then Create, then Upload. Set visibility to **Public** (not Unlisted).
-3. Title: `WAYLO: Shared-Autonomy Wheelchair Copilot | NVIDIA Nemotron on Nebius Token Factory`
-4. Description: two lines of summary, the GitHub URL, and "Built for the NVIDIA x Nebius Global AI Hackathon, Physical AI track".
-5. Paste the URL into `README.md` ("Demo video" row) and `SUBMISSION.md`.
+1. MP4, 1080p, under 3:00.
+2. YouTube, visibility **Public**, with captions. Read the automatic captions through and correct them.
+3. Put the link in `SUBMISSION.md`.

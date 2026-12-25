@@ -9,7 +9,7 @@ Copy each section into the matching field of the submission form. Anything marke
 | Field | Value |
 |:---|:---|
 | Project name | WAYLO: Your World. Your Way. |
-| One-line pitch | A shared-autonomy copilot that keeps a power wheelchair centred in doorways and corridors, blending the driver's joystick with NVIDIA Nemotron guidance instead of taking control away. |
+| One-line pitch | A shared-autonomy copilot that keeps a power wheelchair centred in doorways and corridors, sharing the steering with the driver instead of taking control away, with voice settings by NVIDIA Nemotron. |
 | Category / track | **Physical AI** |
 | Public code repository | **[FILL IN]** `https://github.com/<your-username>/WAYLO` |
 | License | MIT (see `LICENSE`, shown at the top of the repository page) |
@@ -22,21 +22,21 @@ Copy each section into the matching field of the submission form. Anything marke
 ## 2. Project description
 
 ### What we created
-WAYLO is a physical-AI copilot for electric wheelchairs. It watches the driver's joystick command and the surrounding space (doorway, corridor, table, sudden obstacle) and gently corrects drift so the chair passes through narrow openings without scraping. It never replaces the driver: a continuous authority weight α between 0 and 1 blends human and copilot commands, and full automatic braking is kept only for imminent hazards. The project includes a FastAPI middleware, an interactive Streamlit cockpit with a guided walkthrough, and MATLAB kinematics and 3D simulations.
+WAYLO is a physical-AI copilot for electric wheelchairs. It watches the driver's joystick command and the surrounding space (doorway, corridor, table, sudden obstacle) and gently corrects drift so the chair passes through narrow openings without scraping. It never replaces the driver: a continuous authority weight α between 0 and 1 blends human and copilot commands, and full automatic braking is kept only for imminent hazards. The project includes a FastAPI backend, a React and Three.js web app with a 3D physics simulator you can drive yourself, a home accessibility checker, and benchmarks that can be rerun. Everything is simulation; no real wheelchair was used.
 
 ### Why we created it
 More than 75 million people rely on a wheelchair. For people with tremor, cerebral palsy, ALS or spinal-cord injury, a standard 32-inch (0.81 m) doorway is a daily source of stress and collisions. Today's assistance is usually all-or-nothing: full automation that removes dignity and control, or an abrupt hard brake. WAYLO keeps the person in charge and only helps as much as the situation needs.
 
 ### How it works
-1. The driver's intent, steering angle and speed are sent to the FastAPI backend.
-2. The backend optionally fetches ADA / ISO 7176 clearance text through Tavily.
-3. NVIDIA Nemotron on Nebius Token Factory returns a JSON assessment: left and right clearance, hazard score, steering correction, recommended speed and a plain-language explanation.
-4. A deterministic safety layer fills missing fields and clamps every value to a safe range.
-5. α is computed from hazard and clearance deficit, and the final command is `v = (1-α)·v_user + α·v_copilot`, converted to left and right wheel speeds with differential-drive kinematics.
-6. If no key is configured or the cloud call fails, a deterministic physics engine answers, so the system always keeps running.
+1. **Sensing:** a simulated LiDAR and depth camera, with noise and failures, build a map around the chair.
+2. **Copilot:** it plans a route to the destination and takes a share α of the steering between 0 and 1, only as much as the driver needs. It never drives faster than the driver asks.
+3. **Safety check:** 50 times a second, fixed local rules check whether the chair could still stop in time, and slow or stop it if not.
+4. **NVIDIA Nemotron on Nebius Token Factory** turns a spoken or typed request into settings such as speed limit and distance to obstacles, and writes plain-language incident summaries for caregivers. Local code limits every value.
+5. **Tavily** looks up accessibility standards for the chosen region.
+6. Without a key, or if a cloud call fails, built-in answers take over.
 
 ### Honest scope
-The Nemotron call reasons over a text description of the scene, which in simulation includes a summary of a ray-cast LiDAR scan. The 50 Hz control loop, doorway detection and emergency braking are deterministic and do not wait for the cloud. Real LiDAR or depth hardware and a physical chair are the next milestone.
+Everything is simulated. The cloud never drives the chair. In 134 simulated drives, the driver alone hit something in 48% of them, and with the copilot in 4%. The copilot does not see glass, or people who come from the side or from behind. A control step is sometimes too slow for a real chair. Nobody with a disability has tested it yet, and it has never run on a real wheelchair.
 
 ---
 
@@ -44,8 +44,8 @@ The Nemotron call reasons over a text description of the scene, which in simulat
 
 | Item | How it is used | Where in the repo |
 |:---|:---|:---|
-| NVIDIA Nemotron-3-Ultra (`nvidia/Nemotron-3-Ultra-550b-a55b`) | Spatial reasoning: clearances, hazard score, steering correction, explanation | `backend/nebius_client.py` |
-| Other NVIDIA models (Nemotron-3-Super, Nemotron-3-Nano, Cosmos3-Super-Reasoner) | Selectable in the dashboard sidebar for comparison | `legacy/simulation_streamlit/app.py` |
+| NVIDIA Nemotron-3-Ultra (`nvidia/Nemotron-3-Ultra-550b-a55b`) | Turns voice requests into driving settings and writes incident summaries. A separate analysis endpoint describes a scene; its answer is never used to drive the chair | `backend/nebius_client.py` |
+| Other NVIDIA models (Nemotron-3-Super, Nemotron-3-Nano, Cosmos3-Super-Reasoner) | Selectable in the archived first prototype | `legacy/simulation_streamlit/app.py` |
 | Nebius Token Factory | Hosts the models behind an OpenAI-compatible endpoint (`/models`, `/chat/completions`) | `backend/nebius_client.py`, `scripts/test_nebius_audit.py` |
 | Where Token Factory sped up our workflow | **[FILL IN from your own experience, for example: one HTTPS call and no SDK; switching models by changing one string; measured latency from `test_nebius_audit.py`]** | |
 | Other Nebius tools or services | **[FILL IN, or write "None"]** | |
@@ -69,8 +69,8 @@ Candidate items (keep only those whose commits fall inside the period):
 | Safety | Added output validation (`sanitize_inference`) that fills missing fields and clamps α, risk and clearances; tolerant parsing of reasoning-model replies |
 | User experience | Added an interactive five-step walkthrough (`legacy/simulation_streamlit/guided_app.py`), a one-command launcher (`run.py`) and a full visual theme (`theme.css`, `.streamlit/config.toml`) |
 | Perception and benchmark | Added a simulated 2D LiDAR with doorway detection from the scan and a closed-loop unassisted-versus-WAYLO benchmark (39-case sweep: WAYLO passed 39, unassisted collided in 34); distance-based emergency braking |
-| Quality | Shared core module, 291 backend and 19 web tests, restricted CORS and localhost binding |
-| Documentation | Added this submission package, a demo-video script and a judge-facing README section |
+| Quality | Shared core module, 297 backend and 21 web tests, restricted CORS and localhost binding |
+| Documentation | Added this submission package, a user guide, an installer (`start.bat`, `start.sh`), a demo-video script and new screenshots |
 | **[FILL IN]** | Anything else you built during the period |
 
 ---

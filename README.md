@@ -15,8 +15,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Single_Port_8000-009688?logo=fastapi&logoColor=white)](http://localhost:8000/docs)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-Digital_Twin-black?logo=threedotjs&logoColor=white)](https://threejs.org)
-[![Pytest](https://img.shields.io/badge/Pytest-291_Passed-0A9EDC?logo=pytest&logoColor=white)](tests/)
-[![Vitest](https://img.shields.io/badge/Vitest-19_Passed-FCC72B?logo=vitest&logoColor=white)](web/)
+[![Pytest](https://img.shields.io/badge/Pytest-297_Passed-0A9EDC?logo=pytest&logoColor=white)](tests/)
+[![Vitest](https://img.shields.io/badge/Vitest-21_Passed-FCC72B?logo=vitest&logoColor=white)](web/)
 [![Tavily Search](https://img.shields.io/badge/Tavily-Accessibility_Standards-4F46E5)](https://tavily.com)
 
 ---
@@ -28,11 +28,17 @@
 
 ## 📸 Web Application & 3D Digital Twin
 
-The existing WAYLO prototype provides a modern, accessible web interface served directly by FastAPI on a single port (`http://localhost:8000` via `python run.py`). ChairGuide is evolving this prototype toward the research plan linked above.
+The existing WAYLO prototype provides a modern, accessible web interface served directly by FastAPI on a single port (`http://localhost:8000`). To start it, double-click `start.bat` or run `./start.sh`. ChairGuide is evolving this prototype toward the research plan linked above.
 
 | Copilot Web Application | Interactive 3D Digital Twin |
 | :---: | :---: |
-| ![WAYLO Hero Demo](docs/hero_demo.png) | ![Interactive 3D Digital Twin](docs/live_3d_demo.png) |
+| ![Start page with the doorway illustration](docs/hero_demo.png) | ![Doorway demo with the paths of the driver and the copilot](docs/live_3d_demo.png) |
+| **3D Worlds** | **Drive It Yourself** |
+| ![A chair crossing a small apartment in 3D, with its route and LiDAR points](docs/worlds.png) | ![Live driving with on-screen buttons and the copilot's share of the steering](docs/drive.png) |
+
+**Check Your Home:** draw your rooms and see where a wheelchair fits.
+
+![Floor plan with doors and places marked as reachable or not](docs/home_check.png)
 
 <p align="center">
   <b>Comprehensive N=1000 Scientific Evidence & Limitations Dossier:</b><br/>
@@ -296,7 +302,7 @@ Result of 360 drives (seed 2028, not used during development):
 Rerun with `python scripts/stress_test.py` (about half an hour), or add `--n 48 --out ""` for a quick try. In the app, choose a fault under **3D Simulator → Worlds**.
 
 ### Automatic Tests (`.github/workflows`)
-GitHub runs the backend tests, web tests, build and a 48-drive stress test on every push to `main` and every pull request. A larger stress test with new random numbers runs every Monday and can be started by hand. The stress test fails only on a clear step backwards; its limits are not safety targets.
+GitHub runs the backend tests, web tests, build, installer, accessibility check and a 48-drive stress test on every push to `main` and every pull request. A larger stress test with new random numbers runs every Monday and can be started by hand. The stress test fails only on a clear step backwards; its limits are not safety targets.
 
 ### Drive It Yourself (`backend/live.py`)
 Open **3D Simulator → Drive it yourself** to drive the 3D chair live with a keyboard, a gamepad or on-screen buttons, with or without the copilot. Click the floor to choose a new destination.
@@ -354,6 +360,14 @@ Outputs:
 
 ---
 
+### Accessibility of the App (`web/check_accessibility.js`)
+Every screen was checked in Chrome with axe-core against the WCAG 2.2 A and AA rules, at desktop and phone size, and for sideways scrolling at 320 pixels. The first run found 19 problems, such as low contrast and unlabelled sliders. They are fixed, and GitHub repeats the check on every push to `main` and every pull request.
+
+- Everything can be done with a keyboard, except turning the 3D camera. People who cannot hold a button can switch to pressing once to go and again to stop.
+- **Limits:** automatic checks find only part of all problems. Nobody with a disability has tested the app yet, and it has not been tried with a screen reader.
+
+---
+
 ## 📈 4. Mobility & Cost Ledger (Simulated Runs)
 
 Implemented in `backend/ledger.py` and exposed via `/api/v1/ledger/*`:
@@ -391,20 +405,17 @@ Based on the Git commit history and technical evolution:
 
 ## ⚡ 6. Quick Start Guide
 
-### Step 1: Environment Setup
+### Step 1: Get It and Start It
+You need Python 3.12 or newer, and Node.js 22 or newer to build the web app.
 ```bash
 git clone https://github.com/THISHA-SAMPATH/ChairGuide-AI-Wheelchair-Navigation-Assistant.git
 cd ChairGuide-AI-Wheelchair-Navigation-Assistant
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
 ```
+Then double-click `start.bat` on Windows, or run `./start.sh` on macOS and Linux. The first start installs everything into the project folder, builds the web app and opens it in your browser. This takes a few minutes; later starts take seconds.
 
-### Step 2: Configure Environment Variables
+The [user guide](docs/USER_GUIDE.md) explains every screen, the controls, privacy and common problems.
+
+### Step 2: Add API Keys (Optional)
 Copy [.env.example](.env.example) to `.env`:
 ```bash
 cp .env.example .env
@@ -417,9 +428,11 @@ TAVILY_API_KEY=tvly-your_tavily_key_here
 ```
 > *Note: If API keys are omitted or left as placeholders, WAYLO operates cleanly with verified deterministic fallbacks.*
 
-### Step 3: Build the Web App and Run
-The web build is not stored in Git, so build it once (Node.js 22 or newer):
+### Step 3: Start It by Hand (for Developers)
 ```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate     macOS and Linux: source .venv/bin/activate
+pip install -r requirements-sim.txt    # or requirements.txt, without the 3D physics
 cd web
 npm ci
 npm run build
@@ -436,12 +449,25 @@ python run.py
 ```bash
 pip install -r requirements-dev.txt
 
-# Python Backend Test Suite (291 passed)
+# Python Backend Test Suite (297 passed)
 python -m pytest -q
 
-# Web Frontend Smoke Tests (19 Vitest passed)
+# Web Frontend Smoke Tests (21 Vitest passed)
 cd web
 npm test
+
+# Accessibility check in Chrome, with the app running
+npm run a11y
+
+# New pictures for this README, with the app running
+npm run screenshots
+```
+
+### Step 5: Pack a Release
+After committing, this writes `build/ChairGuide-<version>.zip` with the web app already built, so whoever uses it does not need Node.js:
+```bash
+python launch.py --setup-only
+python scripts/make_release.py
 ```
 
 ---
