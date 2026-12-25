@@ -22,7 +22,7 @@ Every number below comes from a saved result in this repository. If you rerun a 
 | 2:30 to 2:50 | README results table | "In 134 simulated drives, the same driver hit something 48% of the time alone, 23% with my earlier controller, and 4% with the copilot. In 360 stress drives it still hit people coming from the side, where it has no sensors. That is the next thing to solve." |
 | 2:50 to 3:00 | Repository page | "It's open source, and all results can be reproduced." |
 
-**For the NVIDIA x Nebius hackathon,** also show Nemotron on Token Factory: replace 2:10 to 2:30 with a voice request in **Voice Copilot** on the start page and the `test_nebius_audit.py` output. Say that the cloud only turns words into settings and never drives the chair.
+**To show the cloud AI part too** (NVIDIA Nemotron on Nebius Token Factory), replace 2:10 to 2:30 with a voice request in **Voice Copilot** on the start page and the `test_nebius_audit.py` output. Say that the cloud only turns words into settings and never drives the chair.
 
 ## Do not say
 
@@ -33,4 +33,4 @@ Every number below comes from a saved result in this repository. If you rerun a 
 
 1. MP4, 1080p, under 3:00.
 2. YouTube, visibility **Public**, with captions. Read the automatic captions through and correct them.
-3. Put the link in `SUBMISSION.md`.
+3. Put the link at the top of `README.md`, and on your resume or portfolio.

@@ -14,7 +14,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
           <div className="lg:col-span-7 space-y-8">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#14201B]/10 shadow-sm text-xs font-semibold text-[#17352B]">
               <span className="w-2 h-2 rounded-full bg-[#1F7A4D]"></span>
-              <span>Physical AI Shared-Autonomy Hackathon Entry</span>
+              <span>Shared-Autonomy Research Prototype</span>
               <span className="text-[#5B6B63]">·</span>
               <span className="text-[#5B6B63]">No cloud calls in the control loop</span>
             </div>

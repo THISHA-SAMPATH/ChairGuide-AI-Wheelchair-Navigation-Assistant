@@ -1,6 +1,5 @@
 %% =========================================================================
 % WAYLO: Physical Differential-Drive Kinematics & 6-DOF Arm IK Simulation
-% NVIDIA x Nebius Global AI Hackathon (Physical AI Track)
 %
 % 1. Differential Drive Kinematics Equations:
 %    dx/dt     = v * cos(theta)

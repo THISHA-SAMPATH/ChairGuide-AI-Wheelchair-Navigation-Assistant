@@ -69,7 +69,7 @@ load_dotenv()
 app = FastAPI(
     title="WAYLO Shared-Autonomy Middleware API",
     description=(
-        "Physical AI middleware for power wheelchairs competing in the NVIDIA x Nebius Global AI Hackathon. "
+        "Physical AI middleware for power wheelchairs, in simulation. "
         "Provides real-time spatial vision inferences, differential-drive kinematic arbitration, "
         "and ADA accessibility standards lookup."
     ),
@@ -327,7 +327,6 @@ def get_system_overview():
         "project": "WAYLO",
         "tagline": "YOUR WORLD. YOUR WAY.",
         "description": "Shared-Autonomy Spatial Copilot for Power Wheelchairs",
-        "track": "NVIDIA x Nebius Global AI Hackathon (Physical AI)",
         "nebius_cloud_status": "ACTIVE_AUTHENTICATED" if has_nebius else "OFFLINE_SIMULATION_FALLBACK",
         "default_model": DEFAULT_MODEL,
         "endpoints": {

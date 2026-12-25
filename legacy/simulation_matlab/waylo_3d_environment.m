@@ -1,6 +1,5 @@
 %% =========================================================================
 % WAYLO: 3D Indoor Environment & Physical Wheelchair Perception Visualizer
-% NVIDIA x Nebius Global AI Hackathon (Physical AI Track)
 % 
 % Features:
 % - 3D Indoor Room (walls, floor grid, 1.2m target doorway lintel)

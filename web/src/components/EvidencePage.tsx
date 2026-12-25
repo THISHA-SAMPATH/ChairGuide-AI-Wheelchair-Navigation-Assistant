@@ -427,7 +427,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                 </p>
                 <p className="font-semibold text-white">Regulatory Notice:</p>
                 <p>
-                  WAYLO is an experimental hackathon research demonstration and open-source project. It is not an FDA-cleared medical device and is not certified for unsupervised use on public thoroughfares.
+                  WAYLO is an experimental research demonstration and open-source project. It is not an FDA-cleared medical device and is not certified for unsupervised use on public thoroughfares.
                 </p>
               </div>
             </div>

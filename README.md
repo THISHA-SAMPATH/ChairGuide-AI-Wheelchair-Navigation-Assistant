@@ -1,14 +1,13 @@
 # ChairGuide — AI Wheelchair Assistant
 > **You steer. It helps you navigate.**  
 > *Research prototype for safety-bounded shared control of powered wheelchairs.*  
-> Formerly developed as **WAYLO** for the NVIDIA x Nebius Global AI Hackathon.
+> Shown as **WAYLO** in the app.  
 > Powered by **NVIDIA Nemotron** on **Nebius Token Factory** & **Tavily Search API**
 
 **Current roadmap:** [ChairGuide implementation plan](IMPLEMENTATION_PLAN.md)  
 **First baseline:** [Seed-42 simulation report and artifacts](data/chairguide_baseline_seed42/BASELINE.md)
 **Deployment:** [Vercel setup guide](VERCEL_DEPLOY.md)
 
-[![Track: Physical AI](https://img.shields.io/badge/Track-Physical_AI-76B900?logo=nvidia&logoColor=white)](https://devpost.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Nebius AI Cloud](https://img.shields.io/badge/Nebius_AI-Token_Factory-00D4FF?logo=cloud&logoColor=white)](https://tokenfactory.nebius.com)
 [![NVIDIA Nemotron](https://img.shields.io/badge/NVIDIA-Nemotron-76B900?logo=nvidia&logoColor=white)](https://tokenfactory.nebius.com)
@@ -51,7 +50,7 @@ The existing WAYLO prototype provides a modern, accessible web interface served 
 
 | Parameter | Details |
 | :--- | :--- |
-| **Hackathon Track** | **Physical AI** (Robotic Kinematics, Shared Autonomy, Spatial Perception) |
+| **Field** | **Physical AI** (Robotic Kinematics, Shared Autonomy, Spatial Perception) |
 | **Frontier Models** | NVIDIA **Nemotron-3-Ultra** (`nvidia/nemotron-3-ultra`) on Nebius Token Factory |
 | **Local Real-Time Loop** | 50 Hz deterministic perception, alpha blending, unicycle kinematics (no cloud calls) |
 | **Cloud Reasoning (Async)** | Natural language voice command compilation & caregiver incident narration on Nebius |
@@ -388,7 +387,7 @@ Implemented in `backend/ledger.py` and exposed via `/api/v1/ledger/*`:
 
 ---
 
-## 🔄 5. What We Significantly Updated After Aug 26
+## 🔄 5. Main Improvements Over the First Prototype
 
 Based on the Git commit history and technical evolution:
 
@@ -474,4 +473,3 @@ python scripts/make_release.py
 
 ## 📄 License & Attribution
 Distributed under the **MIT License**. See [LICENSE](LICENSE) for full details.  
-Built for the **NVIDIA x Nebius Global AI Hackathon (Physical AI Track)**.
