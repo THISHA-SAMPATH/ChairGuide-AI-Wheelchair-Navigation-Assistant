@@ -108,7 +108,7 @@ export const VoiceSection: React.FC = () => {
 
           {/* Text Input & Quick Presets (Right 9 cols) */}
           <div className="lg:col-span-9 space-y-4">
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 id="input-voice-utterance"
@@ -116,7 +116,7 @@ export const VoiceSection: React.FC = () => {
                 onChange={(e) => setUtterance(e.target.value)}
                 placeholder="e.g., 'Give me more room on the door' or 'Slow down'"
                 aria-label="Voice command text input"
-                className="flex-1 px-5 py-4 rounded-2xl border border-[#14201B]/15 bg-white text-[#14201B] placeholder:text-[#5B6B63]/60 focus:outline-none focus:ring-2 focus:ring-[#17352B] text-base min-h-[52px]"
+                className="flex-1 min-w-0 px-5 py-4 rounded-2xl border border-[#14201B]/15 bg-white text-[#14201B] placeholder:text-[#5B6B63] focus:outline-none focus:ring-2 focus:ring-[#17352B] text-base min-h-[52px]"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSend()
                 }}
@@ -125,8 +125,7 @@ export const VoiceSection: React.FC = () => {
                 onClick={() => handleSend()}
                 disabled={loading || !utterance.trim()}
                 id="btn-send-voice"
-                aria-label="Send voice command"
-                className="px-6 py-4 rounded-2xl bg-[#17352B] text-white font-semibold hover:bg-[#1f473a] transition disabled:opacity-50 min-h-[52px] flex items-center gap-2 shrink-0"
+                className="px-6 py-4 rounded-2xl bg-[#17352B] text-white font-semibold hover:bg-[#1f473a] transition disabled:opacity-50 min-h-[52px] flex items-center justify-center gap-2 shrink-0"
               >
                 {loading ? (
                   <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>

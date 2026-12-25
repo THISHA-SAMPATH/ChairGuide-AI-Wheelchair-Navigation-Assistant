@@ -11,8 +11,18 @@ const FIELD = 'w-full min-h-[44px] rounded-xl border border-[#14201B]/15 bg-whit
 
 /** A button that acts only while it is held, by pointer or by keyboard. */
 const HoldButton: React.FC<{
-  control: Control; label: string; className?: string; press: (c: Control, on: boolean) => void; children: React.ReactNode
-}> = ({ control, label, className = '', press, children }) => (
+  control: Control; label: string; className?: string; children: React.ReactNode
+  press: (c: Control, on: boolean) => void
+  toggle?: (c: Control) => void // when given, one press starts and the next one stops
+  on?: boolean
+}> = ({ control, label, className = '', press, toggle, on, children }) => toggle ? (
+  <button
+    type="button" aria-label={label} aria-pressed={on} onClick={() => toggle(control)}
+    className={`min-h-[56px] rounded-xl border border-[#14201B]/10 font-bold select-none ${on ? 'bg-[#17352B] text-white' : 'bg-[#F4F2EC]'} ${className}`}
+  >
+    {children}
+  </button>
+) : (
   <button
     type="button" aria-label={label}
     onPointerDown={(e) => {
@@ -32,6 +42,9 @@ const HoldButton: React.FC<{
   </button>
 )
 
+// These change many times a minute, so a screen reader only hears "driving"
+const QUIET = ['following driver', 'helping', 'steering clear', 'driver only']
+
 interface DrivePlan {
   home: Home
   place: string
@@ -48,6 +61,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
   const [assist, setAssist] = useState(true)
   const [chase, setChase] = useState(false)
   const [picking, setPicking] = useState(false)
+  const [pressOnce, setPressOnce] = useState(false)
   const [seed, setSeed] = useState(42)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -65,6 +79,13 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
   const live = useLiveDrive()
   const isDriving = live.status === 'driving'
   const joystick = useJoystick(isDriving, () => live.send({ stop: true }))
+  const stopChair = () => {
+    joystick.release()
+    live.send({ stop: true })
+  }
+  const button = (control: Control) => ({
+    control, press: joystick.press, toggle: pressOnce ? joystick.toggle : undefined, on: joystick.latched.includes(control),
+  })
 
   const world = plan?.world ?? worlds.find((w) => w.id === worldId)
   const target = plan?.home.places.find((p) => p.name === plan.place)?.at
@@ -87,7 +108,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
         )}
         <h1 className="text-3xl sm:text-4xl font-extrabold">{plan ? `Drive to: ${plan.place}` : 'Drive it yourself'}</h1>
         <p className="mt-3 text-[#5B6B63]">
-          Drive with the arrow keys, a gamepad or the buttons below. Let go and the chair stops. The copilot helps you reach
+          Drive with the arrow keys, a gamepad or the on-screen buttons. Let go and the chair stops. The copilot helps you reach
           the marked destination and never moves the chair on its own. This is a simulation, not training for a real chair.
         </p>
       </div>
@@ -119,7 +140,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
                   onClick={() => setPicking(!picking)} aria-pressed={picking}
                   className="min-h-[44px] px-4 rounded-xl border border-[#14201B]/20 font-semibold"
                 >
-                  {picking ? 'Click the floor…' : 'Choose a destination'}
+                  {picking ? 'Done choosing' : 'Choose a destination'}
                 </button>
               )}
               {state && (
@@ -128,6 +149,26 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
                 </span>
               )}
             </div>
+            {isDriving && picking && state && (
+              <div role="group" aria-label="Move the destination" className="flex flex-wrap items-center gap-2 text-sm">
+                <span>Click the floor, or move the marker by half a metre:</span>
+                {([['Destination up', '↑', 0, 0.5], ['Destination down', '↓', 0, -0.5], ['Destination left', '←', -0.5, 0], ['Destination right', '→', 0.5, 0]] as const).map(
+                  ([label, arrow, dx, dy]) => (
+                    <button
+                      key={label} aria-label={label} onClick={() => live.send({ goal: [state.goal[0] + dx, state.goal[1] + dy] })}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#14201B]/20 font-bold"
+                    >
+                      {arrow}
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+            {isDriving && state && (
+              <p role="status" className="sr-only">
+                {state.stopped ? 'stopped by you' : QUIET.includes(state.frame.status ?? '') ? 'driving' : state.frame.status}{state.touches ? `, touched something ${state.touches} times` : ''}
+              </p>
+            )}
             {state && <ControlPanel frame={state.frame} mode={assist ? 'assisted' : 'driver'} />}
             {state?.last_touch && (
               <p className="text-sm text-[#C2410C]">
@@ -142,7 +183,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
           {state && isDriving && (
             <VoiceSettings
               settings={state.settings} assist={assist}
-              onSettings={(settings) => live.send({ settings })} onStop={() => live.send({ stop: true })}
+              onSettings={(settings) => live.send({ settings })} onStop={stopChair}
             />
           )}
         </div>
@@ -205,7 +246,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
                 </button>
               ) : (
                 <button
-                  onClick={() => live.send({ stop: true })}
+                  onClick={stopChair}
                   className="w-full min-h-[56px] rounded-xl bg-[#C2410C] text-white font-bold"
                 >
                   Stop
@@ -213,17 +254,27 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
               )}
               <div className="grid grid-cols-3 gap-2">
                 <span />
-                <HoldButton control="up" label="Forward" press={joystick.press}>↑</HoldButton>
+                <HoldButton {...button('up')} label="Forward">↑</HoldButton>
                 <span />
-                <HoldButton control="left" label="Turn left" press={joystick.press}>←</HoldButton>
-                <HoldButton control="down" label="Back up" press={joystick.press}>↓</HoldButton>
-                <HoldButton control="right" label="Turn right" press={joystick.press}>→</HoldButton>
+                <HoldButton {...button('left')} label="Turn left">←</HoldButton>
+                <HoldButton {...button('down')} label="Back up">↓</HoldButton>
+                <HoldButton {...button('right')} label="Turn right">→</HoldButton>
               </div>
               {assist && (
-                <HoldButton control="override" label="Hold to take over" className="w-full text-sm" press={joystick.press}>
-                  Hold to take over
+                <HoldButton {...button('override')} label={pressOnce ? 'Take over' : 'Hold to take over'} className="w-full text-sm">
+                  {pressOnce ? 'Take over' : 'Hold to take over'}
                 </HoldButton>
               )}
+              <label className="flex items-center gap-3 text-sm font-medium min-h-[44px]">
+                <input
+                  type="checkbox" className="w-5 h-5 accent-[#17352B]" checked={pressOnce}
+                  onChange={(e) => {
+                    joystick.release()
+                    setPressOnce(e.target.checked)
+                  }}
+                />
+                I can't hold buttons: press once to go, again to stop
+              </label>
             </>
           )}
           <ul className="text-xs text-[#5B6B63] space-y-1">

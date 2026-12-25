@@ -60,7 +60,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
           </div>
 
           {/* Region Selector Dropdown */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
             <label htmlFor="select-region" className="text-xs font-semibold text-[#5B6B63] uppercase">
               Select Jurisdiction:
             </label>
@@ -68,7 +68,7 @@ export const StandardsSection: React.FC<StandardsSectionProps> = ({ onApplyDoorW
               id="select-region"
               value={selectedRegion}
               onChange={(e) => setSelectedRegion(e.target.value)}
-              className="px-4 py-2.5 rounded-xl border border-[#14201B]/15 bg-[#F4F2EC] text-[#14201B] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#17352B] min-h-[44px]"
+              className="max-w-full px-4 py-2.5 rounded-xl border border-[#14201B]/15 bg-[#F4F2EC] text-[#14201B] font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-[#17352B] min-h-[44px]"
             >
               {regions.map((r) => (
                 <option key={r.code} value={r.code}>

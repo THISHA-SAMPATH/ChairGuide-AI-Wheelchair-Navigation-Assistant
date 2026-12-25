@@ -68,7 +68,7 @@ describe('WAYLO Web App Smoke Tests', () => {
     const voiceInput = await screen.findByLabelText('Voice command text input')
     fireEvent.change(voiceInput, { target: { value: 'Slow down through narrow doors' } })
 
-    const compileBtn = screen.getByRole('button', { name: /send voice command/i })
+    const compileBtn = screen.getByRole('button', { name: /compile/i })
     fireEvent.click(compileBtn)
 
     // Offline fallback badge
@@ -288,6 +288,33 @@ describe('WAYLO Web App Smoke Tests', () => {
       // Typing a request must not drive the chair
       fireEvent.keyDown(screen.getByLabelText('Request'), { code: 'KeyW' })
       expect(await joystick(socket)).toMatchObject({ forward: 0 })
+    })
+
+    it('20. With press-once buttons nobody has to hold anything, and Stop releases them', async () => {
+      const socket = await begin()
+      fireEvent.click(screen.getByLabelText(/can't hold buttons/))
+      const forward = screen.getByRole('button', { name: 'Forward' })
+      fireEvent.click(forward)
+      expect(forward).toHaveAttribute('aria-pressed', 'true')
+      expect(await joystick(socket)).toMatchObject({ forward: 1 })
+      fireEvent.click(screen.getByRole('button', { name: 'Back up' })) // the opposite replaces it
+      expect(await joystick(socket)).toMatchObject({ forward: -1 })
+      fireEvent.click(screen.getAllByRole('button', { name: 'Stop' })[0])
+      expect(socket.sent.some((m) => m.stop)).toBe(true)
+      expect(await joystick(socket)).toMatchObject({ forward: 0 })
+      fireEvent.click(forward)
+      fireEvent.blur(window)
+      expect(await joystick(socket)).toMatchObject({ forward: 0 })
+      expect(forward).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('21. The destination can be moved without a mouse', async () => {
+      const socket = await begin()
+      fireEvent.click(screen.getByRole('button', { name: 'Choose a destination' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Destination right' }))
+      const goal = socket.sent.findLast((m) => m.goal).goal
+      expect(goal).toHaveLength(2)
+      expect(goal.every(Number.isFinite)).toBe(true)
     })
 
     it('15. Voice changes settings, stops the chair, and ignores what it did not understand', async () => {

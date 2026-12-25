@@ -74,7 +74,7 @@ export const VoiceSettings: React.FC<VoiceSettingsProps> = ({ settings, assist, 
       <div className="flex flex-wrap gap-2">
         {EXAMPLES.map((example) => (
           <button
-            key={example} type="button" onClick={() => ask(example)}
+            key={example} type="button" onClick={() => (example === 'Stop' ? onStop() : ask(example))}
             className="min-h-[44px] px-3 rounded-full bg-[#F4F2EC] text-sm"
           >
             {example}

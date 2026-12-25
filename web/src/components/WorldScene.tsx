@@ -63,6 +63,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
       key={`${world.id}${chase ? ' chase' : ''}`}
       camera={{ position: [cx + span * 0.35, span * 1.05, -cy + span * 0.85], fov: 42 }}
       shadows
+      role="img" aria-label={`3D view of ${world.label}. ${frame ? `The chair is at ${frame.x.toFixed(1)}, ${frame.y.toFixed(1)} metres.` : ''}`}
       className="w-full h-full rounded-2xl"
     >
       <color attach="background" args={['#F8F6F1']} />

@@ -98,7 +98,6 @@ export const CaregiverDashboard: React.FC = () => {
             <button
               onClick={loadData}
               disabled={loading}
-              aria-label="Refresh ledger metrics"
               className="px-4 py-2 rounded-xl border border-[#14201B]/10 hover:bg-[#F4F2EC] text-xs font-semibold text-[#14201B] flex items-center gap-2 transition min-h-[44px]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -167,7 +166,7 @@ export const CaregiverDashboard: React.FC = () => {
               {metrics ? `$${metrics.estimated_repair_cost_avoided_usd.toLocaleString()}` : '—'}
             </p>
             <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F26B3A]/10 text-[#F26B3A] uppercase tracking-wide">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#F26B3A]/10 text-[#9A3412] uppercase tracking-wide">
                 assumption-based
               </span>
             </div>
@@ -263,7 +262,7 @@ export const CaregiverDashboard: React.FC = () => {
             </div>
 
             {auditLog && auditLog.calls.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Cloud calls, scrollable table">
                 <table className="w-full text-left text-xs font-mono text-white/80">
                   <thead>
                     <tr className="border-b border-white/10 text-white/50">

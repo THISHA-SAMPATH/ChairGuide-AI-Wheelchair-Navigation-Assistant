@@ -21,7 +21,7 @@ export const Footer: React.FC = () => {
 
           {/* Partner Wordmarks (clean text/wordmarks, no trademarked logos) */}
           <div className="flex flex-wrap items-center gap-6 text-xs sm:text-sm font-medium text-white/80">
-            <span className="text-white/40 uppercase tracking-wider text-[11px]">Built with</span>
+            <span className="text-white/70 uppercase tracking-wider text-[11px]">Built with</span>
             <span className="hover:text-white transition font-semibold">Nebius Token Factory</span>
             <span className="text-white/30">·</span>
             <span className="hover:text-white transition font-semibold">NVIDIA Nemotron</span>
@@ -31,7 +31,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom meta & links */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/70">
           <div className="flex items-center gap-4">
             <span>Released under the <strong className="text-white">MIT License</strong></span>
             <span>·</span>

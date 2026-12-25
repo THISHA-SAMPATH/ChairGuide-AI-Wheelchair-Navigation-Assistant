@@ -166,7 +166,7 @@ export const WorldsLab: React.FC = () => {
             onClick={() => run(seed)} disabled={loading || !world}
             className="w-full min-h-[48px] rounded-xl bg-[#17352B] text-white font-semibold disabled:opacity-60"
           >
-            {loading ? 'Running… up to 30 s' : 'Drive this world'}
+            {loading ? 'Running… this can take a minute' : 'Drive this world'}
           </button>
           <button
             onClick={() => run(seed + 1)} disabled={loading || !world}

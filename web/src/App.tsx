@@ -33,6 +33,11 @@ export const App: React.FC = () => {
     fetchSummary()
   }, [])
 
+  useEffect(() => {
+    const page = { app: 'Copilot', simulator: '3D simulator', evidence: 'Evidence' }[currentTab]
+    document.title = `${page} — WAYLO wheelchair copilot`
+  }, [currentTab])
+
   const scrollToSection = (id: string) => {
     if (currentTab !== 'app') {
       setCurrentTab('app')
@@ -55,6 +60,12 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F4F2EC] text-[#14201B] flex flex-col font-sans selection:bg-[#E3F26D] selection:text-[#17352B]">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-3 focus:rounded-xl focus:bg-[#17352B] focus:text-white font-semibold"
+      >
+        Skip to the content
+      </a>
       {/* Sticky Top Navigation */}
       <Navbar
         currentTab={currentTab}
@@ -65,7 +76,7 @@ export const App: React.FC = () => {
         onScrollToSection={scrollToSection}
       />
 
-      <main className="flex-1">
+      <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
         {currentTab === 'app' ? (
           <>
             {/* Section 1: Hero */}

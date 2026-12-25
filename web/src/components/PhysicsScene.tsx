@@ -72,7 +72,7 @@ export const Chair: React.FC<{ spec: PhysicsSpec; frame: PhysicsFrame }> = ({ sp
 }
 
 export const PhysicsScene: React.FC<PhysicsSceneProps> = ({ spec, frames, frame, slopeDeg }) => (
-  <Canvas camera={{ position: [3.6, 2.8, 3.2], fov: 42 }} shadows className="w-full h-full rounded-2xl">
+  <Canvas camera={{ position: [3.6, 2.8, 3.2], fov: 42 }} shadows role="img" aria-label="3D view of the wheelchair and its path" className="w-full h-full rounded-2xl">
     <color attach="background" args={['#F8F6F1']} />
     <ambientLight intensity={0.9} />
     <directionalLight position={[4, 8, 3]} intensity={1.4} castShadow />

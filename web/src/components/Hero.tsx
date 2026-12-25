@@ -20,7 +20,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-[70px] font-bold tracking-tight text-[#14201B] leading-[1.08]">
-              Your world. Your <span className="marker-highlight">way</span>.
+              Your world. Your <span className="whitespace-nowrap"><span className="marker-highlight">way</span>.</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-[#5B6B63] max-w-2xl leading-relaxed">
@@ -135,7 +135,7 @@ export const Hero: React.FC<HeroProps> = ({ onTryDemo, onSeeEvidence }) => {
                     <p className="text-[10px] text-[#5B6B63]">50 Hz local loop</p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5 text-center">
-                    <p className="text-xs font-bold text-[#F26B3A]">Simulation</p>
+                    <p className="text-xs font-bold text-[#C2410C]">Simulation</p>
                     <p className="text-[10px] text-[#5B6B63]">N=1000 benchmark</p>
                   </div>
                 </div>

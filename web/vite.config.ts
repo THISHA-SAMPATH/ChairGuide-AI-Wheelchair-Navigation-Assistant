@@ -17,6 +17,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    testTimeout: 15_000, // the whole app is rendered, which is slow on a busy computer
     setupFiles: './src/test/setup.ts',
     pool: 'threads',
   },

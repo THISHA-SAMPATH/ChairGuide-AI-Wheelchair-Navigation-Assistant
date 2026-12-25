@@ -116,7 +116,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             </div>
 
             {summary && (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable results table">
                 <table className="w-full text-left text-sm border-collapse min-w-[720px]">
                   <thead>
                     <tr className="border-b border-[#14201B]/15 text-xs font-semibold text-[#5B6B63] uppercase tracking-wider bg-[#F4F2EC]/60">
@@ -241,7 +241,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             </div>
 
             {sensitivity && sensitivity.rows.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable results table">
                 <table className="w-full text-left text-sm border-collapse min-w-[650px]">
                   <thead>
                     <tr className="border-b border-[#14201B]/15 text-xs font-semibold text-[#5B6B63] uppercase bg-[#F4F2EC]/60">
@@ -303,7 +303,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
               </div>
 
               {failures.length > 0 && (
-                <div className="overflow-x-auto max-h-96">
+                <div className="overflow-x-auto max-h-96" tabIndex={0} role="region" aria-label="Scrollable data table">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-[#14201B]/15 text-[#5B6B63] uppercase">
@@ -371,7 +371,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                   </div>
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
                     <p className="text-xs text-[#5B6B63] uppercase">Mean Width Error</p>
-                    <p className="text-3xl font-extrabold text-[#F26B3A] font-mono mt-1">
+                    <p className="text-3xl font-extrabold text-[#C2410C] font-mono mt-1">
                       {(depthBench.overall_mean_abs_width_error_m * 100).toFixed(1)} cm
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">
@@ -380,7 +380,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                   </div>
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
                     <p className="text-xs text-[#5B6B63] uppercase">Max Width Error</p>
-                    <p className="text-3xl font-extrabold text-[#F26B3A] font-mono mt-1">
+                    <p className="text-3xl font-extrabold text-[#C2410C] font-mono mt-1">
                       {(depthBench.overall_max_abs_width_error_m * 100).toFixed(1)} cm
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">

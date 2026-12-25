@@ -11,7 +11,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab, onScrol
     <header className="print:hidden sticky top-0 z-50 w-full bg-[#F4F2EC]/90 backdrop-blur-md border-b border-[#14201B]/10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-20 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
         {/* Brand */}
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onSelectTab('app')}>
+        <button type="button" className="flex items-center gap-3 text-left" onClick={() => onSelectTab('app')}>
           <div className="w-10 h-10 rounded-xl bg-[#17352B] flex items-center justify-center text-[#E3F26D] font-bold text-xl shadow-sm">
             W
           </div>
@@ -24,7 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentTab, onSelectTab, onScrol
             </div>
             <p className="text-xs text-[#5B6B63] hidden sm:block">Physical AI Wheelchair Shared-Autonomy</p>
           </div>
-        </div>
+        </button>
 
         {/* View Switcher / Nav Links */}
         <nav className="flex items-center gap-2 sm:gap-4" aria-label="Main Navigation">

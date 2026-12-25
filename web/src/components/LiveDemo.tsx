@@ -274,6 +274,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
                 setStepIndex(Number(e.target.value))
                 setIsPlaying(false)
               }}
+              aria-label="Replay position"
               className="w-full accent-[#E3F26D] h-2 bg-white/20 rounded-lg cursor-pointer"
             />
 
@@ -296,9 +297,9 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
 
             {/* Presets */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#5B6B63] uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-[#5B6B63] uppercase tracking-wider block">
                 User Profile Presets
-              </label>
+              </span>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <button
                   type="button"
@@ -373,6 +374,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
                   min="0.80"
                   max="2.00"
                   step="0.01"
+                  aria-label="Door width in metres"
                   value={doorWidthM}
                   onChange={(e) => setDoorWidthM(parseFloat(e.target.value))}
                   className="w-full accent-[#17352B]"
@@ -388,7 +390,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
               <div>
                 <div className="flex justify-between font-semibold mb-1 text-[#14201B]">
                   <span>Driver Heading Drift:</span>
-                  <span className="font-mono text-[#F26B3A] font-bold">
+                  <span className="font-mono text-[#C2410C] font-bold">
                     {driftDeg > 0 ? `+${driftDeg.toFixed(0)}°` : `${driftDeg.toFixed(0)}°`}
                   </span>
                 </div>
@@ -397,6 +399,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
                   min="-25"
                   max="25"
                   step="1"
+                  aria-label="Driver heading drift in degrees, negative is left"
                   value={driftDeg}
                   onChange={(e) => setDriftDeg(parseFloat(e.target.value))}
                   className="w-full accent-[#F26B3A]"
@@ -419,6 +422,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
                   min="0"
                   max="8"
                   step="0.5"
+                  aria-label="Joystick tremor in degrees"
                   value={tremorDeg}
                   onChange={(e) => setTremorDeg(parseFloat(e.target.value))}
                   className="w-full accent-[#17352B]"
@@ -436,6 +440,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
                   min="0.05"
                   max="1.00"
                   step="0.05"
+                  aria-label="Reaction delay in seconds"
                   value={reactionDelayS}
                   onChange={(e) => setReactionDelayS(parseFloat(e.target.value))}
                   className="w-full accent-[#17352B]"

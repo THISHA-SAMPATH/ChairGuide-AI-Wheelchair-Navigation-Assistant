@@ -51,7 +51,7 @@ export const SensorPanel: React.FC<{ sensors: WorldSensors; reading: SensorReadi
     </div>
     <div className="space-y-3">
       <h2 className="text-xl font-bold">Door widths over the whole run</h2>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-[#14201B]/15 text-[#5B6B63]">

@@ -403,6 +403,7 @@ export const ThreeScene: React.FC<ThreeSceneProps> = ({
       <Canvas
         camera={{ position: [0, 8.5, 6.5], fov: 42 }}
         shadows
+        role="img" aria-label="3D view of the chair passing the doorway, with and without the copilot"
         className="w-full h-full rounded-2xl"
       >
         <color attach="background" args={[viewMode === 'ai' ? '#090F0C' : '#F8F6F1']} />

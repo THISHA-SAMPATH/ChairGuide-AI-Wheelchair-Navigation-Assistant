@@ -114,7 +114,7 @@ export const PhysicsLab: React.FC = () => {
           <h2 className="text-xl font-bold">
             {result.spec.label}, {result.spec.total_mass.toFixed(0)} kg with user
           </h2>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#14201B]/15 text-[#5B6B63]">
