@@ -280,7 +280,7 @@ export const DriveLab: React.FC<{ plan?: DrivePlan; onBack?: () => void }> = ({ 
           <ul className="text-xs text-[#5B6B63] space-y-1">
             <li><b>Keyboard:</b> arrows or W A S D to drive, X to stop, hold O to take over from the copilot</li>
             <li><b>Gamepad:</b> left stick to drive, B or ○ to stop, hold A or ✕ to take over</li>
-            <li>There is nothing watching behind the chair, so look before you back up.</li>
+            <li>The scanners at the back miss low and high things, so look before you back up.</li>
           </ul>
         </div>
       </div>

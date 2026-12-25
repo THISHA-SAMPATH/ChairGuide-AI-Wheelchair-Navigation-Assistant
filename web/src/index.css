@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
     color: #14201B;
     background-color: #F4F2EC;
     scroll-behavior: smooth;
@@ -47,6 +47,15 @@
     z-index: -1;
     border-radius: 4px;
     transform: rotate(-0.6deg);
+  }
+
+  /* A new page settles into place */
+  .page-in {
+    animation: page-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
   }
 
   /* Reduced motion respect */

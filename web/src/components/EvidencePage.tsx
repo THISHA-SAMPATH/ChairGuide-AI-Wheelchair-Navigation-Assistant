@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react'
 import {
   ShieldAlert,
   Camera,
-  ArrowLeft,
 } from 'lucide-react'
 import { api } from '../api/client'
 import type {
@@ -10,10 +9,6 @@ import type {
   SensitivitySweepResponse,
   DepthBenchmarkResponse,
 } from '../types'
-
-interface EvidencePageProps {
-  onBackToApp: () => void
-}
 
 function pct(val: number | undefined): string {
   if (val === undefined || isNaN(val)) return '—'
@@ -25,7 +20,8 @@ function ciPct(ci: [number, number] | undefined): string {
   return `[${(ci[0] * 100).toFixed(1)}%, ${(ci[1] * 100).toFixed(1)}%]`
 }
 
-export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
+/** Results of the first prototype, shown inside the results page. */
+export const EvidencePage: React.FC = () => {
   const [summary, setSummary] = useState<MonteCarloSummaryResponse | null>(null)
   const [sensitivity, setSensitivity] = useState<SensitivitySweepResponse | null>(null)
   const [depthBench, setDepthBench] = useState<DepthBenchmarkResponse | null>(null)
@@ -57,37 +53,11 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
   const failures = summary?.waylo_failure_cases.cases ?? []
 
   return (
-    <div className="py-12 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-      {/* Page Header */}
-      <div className="space-y-4">
-        <button
-          onClick={onBackToApp}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#17352B] hover:text-[#14201B] transition p-1"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Doorway Copilot App</span>
-        </button>
-
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#17352B]/5 text-xs font-semibold text-[#17352B] mb-2">
-              <span className="w-2 h-2 rounded-full bg-[#F26B3A]"></span>
-              <span>Simulation Results & Limitations</span>
-            </div>
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-[#14201B]">
-              Scientific <span className="marker-highlight">Evidence</span>
-            </h1>
-            <p className="text-lg text-[#5B6B63] mt-2 max-w-3xl leading-relaxed">
-              Every benchmark number below is computed from simulation runs and simulator-rendered depth images. No real wheelchair, sensor or user data.
-            </p>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs max-w-xs">
-            <span className="font-bold block mb-1">Honest Reporting Policy:</span>
-            No medical claims, no production-grade claims. All figures derived from simulated trials.
-          </div>
-        </div>
-      </div>
+    <div className="space-y-10 pt-6">
+      <p className="text-muted max-w-3xl">
+        Every number below comes from the first 2D simulation or from depth images drawn by a simulator. No real wheelchair, sensor or
+        user data. Later tests in 3D, above, were harder and found more failures.
+      </p>
 
       {loading ? (
         <div className="p-12 text-center text-[#5B6B63] animate-pulse">
@@ -103,9 +73,9 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
           <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#14201B]/10 gap-2">
               <div>
-                <h2 className="text-2xl font-bold text-[#14201B]">
+                <h3 className="text-2xl font-bold text-[#14201B]">
                   Doorway Passage & Collision Table (N={summary?.metadata.n_trials ?? 1000})
-                </h2>
+                </h3>
                 <p className="text-sm text-[#5B6B63]">
                   Stratified by doorway clear width across 3 control conditions with 95% Wilson Score CIs.
                 </p>
@@ -123,9 +93,9 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                       <th className="py-3 px-4">Door Width</th>
                       <th className="py-3 px-4">Unassisted Collision Rate</th>
                       <th className="py-3 px-4">Corrective Collision Rate</th>
-                      <th className="py-3 px-4 text-[#1F7A4D]">WAYLO Collision Rate</th>
-                      <th className="py-3 px-4 text-[#1F7A4D]">WAYLO Pass Rate (95% CI)</th>
-                      <th className="py-3 px-4">WAYLO Mean Clearance</th>
+                      <th className="py-3 px-4 text-[#1F7A4D]">ChairGuide Collision Rate</th>
+                      <th className="py-3 px-4 text-[#1F7A4D]">ChairGuide Pass Rate (95% CI)</th>
+                      <th className="py-3 px-4">ChairGuide Mean Clearance</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#14201B]/10 text-xs sm:text-sm">
@@ -228,9 +198,9 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
           <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#14201B]/10 gap-2">
               <div>
-                <h2 className="text-2xl font-bold text-[#14201B]">
+                <h3 className="text-2xl font-bold text-[#14201B]">
                   Driver-Model Sensitivity Sweep
-                </h2>
+                </h3>
                 <p className="text-sm text-[#5B6B63]">
                   Analysis of driver reaction delays, visual tracking gains, tremor amplitude, and progressive fatigue.
                 </p>
@@ -266,7 +236,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                                 : 'bg-[#5B6B63]/10 text-[#5B6B63]'
                             }`}
                           >
-                            {row.condition}
+                            {row.condition === 'waylo' ? 'ChairGuide' : row.condition}
                           </span>
                         </td>
                         <td className="py-3 px-4 font-mono font-semibold">
@@ -288,13 +258,13 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
             )}
           </div>
 
-          {/* Section 3: WAYLO failure cases, computed from summary.json */}
+          {/* Section 3: ChairGuide failure cases, computed from summary.json */}
           {summary && (
             <div className="rounded-3xl bg-white border border-[#14201B]/10 p-6 sm:p-10 shadow-soft-lg space-y-6">
               <div className="flex items-center gap-3">
                 <ShieldAlert className="w-6 h-6 text-[#C2410C]" />
                 <div>
-                  <h2 className="text-2xl font-bold text-[#14201B]">WAYLO Failure Cases</h2>
+                  <h3 className="text-2xl font-bold text-[#14201B]">ChairGuide Failure Cases</h3>
                   <p className="text-sm text-[#5B6B63]">
                     {summary.waylo_failure_cases.count} of {summary.metadata.n_trials} assisted doorway trials ended in a
                     collision or did not finish.
@@ -344,9 +314,9 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
               <div className="flex items-center gap-3">
                 <Camera className="w-6 h-6 text-[#17352B]" />
                 <div>
-                  <h2 className="text-2xl font-bold text-[#14201B]">
-                    Preliminary Synthetic Depth-Image Benchmark
-                  </h2>
+                  <h3 className="text-2xl font-bold text-[#14201B]">
+                    Depth-Image Test (Simulated Frames)
+                  </h3>
                   <p className="text-sm text-[#5B6B63]">
                     20 indoor frames from the ETHZ FunThor dataset, rendered in the AI2-THOR simulator.
                   </p>
@@ -375,7 +345,7 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
                       {(depthBench.overall_mean_abs_width_error_m * 100).toFixed(1)} cm
                     </p>
                     <p className="text-xs text-[#5B6B63] mt-0.5">
-                      Against an assumed {depthBench.nominal_ground_truth_width_m.toFixed(2)} m door. Not usable for control yet.
+                      Against an assumed {depthBench.nominal_ground_truth_width_m.toFixed(2)} m door. It mostly measures whole room openings, so it cannot find doors reliably.
                     </p>
                   </div>
                   <div className="p-4 rounded-xl bg-[#F4F2EC] border border-[#14201B]/5">
@@ -405,14 +375,14 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
 
           {/* Section 5: Physical Limitations & Explicit Disclaimers */}
           <div className="rounded-3xl bg-[#17352B] text-white p-8 sm:p-12 space-y-6">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E3F26D]">
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E3F26D]">
               Physical Limitations & Disclaimers
-            </h2>
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs sm:text-sm text-white/80 leading-relaxed">
               <div className="space-y-3">
                 <p className="font-semibold text-white">Kinematic & Speed Limits:</p>
                 <p>
-                  WAYLO is an assistive copilot designed for low-speed navigation (&le; 1.2 m/s). It cannot prevent collisions if the chair approaches an obstructed opening at excessive velocity without sufficient stopping distance, or if the door opening is physically narrower than the chair footprint (0.65 m).
+                  ChairGuide is an assistive copilot designed for low-speed navigation (&le; 1.2 m/s). It cannot prevent collisions if the chair approaches an obstructed opening at excessive velocity without sufficient stopping distance, or if the door opening is physically narrower than the chair footprint (0.65 m).
                 </p>
                 <p className="font-semibold text-white">Sensor Horizon & Noise:</p>
                 <p>
@@ -423,11 +393,11 @@ export const EvidencePage: React.FC<EvidencePageProps> = ({ onBackToApp }) => {
               <div className="space-y-3">
                 <p className="font-semibold text-white">Driver Authority & Disengagement:</p>
                 <p>
-                  Assistance is blended with the driver input, and can reach full authority near a door or during emergency braking. Braking triggers when an obstacle in the chair path is inside the modelled stopping distance. A manual override is not implemented yet.
+                  Assistance is blended with the driver input, and can reach full authority near a door or during emergency braking. Braking triggers when an obstacle in the chair path is inside the modelled stopping distance. This first version has no manual override. The 3D copilot has one.
                 </p>
                 <p className="font-semibold text-white">Regulatory Notice:</p>
                 <p>
-                  WAYLO is an experimental research demonstration and open-source project. It is not an FDA-cleared medical device and is not certified for unsupervised use on public thoroughfares.
+                  ChairGuide is an experimental research demonstration and open-source project. It is not an FDA-cleared medical device and is not certified for unsupervised use on public thoroughfares.
                 </p>
               </div>
             </div>

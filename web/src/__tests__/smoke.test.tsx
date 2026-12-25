@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import fixtures from './fixtures.json'
@@ -25,10 +25,11 @@ vi.mock('../components/WorldScene', () => ({
   ),
 }))
 
-describe('WAYLO Web App Smoke Tests', () => {
+describe('ChairGuide Web App Smoke Tests', () => {
   beforeEach(() => {
     HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as never // JSDOM has no canvas
     Element.prototype.scrollIntoView = vi.fn()
+    window.history.replaceState(null, '', '/')
     vi.stubGlobal('fetch', vi.fn((url: string) =>
       url in responses
         ? Promise.resolve({ ok: true, json: () => Promise.resolve(responses[url]) })
@@ -36,25 +37,50 @@ describe('WAYLO Web App Smoke Tests', () => {
     ))
   })
 
-  it('1. Page loads and renders the Hero headline with marker highlight', async () => {
+  const go = (path: string) => {
+    window.location.hash = `#/${path}`
+    return render(<App />)
+  }
+
+  it('1. The start page replays both recorded drives and shows the measured numbers', async () => {
     render(<App />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('You steer. It helps.')
+    expect(await screen.findByText('apartment running')).toBeInTheDocument()
+    expect(screen.getByText('Hit the living room wall after 5.3 s')).toBeInTheDocument()
 
-    // Headline check
-    const headline = await screen.findByRole('heading', { level: 1 })
-    expect(headline).toBeInTheDocument()
-    expect(headline.textContent).toContain('Your world. Your way.')
+    const { driver, assisted } = fixtures['/api/results'].driving.modes
+    for (const mode of [driver, assisted])
+      expect(await screen.findByText(`${mode.overall_without_glass.hit.pct.toFixed(0)}%`)).toBeInTheDocument()
 
-    // Primary and secondary CTAs
-    expect(screen.getByText('Try the doorway demo')).toBeInTheDocument()
-    expect(screen.getByText('See the evidence')).toBeInTheDocument()
+    const last = fixtures['/api/showcase'].runs.assisted.frames.length - 1
+    fireEvent.click(screen.getByRole('button', { name: /with the copilot/ }))
+    const bar = screen.getByLabelText('Playback position')
+    expect(bar).toHaveAttribute('max', String(last))
+    fireEvent.change(bar, { target: { value: String(last) } })
+    expect(screen.getByText('Now: arrived')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+  })
 
-    // Floating badges
-    expect(screen.getByText('0 Images')).toBeInTheDocument()
-    expect(screen.getByText('Runs locally')).toBeInTheDocument()
+  it('1b. The menu changes the address, the page and its title, and Back works', async () => {
+    render(<App />)
+    const menu = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(menu).getAllByRole('link').map((a) => a.textContent)).toEqual(['Start', 'Watch', 'Drive', 'Check a home', 'Results'])
+    fireEvent.click(within(menu).getByText('Results'))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Results' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#/results')
+    expect(document.title).toBe('Results | ChairGuide')
+    expect(within(menu).getByText('Results')).toHaveAttribute('aria-current', 'page')
+    act(() => window.history.back())
+    expect(await screen.findByRole('heading', { level: 1, name: /You steer/ })).toBeInTheDocument()
+  })
+
+  it('1c. An unknown address opens the start page', () => {
+    go('nothing-here')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('You steer')
   })
 
   it('2. Stat cards dynamically render empirical Monte Carlo figures', async () => {
-    render(<App />)
+    go('doorway-lab')
 
     expect((await screen.findAllByText(pct(summary.overall.waylo.collision_rate))).length).toBeGreaterThan(0)
     expect(screen.getAllByText(pct(summary.by_door_width['0.81'].waylo.pass_rate)).length).toBeGreaterThan(0)
@@ -63,7 +89,7 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('3. Voice compilation displays Fallback (offline) badge when model is offline', async () => {
-    render(<App />)
+    go('doorway-lab')
 
     const voiceInput = await screen.findByLabelText('Voice command text input')
     fireEvent.change(voiceInput, { target: { value: 'Slow down through narrow doors' } })
@@ -81,7 +107,7 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('4. Simulation controls trigger closed-loop API and display telemetry', async () => {
-    render(<App />)
+    go('doorway-lab')
 
     // Wait for initial mount simulation to complete so button says "Run Simulation"
     const runBtn = await screen.findByRole('button', { name: /run simulation/i }, { timeout: 3000 })
@@ -93,25 +119,32 @@ describe('WAYLO Web App Smoke Tests', () => {
     expect(await screen.findByText('COLLISION')).toBeInTheDocument()
   })
 
-  it('5. Switches to Evidence page and displays N=1000 Monte Carlo and failure cases', async () => {
-    render(<App />)
+  it('5. The results page shows the saved benchmarks, including the failures', async () => {
+    go('results')
+    const { driving, stress, home } = fixtures['/api/results']
+    expect(await screen.findByText('Does the copilot help?')).toBeInTheDocument()
+    const table = screen.getByRole('region', { name: 'Drives that hit something, by scenario' })
+    const row = within(table).getByRole('row', { name: /People who never stop/ })
+    expect(within(row).getAllByRole('cell').map((c) => c.textContent)).toEqual(
+      [driving.modes.driver, driving.modes.hand_tuned, driving.modes.assisted_front_only, driving.modes.assisted]
+        .map((m) => `${Math.round((100 * m.unaware_people.hit.count) / m.unaware_people.runs)}%`))
+    expect(within(table).getByRole('row', { name: /Glass/ })).toHaveTextContent(`${driving.modes.assisted.glass.hit.pct.toFixed(0)}%`)
 
-    const evidenceNavBtn = await screen.findByRole('button', { name: /evidence \(n=1000\)/i })
-    fireEvent.click(evidenceNavBtn)
+    const dead = stress.groups.motor_dead
+    const faults = screen.getByRole('region', { name: 'Faults noticed', hidden: true })
+    expect(within(faults).getByRole('row', { name: /One motor dead/, hidden: true })).toHaveTextContent(`${dead.noticed.count} of ${dead.runs}`)
+    expect(screen.getByText(`${home.opened_by_changes} of ${home.blocked}`)).toBeInTheDocument()
 
-    expect(await screen.findByText('Scientific')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /1,000 doorway trials/ }))
+    expect(await screen.findByText('ChairGuide Failure Cases')).toBeInTheDocument()
     expect(screen.getByText(/Doorway Passage & Collision Table/)).toBeInTheDocument()
-    expect(screen.getByText('WAYLO Failure Cases')).toBeInTheDocument()
-    expect(screen.getByText(/Preliminary Synthetic Depth-Image Benchmark/i)).toBeInTheDocument()
-
-    // Every value the page reads must exist in the API response
-    expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+    expect(document.body.textContent).not.toMatch(/NaN|undefined/) // every value the page reads must exist in the API response
     const worst = fixtures['/api/depth-benchmark/results'].overall_max_abs_width_error_m * 100
     expect(screen.getByText(`${worst.toFixed(1)} cm`)).toBeInTheDocument()
   })
 
   it('6. Caregiver section shows the real summary and the audit log opens without crashing', async () => {
-    render(<App />)
+    go('doorway-lab')
     expect(await screen.findByText(fixtures['/api/v1/narrate-incident'].narrative)).toBeInTheDocument()
 
     fireEvent.click(screen.getByText('View Nebius Audit Log'))
@@ -120,7 +153,7 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('7. Choosing a standard runs the simulator at that door width', async () => {
-    render(<App />)
+    go('doorway-lab')
     fireEvent.click(await screen.findByText('Test this standard in 3D simulator'))
 
     const width = fixtures['/api/accessibility/search'].min_doorway_width_m
@@ -132,15 +165,24 @@ describe('WAYLO Web App Smoke Tests', () => {
 
   it('8. Shows no invented numbers when the backend is down', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
-    render(<App />)
+    go('doorway-lab')
     expect(await screen.findByText(/No summary available/)).toBeInTheDocument()
     expect(document.getElementById('ledger')?.textContent).not.toMatch(/85%|1,420/)
   })
 
+  it('8b. The start and results pages say so when the backend is down', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))))
+    const { unmount } = render(<App />)
+    expect(await screen.findByText(/recorded drive could not be loaded/)).toBeInTheDocument()
+    expect(await screen.findByText(/saved results could not be loaded/)).toBeInTheDocument()
+    unmount()
+    go('results')
+    expect(await screen.findByText(/results could not be loaded: offline/)).toBeInTheDocument()
+  })
+
   it('9. 3D physics page runs a manoeuvre and compares it with hand calculations', async () => {
-    render(<App />)
-    fireEvent.click(screen.getByText('3D Simulator'))
-    fireEvent.click(screen.getByText('Physics check'))
+    go('physics')
+    await screen.findByText('physics frame empty')
     expect(screen.getByText('physics frame empty')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('Chair'), { target: { value: 'wide' } })
@@ -154,9 +196,8 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('10. 3D physics page explains when the engine is not installed', async () => {
-    render(<App />)
-    fireEvent.click(screen.getByText('3D Simulator'))
-    fireEvent.click(screen.getByText('Physics check'))
+    go('physics')
+    await screen.findByText('physics frame empty')
     vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({
       ok: false, status: 503, text: () => Promise.resolve('Run: pip install -r requirements-sim.txt'),
     })))
@@ -165,8 +206,7 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('11. A 3D world can be chosen, driven and varied', async () => {
-    render(<App />)
-    fireEvent.click(screen.getByText('3D Simulator'))
+    go('watch')
     expect(await screen.findByText('apartment waiting')).toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText('World'), { target: { value: 'cafe_table' } })
@@ -189,8 +229,7 @@ describe('WAYLO Web App Smoke Tests', () => {
     run.sensors.readings[0].problems.lidar = ['frozen'] as never[]
     vi.stubGlobal('fetch', vi.fn((url: string) =>
       Promise.resolve({ ok: true, json: () => Promise.resolve(url === '/api/worlds/run' ? run : responses[url]) })))
-    render(<App />)
-    fireEvent.click(screen.getByText('3D Simulator'))
+    go('watch')
     await screen.findByText('apartment waiting')
     fireEvent.change(screen.getByLabelText(/^Fault/), { target: { value: 'lidar_frozen' } })
     fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
@@ -205,8 +244,7 @@ describe('WAYLO Web App Smoke Tests', () => {
   })
 
   it('13. The driving mode, manual override and copilot share are shown and sent', async () => {
-    render(<App />)
-    fireEvent.click(screen.getByText('3D Simulator'))
+    go('watch')
     await screen.findByText('apartment waiting')
     fireEvent.click(screen.getByLabelText(/Driver takes over/))
     fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
@@ -250,9 +288,7 @@ describe('WAYLO Web App Smoke Tests', () => {
     }
     const begin = async () => {
       vi.stubGlobal('WebSocket', FakeSocket)
-      render(<App />)
-      fireEvent.click(screen.getByText('3D Simulator'))
-      fireEvent.click(screen.getByRole('button', { name: 'Drive it yourself' }))
+      go('drive')
       await screen.findByText('apartment waiting')
       fireEvent.click(screen.getByRole('button', { name: 'Start driving' }))
       const socket = FakeSocket.last
@@ -355,9 +391,7 @@ describe('WAYLO Web App Smoke Tests', () => {
     const bodies = () => vi.mocked(fetch).mock.calls.filter(([url]) => url === '/api/home/check').map(([, init]) => JSON.parse(String(init?.body)))
     const open = async () => {
       localStorage.clear()
-      render(<App />)
-      fireEvent.click(screen.getByText('3D Simulator'))
-      fireEvent.click(screen.getByRole('button', { name: 'Check your home' }))
+      go('check-a-home')
       await screen.findByRole('heading', { name: 'Doors' })
     }
 

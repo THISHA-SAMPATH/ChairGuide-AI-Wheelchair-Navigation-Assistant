@@ -1,4 +1,4 @@
-// API & Domain Types for WAYLO Web Application
+// API & Domain Types for ChairGuide Web Application
 
 export interface TrajectoryPoint {
   t: number
@@ -294,14 +294,15 @@ export interface LiveState {
 
 export type DriveMode = 'assisted' | 'driver' | 'hand_tuned' | 'route'
 
-export type SensorFault = 'none' | 'lidar_dead' | 'lidar_dirty' | 'lidar_frozen' | 'camera_dead' | 'camera_noisy'
+export type SensorFault = 'none' | 'lidar_dead' | 'lidar_dirty' | 'lidar_frozen' | 'camera_dead' | 'camera_noisy' | 'sides_dead'
   | 'lidar_silent' | 'lidar_late' | 'lidar_flicker' | 'odometry_stuck' | 'odometry_drift' | 'joystick_stuck' | 'motor_dead'
 
 export interface SensorReading {
   t: number
   lidar: Point[]
+  sides?: Point[] // what the side scanners see; only the copilot uses them
   depth: string // base64, one byte per pixel, bottom row first: 0 no reading, 1-254 distance, 255 nothing in range
-  problems: { lidar: string[]; camera: string[] }
+  problems: { lidar: string[]; camera: string[]; left?: string[]; right?: string[] }
   plan?: Point[] // the copilot's route
   people?: [number, number, number, number][] // tracked people: x, y and velocity
 }
@@ -330,6 +331,47 @@ export interface WorldRunResponse {
     mean_alpha: number; final_status: string | null }
   sensors: WorldSensors
   frames: WorldFrame[]
+}
+
+/** A recorded drive for the start page. */
+export interface ShowcaseRun {
+  mode: DriveMode
+  outcome: WorldRunResponse['outcome']
+  contact: WorldRunResponse['contact']
+  spec: PhysicsSpec
+  summary: WorldRunResponse['summary']
+  frames: WorldFrame[]
+  readings: Pick<SensorReading, 't' | 'lidar' | 'sides' | 'plan' | 'people'>[]
+}
+
+export interface Showcase {
+  world_id: string
+  chair: ChairSize
+  seed: number
+  drift_deg: number
+  world: World
+  runs: { driver: ShowcaseRun; assisted: ShowcaseRun }
+}
+
+// --- Saved benchmark results ---
+export interface Share { count: number; pct: number; ci95: [number, number] }
+export interface DriveGroup { runs: number; arrived: Share; stopped: Share; hit: Share; walked_into: Share }
+export interface StressGroup extends DriveGroup {
+  hit: Share & { what: { 'wall or furniture': number; 'person in view': number; 'person out of view': number } }
+  noticed?: { count: number; median_s: number | null }
+}
+export interface SensorScore { readings: number; door_found_rate: number; width_error_median_cm: number; width_error_p95_cm: number; width_error_max_cm: number }
+export type DriveKind = 'overall_without_glass' | 'doorway' | 'people' | 'unaware_people' | 'built_in' | 'glass'
+
+export interface Results {
+  driving: { scenarios: number; seed: number; modes: Record<'driver' | 'hand_tuned' | 'assisted_front_only' | 'assisted', Record<DriveKind, DriveGroup>> }
+  timing: { control_step: { median: number; p99: number; max: number }; control_budget: number; control_steps_over_budget_pct: number }
+  stress: { scenarios: number; seed: number; false_alarm_runs: number; groups: Record<string, StressGroup> }
+  stress_front_only: Results['stress'] // the same drives without the side scanners
+  home: { homes: number; places: number; blocked: number; poses: number; poses_touching: number; broken_promises: number
+    missed_by_coarse_grid: number; opened_by_changes: number }
+  sensors: { rooms: number; sensors: Record<'lidar' | 'camera', { overall: SensorScore }>; limitations: string[] }
+  physics: { engine: string; passed: boolean; tolerance_pct: number; worst_error_pct: number; checks: number; limitations: string[] }
 }
 
 // --- Home accessibility checker ---

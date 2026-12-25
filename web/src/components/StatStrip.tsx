@@ -96,7 +96,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
                 {wayloOverall ? pct(wayloOverall.collision_rate) : '—'}
               </span>
               <span className="text-xs font-mono text-[#1F7A4D] font-bold">
-                WAYLO {wayloOverall ? ciPct(wayloOverall.collision_ci_95) : ''}
+                ChairGuide {wayloOverall ? ciPct(wayloOverall.collision_ci_95) : ''}
               </span>
             </div>
 
@@ -120,7 +120,7 @@ export const StatStrip: React.FC<StatStripProps> = ({ summary, loading, error })
               <span>
                 {correctiveOverall && wayloOverall && wayloOverall.collision_rate > 0
                   ? `Simulated collisions reduced by ${(correctiveOverall.collision_rate / wayloOverall.collision_rate).toFixed(0)}× versus a driver correcting alone`
-                  : 'No WAYLO collisions in this simulated sample'}
+                  : 'No ChairGuide collisions in this simulated sample'}
               </span>
             </div>
           </div>

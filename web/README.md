@@ -1,32 +1,18 @@
-# React + TypeScript + Vite
+# ChairGuide web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The pages of ChairGuide: React, TypeScript, Tailwind CSS and Three.js, built with Vite. The Python server in the parent
+folder serves the built app and all data. Three.js only draws what the simulator calculated.
 
-Currently, two official plugins are available:
+| Command | What it does |
+| :--- | :--- |
+| `npm ci` | Install the exact versions from `package-lock.json` |
+| `npm run dev` | Start a development server on port 5173 (also start `python run.py` in the parent folder) |
+| `npm run build` | Check types and build into `dist/` |
+| `npm test` | Run the tests |
+| `npm run lint` | Run the linter |
+| `npm run a11y` | Accessibility check in Chrome, with the app running |
+| `npm run screenshots` | Take the pictures for the guides, with the app running |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`src/components` has one file for each page or part of it, `src/hooks` the page address, joystick, speech and live
+connection, and `src/api/client.ts` every request. `src/__tests__/fixtures.json` holds real server answers. After changing
+the server, renew them with `python scripts/export_web_fixtures.py`.

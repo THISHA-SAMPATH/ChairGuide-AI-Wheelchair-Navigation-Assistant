@@ -70,7 +70,7 @@ export const WorldsLab: React.FC = () => {
   return (
     <section className="space-y-8">
       <div className="max-w-3xl">
-        <h1 className="text-3xl sm:text-4xl font-extrabold">3D worlds</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold">Watch it drive</h1>
         <p className="mt-3 text-[#5B6B63]">
           Send a wheelchair through homes, corridors, ramps and lifts. A simulated driver whose hand pulls to one
           side does the driving. The copilot plans a route from its own sensors, helps when needed and stops for
@@ -144,7 +144,7 @@ export const WorldsLab: React.FC = () => {
             Fault (starts after 3 s)
             <select className={FIELD} value={fault} disabled={loading} onChange={(e) => setFault(e.target.value as SensorFault)}>
               <option value="none">None</option>
-              <optgroup label="LiDAR and camera">
+              <optgroup label="LiDAR, camera and side scanners">
                 <option value="lidar_dead">LiDAR stops working</option>
                 <option value="lidar_dirty">LiDAR partly covered by dirt</option>
                 <option value="lidar_frozen">LiDAR picture freezes</option>
@@ -153,6 +153,7 @@ export const WorldsLab: React.FC = () => {
                 <option value="lidar_flicker">Half of the LiDAR readings are bad</option>
                 <option value="camera_dead">Depth camera stops working</option>
                 <option value="camera_noisy">Depth camera gets very noisy</option>
+                <option value="sides_dead">Side scanners stop working</option>
               </optgroup>
               <optgroup label="Wheels, motor and joystick">
                 <option value="odometry_stuck">Wheel sensors report no movement</option>

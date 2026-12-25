@@ -147,7 +147,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
             See the Shared-Autonomy <span className="marker-highlight">Twin</span>
           </h2>
           <p className="text-base sm:text-lg text-[#5B6B63] mt-2 max-w-2xl">
-            Compare unassisted driver trajectory against WAYLO shared-control blending. Orbit, zoom, and test challenging drift angles.
+            Compare unassisted driver trajectory against ChairGuide shared-control blending. Orbit, zoom, and test challenging drift angles.
           </p>
         </div>
 
@@ -204,7 +204,7 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
               }`}
             >
               <span className="w-3 h-1 bg-[#1F7A4D] rounded-full inline-block"></span>
-              <span>WAYLO Path (solid)</span>
+              <span>ChairGuide Path (solid)</span>
             </button>
             <button
               onClick={() => setShowUnassisted(!showUnassisted)}
@@ -518,10 +518,10 @@ export const LiveDemo: React.FC<LiveDemoProps> = ({ doorRequest = null }) => {
             </p>
           </div>
 
-          {/* WAYLO Blended Outcome */}
+          {/* ChairGuide Blended Outcome */}
           <div className="p-5 rounded-2xl bg-[#17352B] text-white border border-[#17352B] shadow-sm">
             <div className="flex items-center justify-between text-xs font-semibold mb-2">
-              <span className="text-[#E3F26D]">WAYLO Shared Autonomy</span>
+              <span className="text-[#E3F26D]">ChairGuide Shared Autonomy</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E3F26D] text-[#17352B]">
                 {simData.waylo.summary.collision
                   ? 'COLLISION'

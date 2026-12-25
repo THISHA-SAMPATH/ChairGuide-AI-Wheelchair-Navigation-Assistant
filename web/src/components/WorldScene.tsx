@@ -9,7 +9,7 @@ interface WorldSceneProps {
   spec: PhysicsSpec | null
   frames: WorldFrame[]
   frame: WorldFrame | null
-  reading: SensorReading | null
+  reading: Pick<SensorReading, 'lidar' | 'sides' | 'plan' | 'people'> | null
   goal?: Point
   chase?: boolean // look over the driver's shoulder
   onPickFloor?: (point: Point) => void
@@ -63,6 +63,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
       key={`${world.id}${chase ? ' chase' : ''}`}
       camera={{ position: [cx + span * 0.35, span * 1.05, -cy + span * 0.85], fov: 42 }}
       shadows
+      frameloop={chase ? 'always' : 'demand'} // redraw only when something changes, to spare the battery
       role="img" aria-label={`3D view of ${world.label}. ${frame ? `The chair is at ${frame.x.toFixed(1)}, ${frame.y.toFixed(1)} metres.` : ''}`}
       className="w-full h-full rounded-2xl"
     >
@@ -124,7 +125,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
           </mesh>
         </group>
       ))}
-      {frame && reading?.lidar.map(([x, y], i) => (
+      {frame && reading && [...reading.lidar, ...(reading.sides ?? [])].map(([x, y], i) => (
         <mesh key={i} position={[x, frame.z + 0.45, -y]}>
           <sphereGeometry args={[0.035, 6, 6]} />
           <meshBasicMaterial color="#D9480F" />

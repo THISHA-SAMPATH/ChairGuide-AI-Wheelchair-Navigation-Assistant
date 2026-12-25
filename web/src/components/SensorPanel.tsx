@@ -48,6 +48,9 @@ export const SensorPanel: React.FC<{ sensors: WorldSensors; reading: SensorReadi
       </p>
       <Status name="LiDAR" problems={reading.problems.lidar} />
       <Status name="Depth camera" problems={reading.problems.camera} />
+      {reading.problems.left && reading.problems.right && (
+        <Status name="Side scanners" problems={[...new Set([...reading.problems.left, ...reading.problems.right])]} />
+      )}
     </div>
     <div className="space-y-3">
       <h2 className="text-xl font-bold">Door widths over the whole run</h2>

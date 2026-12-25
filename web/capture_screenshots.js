@@ -46,12 +46,21 @@ const show = async (selector, text = '') => {
 }
 
 try {
-  await open(page, address, screen('Copilot app'))
+  await open(page, address, screen('Start, with the copilot'))
+  await page.evaluate(() => {
+    const bar = document.querySelector('[aria-label="Playback position"]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(bar, Math.round(bar.max * 0.55))
+    bar.dispatchEvent(new Event('input', { bubbles: true }))
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  })
+  await wait(1500)
   await save('hero_demo')
+
+  await open(page, address, screen('Doorway lab'))
   await show('#demo')
   await save('live_3d_demo')
 
-  await open(page, address, screen('Worlds'))
+  await open(page, address, screen('Watch'))
   await press(page, 'Drive this world')
   await page.waitForSelector('[aria-label="Playback position"]', { timeout: 30_000 })
   await page.evaluate(() => {
@@ -62,18 +71,18 @@ try {
   await show('canvas')
   await save('worlds')
 
-  await open(page, address, { ...screen('Drive it yourself'), clicks: ['3D Simulator', 'Drive it yourself', 'Start driving'], ready: 'Hold to take over' })
+  await open(page, address, { ...screen('Drive'), clicks: ['Start driving'], ready: 'Hold to take over' })
   await page.keyboard.down('ArrowUp')
   await wait(12_000)
   await show('canvas')
   await save('drive')
   await page.keyboard.up('ArrowUp')
 
-  await open(page, address, screen('Check your home'))
+  await open(page, address, screen('Check a home'))
   await show('svg[aria-label^="Home plan"]')
   await save('home_check')
 
-  await open(page, address, screen('Evidence'))
+  await open(page, address, { ...screen('Results'), clicks: [], opensDetails: false, ready: 'Does the copilot help' })
   await save('evidence_page')
 } finally {
   await browser.close()

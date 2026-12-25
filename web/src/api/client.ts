@@ -19,6 +19,8 @@ import type {
   ChairMeasures,
   Home,
   HomeReport,
+  Results,
+  Showcase,
 } from '../types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
@@ -129,6 +131,14 @@ export const api = {
   async getMonteCarloSummary(): Promise<MonteCarloSummaryResponse> {
     const res = await fetch(`${API_BASE}/api/monte-carlo/summary`)
     return handleResponse<MonteCarloSummaryResponse>(res, 'Fetch Monte Carlo summary')
+  },
+
+  async getResults(): Promise<Results> {
+    return handleResponse<Results>(await fetch(`${API_BASE}/api/results`), 'Loading the results')
+  },
+
+  async getShowcase(): Promise<Showcase> {
+    return handleResponse<Showcase>(await fetch(`${API_BASE}/api/showcase`), 'Loading the recorded drive')
   },
 
   async getSensitivitySweep(): Promise<SensitivitySweepResponse> {

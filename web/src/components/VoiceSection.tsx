@@ -54,7 +54,7 @@ export const VoiceSection: React.FC = () => {
               Natural Voice <span className="marker-highlight">Adaptation</span>
             </h2>
             <p className="text-base text-[#5B6B63] mt-1 max-w-2xl">
-              Turns a spoken request into bounded settings, outside the control loop. To drive with them, open 3D Simulator and choose Drive it yourself. Voice is not an emergency stop.
+              Turns a spoken request into bounded settings, outside the control loop. To drive with them, open Drive in the menu. Voice is not an emergency stop.
             </p>
           </div>
 

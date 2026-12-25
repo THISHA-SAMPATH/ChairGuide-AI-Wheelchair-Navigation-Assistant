@@ -8,7 +8,7 @@ const MEANING: Record<string, string> = {
   'waiting for a person': 'Stopped until the person has passed.',
   'stopped for an obstacle': 'The safety check stopped the chair.',
   'no safe route': 'The copilot sees no way through that is wide enough.',
-  'please back up': 'The chair is asking the driver to back up. It has no sensors behind it.',
+  'please back up': 'The chair is asking the driver to back up. Its back sensors miss low and high things, so look behind.',
   reversing: 'The driver is backing up slowly. The copilot does not steer.',
   override: 'The driver has taken over. The safety check still watches.',
   'override creep': 'The driver is pushing past the safety check, at a slow crawl only.',

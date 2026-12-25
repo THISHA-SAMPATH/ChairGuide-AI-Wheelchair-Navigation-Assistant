@@ -43,14 +43,14 @@ export function usePlayback(count: number): Playback {
 }
 
 export const PlaybackBar: React.FC<{ playback: Playback; frame: { t: number; v: number } }> = ({ playback, frame }) => (
-  <div className="flex items-center gap-3">
+  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
     <button onClick={playback.toggle} className="min-h-[44px] px-4 rounded-xl bg-[#17352B] text-white text-sm font-semibold">
       {playback.running ? 'Pause' : 'Play'}
     </button>
     <input
       type="range" aria-label="Playback position" min={0} max={playback.last} value={playback.index}
       onChange={(e) => playback.seek(Number(e.target.value))}
-      className="flex-1 accent-[#17352B]"
+      className="flex-1 min-w-[120px] accent-[#17352B]"
     />
     <span className="font-mono text-sm whitespace-nowrap">
       {frame.t.toFixed(1)} s · {frame.v.toFixed(2)} m/s
