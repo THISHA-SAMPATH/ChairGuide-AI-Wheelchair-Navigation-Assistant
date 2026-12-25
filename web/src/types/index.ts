@@ -52,6 +52,7 @@ export interface ClosedLoopResponse {
 
 export interface VoiceCommandResponse {
   stop_requested?: boolean
+  understood?: boolean // false: the values are only defaults
   speed_cap_mps: number
   clearance_margin_m: number
   door_mode: string
@@ -269,15 +270,40 @@ export interface WorldRunRequest {
   chair: ChairSize
   seed: number
   sensor_fault: SensorFault
+  mode: DriveMode
+  override: boolean
 }
 
+export interface LiveSettings {
+  speed_cap_mps: number
+  clearance_margin_m: number
+  door_mode: string
+}
+
+export interface LiveState {
+  frame: WorldFrame
+  goal: Point
+  settings: LiveSettings
+  stopped: boolean
+  touches: number
+  last_touch: { object: string; t: number; speed_mps: number } | null
+  distance_m: number
+  tipped: boolean
+  pace?: number // 1 is real time
+}
+
+export type DriveMode = 'assisted' | 'driver' | 'hand_tuned' | 'route'
+
 export type SensorFault = 'none' | 'lidar_dead' | 'lidar_dirty' | 'lidar_frozen' | 'camera_dead' | 'camera_noisy'
+  | 'lidar_silent' | 'lidar_late' | 'lidar_flicker' | 'odometry_stuck' | 'odometry_drift' | 'joystick_stuck' | 'motor_dead'
 
 export interface SensorReading {
   t: number
   lidar: Point[]
   depth: string // base64, one byte per pixel, bottom row first: 0 no reading, 1-254 distance, 255 nothing in range
   problems: { lidar: string[]; camera: string[] }
+  plan?: Point[] // the copilot's route
+  people?: [number, number, number, number][] // tracked people: x, y and velocity
 }
 
 export interface WorldSensors {
@@ -288,16 +314,64 @@ export interface WorldSensors {
 
 export interface WorldFrame extends PhysicsFrame {
   people: Point[]
+  alpha?: number // copilot's share of control, absent on the fixed route
+  status?: string
 }
 
 export interface WorldRunResponse {
   world_id: string
   chair: ChairSize
   seed: number
-  outcome: 'arrived' | 'contact' | 'tipped' | 'timeout'
+  mode: DriveMode
+  outcome: 'arrived' | 'contact' | 'tipped' | 'timeout' | 'stopped'
   contact: { object: string; t: number; speed_mps: number } | null
   spec: PhysicsSpec
-  summary: { duration_s: number; distance_m: number; route_m: number; max_tilt_deg: number; max_slip_mps: number }
+  summary: { duration_s: number; distance_m: number; route_m: number; max_tilt_deg: number; max_slip_mps: number
+    mean_alpha: number; final_status: string | null }
   sensors: WorldSensors
   frames: WorldFrame[]
+}
+
+// --- Home accessibility checker ---
+export interface HomeDoor { name: string; at: number; width: number; step_m: number }
+export interface HomeWall { name: string; start: Point; end: Point; doors: HomeDoor[] }
+export interface Furniture { name: string; center: Point; size: Point; height: number; movable: boolean }
+export interface HomePlace { name: string; at: Point }
+export interface Home {
+  name: string
+  start: Point
+  walls: HomeWall[]
+  furniture: Furniture[]
+  places: HomePlace[]
+}
+
+export interface ChairMeasures {
+  width: number
+  length: number
+  drive: 'rear' | 'middle'
+  climb_m: number
+}
+
+export type HomeChange =
+  | { kind: 'widen' | 'ramp'; item: string; from_m: number; to_m: number }
+  | { kind: 'remove'; item: string }
+  | { kind: 'move'; item: string; to: Point; right_m: number; up_m: number }
+
+export type FitLevel = 'easy' | 'tight' | 'blocked'
+
+export interface HomeReport {
+  start_free: boolean
+  places: { name: string; result: FitLevel; can_turn_round: boolean; route: [number, number, number][] }[]
+  doors: { name: string; width_m: number; step_m: number; result: 'easy' | 'tight' | 'narrow' | 'step'; meets_guidance: boolean }[]
+  changes: {
+    needed: HomeChange[]
+    comfort: HomeChange[]
+    never: string[]
+    after: { needed: Record<string, FitLevel>; all: Record<string, FitLevel> }
+    home_after_needed: Home
+    home_after_all: Home
+  } | null
+  guidance: { region: string; standard: string; door_width_m: number; description: string }
+  world: World
+  drive_chair: ChairSize
 }

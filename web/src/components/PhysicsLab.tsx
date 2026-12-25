@@ -64,7 +64,7 @@ export const PhysicsLab: React.FC = () => {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 rounded-3xl bg-white border border-[#14201B]/10 p-4 space-y-4">
+        <div className="min-w-0 lg:col-span-2 rounded-3xl bg-white border border-[#14201B]/10 p-4 space-y-4">
           <div className="h-[440px]">
             <PhysicsScene spec={result?.spec ?? null} frames={frames} frame={frame} slopeDeg={result?.settings.slope_deg ?? 0} />
           </div>

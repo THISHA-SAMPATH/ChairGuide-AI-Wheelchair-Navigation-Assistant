@@ -16,6 +16,9 @@ import type {
   World,
   WorldRunRequest,
   WorldRunResponse,
+  ChairMeasures,
+  Home,
+  HomeReport,
 } from '../types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
@@ -23,6 +26,13 @@ const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
 async function handleResponse<T>(res: Response, fallbackDesc: string): Promise<T> {
   if (!res.ok) {
     const errorText = await res.text().catch(() => res.statusText)
+    let detail: unknown
+    try {
+      detail = JSON.parse(errorText).detail
+    } catch {
+      // not JSON
+    }
+    if (res.status < 500 && typeof detail === 'string') throw new Error(detail) // already a plain sentence
     throw new Error(`${fallbackDesc} failed (${res.status}): ${errorText}`)
   }
   return res.json() as Promise<T>
@@ -111,6 +121,10 @@ function parseSimulationCondition(raw: any): SimulationConditionResult {
   return { trajectory, summary }
 }
 
+/** Address of the live driving connection, on the same server as the API. */
+export const liveUrl = () =>
+  new URL(`${API_BASE}/api/live`, window.location.href).href.replace(/^http/, 'ws')
+
 export const api = {
   async getMonteCarloSummary(): Promise<MonteCarloSummaryResponse> {
     const res = await fetch(`${API_BASE}/api/monte-carlo/summary`)
@@ -178,6 +192,19 @@ export const api = {
       body: JSON.stringify(params),
     })
     return handleResponse<WorldRunResponse>(res, 'World simulation')
+  },
+
+  async getSampleHome(): Promise<Home> {
+    return handleResponse<Home>(await fetch(`${API_BASE}/api/home/sample`), 'Loading the example')
+  },
+
+  async checkHome(params: { home: Home; chair: ChairMeasures; region: string; suggest: boolean }): Promise<HomeReport> {
+    const res = await fetch(`${API_BASE}/api/home/check`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    })
+    return handleResponse<HomeReport>(res, 'Home check')
   },
 
   async sendVoiceCommand(utterance: string): Promise<VoiceCommandResponse> {

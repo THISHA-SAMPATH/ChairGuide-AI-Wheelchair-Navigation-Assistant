@@ -1,5 +1,5 @@
 import React from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import { Line, OrbitControls } from '@react-three/drei'
 import type { Point, PhysicsSpec, SensorReading, World, WorldFrame } from '../types'
 import { Chair } from './PhysicsScene'
@@ -10,7 +10,16 @@ interface WorldSceneProps {
   frames: WorldFrame[]
   frame: WorldFrame | null
   reading: SensorReading | null
+  goal?: Point
+  chase?: boolean // look over the driver's shoulder
+  onPickFloor?: (point: Point) => void
 }
+
+/** Height of a raised floor, such as a porch, at a point. */
+const floorHeight = (world: World, [x, y]: Point) =>
+  Math.max(0, ...world.boxes
+    .filter((b) => b.drivable && Math.abs(x - b.center[0]) <= b.size[0] / 2 && Math.abs(y - b.center[1]) <= b.size[1] / 2)
+    .map((b) => b.base + b.size[2]))
 
 const WALL_VIEW_HEIGHT = 0.9 // walls are 2.4 m in the physics; drawn low so you can see inside
 
@@ -26,7 +35,23 @@ const WallPart: React.FC<{ a: Point; b: Point }> = ({ a, b }) => (
   </mesh>
 )
 
-export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, frame, reading }) => {
+/** Smoothly follows the chair from behind. */
+const ChaseCamera: React.FC<{ frame: WorldFrame }> = ({ frame }) => {
+  useFrame(({ camera }, seconds) => {
+    const ahead = [Math.sin(frame.heading_rad), Math.cos(frame.heading_rad)]
+    const k = 1 - Math.exp(-4 * seconds)
+    const target = [frame.x - 2.2 * ahead[0], frame.z + 2.3, -(frame.y - 2.2 * ahead[1])]
+    camera.position.set(
+      camera.position.x + k * (target[0] - camera.position.x),
+      camera.position.y + k * (target[1] - camera.position.y),
+      camera.position.z + k * (target[2] - camera.position.z),
+    )
+    camera.lookAt(frame.x + 0.8 * ahead[0], frame.z + 0.6, -(frame.y + 0.8 * ahead[1]))
+  })
+  return null
+}
+
+export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, frame, reading, goal, chase, onPickFloor }) => {
   const [x0, y0, x1, y1] = world.bounds
   const cx = (x0 + x1) / 2
   const cy = (y0 + y1) / 2
@@ -35,7 +60,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
 
   return (
     <Canvas
-      key={world.id}
+      key={`${world.id}${chase ? ' chase' : ''}`}
       camera={{ position: [cx + span * 0.35, span * 1.05, -cy + span * 0.85], fov: 42 }}
       shadows
       className="w-full h-full rounded-2xl"
@@ -46,6 +71,16 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
         <orthographicCamera attach="shadow-camera" args={[-span, span, span, -span, 0.1, 40]} />
       </directionalLight>
 
+      {goal && (
+        <mesh position={[goal[0], 0.03 + floorHeight(world, goal), -goal[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.18, 0.3, 40]} />
+          <meshBasicMaterial color="#1F7A4D" />
+        </mesh>
+      )}
+      <group onClick={onPickFloor && ((e) => {
+        e.stopPropagation()
+        onPickFloor([e.point.x, -e.point.z])
+      })}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -0.005, -cy]} receiveShadow>
         <planeGeometry args={[x1 - x0 + 1, y1 - y0 + 1]} />
         <meshStandardMaterial color="#EAE6DD" roughness={0.9} />
@@ -75,6 +110,7 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
           </group>
         )
       })}
+      </group>
       {frame?.people.map(([x, y], i) => (
         <group key={world.people[i].name} position={[x, 0, -y]}>
           <mesh position={[0, 0.72, 0]} castShadow>
@@ -93,9 +129,21 @@ export const WorldScene: React.FC<WorldSceneProps> = ({ world, spec, frames, fra
           <meshBasicMaterial color="#D9480F" />
         </mesh>
       ))}
+      {frame && reading?.plan && reading.plan.length > 1 && (
+        <Line points={reading.plan.map(([x, y]) => [x, frame.z + 0.04, -y])} color="#2563EB" lineWidth={4} dashed dashSize={0.12} gapSize={0.08} />
+      )}
+      {frame && reading?.people?.map(([x, y, vx, vy], i) => (
+        <group key={i}>
+          <mesh position={[x, 0.03, -y]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.32, 0.4, 32]} />
+            <meshBasicMaterial color="#C2410C" />
+          </mesh>
+          <Line points={[[x, 0.05, -y], [x + vx, 0.05, -(y + vy)]]} color="#C2410C" lineWidth={3} />
+        </group>
+      ))}
       {path.length > 1 && <Line points={path} color="#1F7A4D" lineWidth={3} />}
       {spec && frame && <Chair spec={spec} frame={frame} />}
-      <OrbitControls target={[cx, 0.2, -cy]} minDistance={2} maxDistance={22} maxPolarAngle={Math.PI / 2.1} />
+      {chase && frame ? <ChaseCamera frame={frame} /> : <OrbitControls target={[cx, 0.2, -cy]} minDistance={2} maxDistance={22} maxPolarAngle={Math.PI / 2.1} />}
     </Canvas>
   )
 }

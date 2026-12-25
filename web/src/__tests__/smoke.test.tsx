@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import fixtures from './fixtures.json'
@@ -192,7 +192,7 @@ describe('WAYLO Web App Smoke Tests', () => {
     render(<App />)
     fireEvent.click(screen.getByText('3D Simulator'))
     await screen.findByText('apartment waiting')
-    fireEvent.change(screen.getByLabelText(/Sensor fault/), { target: { value: 'lidar_frozen' } })
+    fireEvent.change(screen.getByLabelText(/^Fault/), { target: { value: 'lidar_frozen' } })
     fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
     fireEvent.change(await screen.findByLabelText('Playback position'), { target: { value: '2' } })
 
@@ -202,5 +202,192 @@ describe('WAYLO Web App Smoke Tests', () => {
     expect(screen.getAllByText(`${(door.true_width * 100).toFixed(1)} cm`).length).toBeGreaterThan(0)
     const call = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/worlds/run')
     expect(JSON.parse(String(call?.[1]?.body)).sensor_fault).toBe('lidar_frozen')
+  })
+
+  it('13. The driving mode, manual override and copilot share are shown and sent', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('3D Simulator'))
+    await screen.findByText('apartment waiting')
+    fireEvent.click(screen.getByLabelText(/Driver takes over/))
+    fireEvent.click(screen.getByRole('button', { name: 'Drive this world' }))
+
+    const run = fixtures['/api/worlds/run']
+    const at = run.frames.findIndex((f) => 'status' in f && f.status === 'helping')
+    expect(at).toBeGreaterThan(0)
+    fireEvent.change(await screen.findByLabelText('Playback position'), { target: { value: String(at) } })
+    expect(screen.getByText('Now: helping')).toBeInTheDocument()
+    const share = Math.round((run.frames[at] as { alpha: number }).alpha * 100)
+    expect(screen.getByRole('meter', { name: 'Copilot share of control' })).toHaveAttribute('aria-valuenow', String(share))
+
+    fireEvent.change(screen.getByLabelText('Who drives'), { target: { value: 'driver' } })
+    expect(screen.queryByLabelText(/Driver takes over/)).not.toBeInTheDocument()
+    const call = vi.mocked(fetch).mock.calls.find(([url]) => url === '/api/worlds/run')
+    expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({ mode: 'assisted', override: true })
+  })
+
+  describe('Drive it yourself', () => {
+    class FakeSocket {
+      static OPEN = 1
+      static last: FakeSocket
+      readyState = 1
+      sent: any[] = []
+      onopen?: () => void
+      onmessage?: (e: { data: string }) => void
+      onclose?: () => void
+      url: string
+      constructor(url: string) {
+        this.url = url
+        FakeSocket.last = this
+      }
+      send(data: string) { this.sent.push(JSON.parse(data)) }
+      close() { this.onclose?.() }
+      say(message: object) { act(() => this.onmessage?.({ data: JSON.stringify(message) })) }
+    }
+    const run = fixtures['/api/worlds/run']
+    const state = {
+      frame: { ...run.frames[0], alpha: 0, status: 'ready' }, goal: [1, 1], stopped: false, touches: 0, last_touch: null,
+      settings: { speed_cap_mps: 0.6, clearance_margin_m: 0.15, door_mode: 'standard' }, distance_m: 0, tipped: false,
+    }
+    const begin = async () => {
+      vi.stubGlobal('WebSocket', FakeSocket)
+      render(<App />)
+      fireEvent.click(screen.getByText('3D Simulator'))
+      fireEvent.click(screen.getByRole('button', { name: 'Drive it yourself' }))
+      await screen.findByText('apartment waiting')
+      fireEvent.click(screen.getByRole('button', { name: 'Start driving' }))
+      const socket = FakeSocket.last
+      act(() => socket.onopen?.())
+      socket.say({ spec: run.spec, reading: null, ...state })
+      return socket
+    }
+    const joystick = async (socket: FakeSocket) => {
+      const before = socket.sent.length
+      await waitFor(() => expect(socket.sent.slice(before).some((m) => m.joystick)).toBe(true))
+      return socket.sent.findLast((m) => m.joystick).joystick
+    }
+
+    it('14. Keys and buttons drive only while held, and losing focus lets go', async () => {
+      const socket = await begin()
+      expect(socket.url).toMatch(/^ws:.*\/api\/live$/)
+      expect(socket.sent[0]).toMatchObject({ world_id: 'apartment', assist: true })
+      expect(await joystick(socket)).toEqual({ forward: 0, turn: 0, override: false })
+      fireEvent.keyDown(window, { code: 'ArrowUp' })
+      fireEvent.keyDown(window, { code: 'KeyD' })
+      expect(await joystick(socket)).toMatchObject({ forward: 1, turn: 1 })
+      fireEvent.keyUp(window, { code: 'KeyD' })
+      expect(await joystick(socket)).toMatchObject({ forward: 1, turn: 0 })
+      fireEvent.blur(window)
+      expect(await joystick(socket)).toMatchObject({ forward: 0, turn: 0 })
+
+      const left = screen.getByRole('button', { name: 'Turn left' })
+      fireEvent.pointerDown(left)
+      expect(await joystick(socket)).toMatchObject({ turn: -1 })
+      fireEvent.pointerUp(left)
+      expect(await joystick(socket)).toMatchObject({ turn: 0 })
+
+      // Typing a request must not drive the chair
+      fireEvent.keyDown(screen.getByLabelText('Request'), { code: 'KeyW' })
+      expect(await joystick(socket)).toMatchObject({ forward: 0 })
+    })
+
+    it('15. Voice changes settings, stops the chair, and ignores what it did not understand', async () => {
+      const socket = await begin()
+      const reply = (body: object) => vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(body) })))
+      const settings = { speed_cap_mps: 0.4, clearance_margin_m: 0.25, door_mode: 'cautious' }
+
+      reply({ ...settings, stop_requested: false, understood: true })
+      fireEvent.click(screen.getByRole('button', { name: 'Slow down' }))
+      await screen.findByText(/now uses these settings/)
+      expect(socket.sent.find((m) => m.settings).settings).toEqual(settings)
+
+      reply({ ...settings, speed_cap_mps: 0.7, stop_requested: false, understood: false })
+      fireEvent.change(screen.getByLabelText('Request'), { target: { value: 'banana' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Apply' }))
+      await screen.findByText(/Nothing was changed/)
+      expect(socket.sent.filter((m) => m.settings)).toHaveLength(1)
+
+      reply({ ...settings, stop_requested: true })
+      fireEvent.click(screen.getAllByRole('button', { name: 'Stop' }).at(-1)!)
+      await waitFor(() => expect(socket.sent.some((m) => m.stop === true)).toBe(true))
+      socket.say({ ...state, stopped: true })
+      fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+      expect(socket.sent.some((m) => m.stop === false)).toBe(true)
+    })
+
+    it('16. A lost connection is explained', async () => {
+      const socket = await begin()
+      act(() => socket.onclose?.())
+      expect((await screen.findByRole('alert')).textContent).toMatch(/Lost the connection/)
+      expect(screen.getByRole('button', { name: 'Start driving' })).toBeInTheDocument()
+    })
+  })
+
+  describe('Check your home', () => {
+    const sample = fixtures['/api/home/sample']
+    const checked = fixtures['/api/home/check']
+    const bodies = () => vi.mocked(fetch).mock.calls.filter(([url]) => url === '/api/home/check').map(([, init]) => JSON.parse(String(init?.body)))
+    const open = async () => {
+      localStorage.clear()
+      render(<App />)
+      fireEvent.click(screen.getByText('3D Simulator'))
+      fireEvent.click(screen.getByRole('button', { name: 'Check your home' }))
+      await screen.findByRole('heading', { name: 'Doors' })
+    }
+
+    it('17. Shows the report, puts changes into the plan and can undo them', async () => {
+      const quick = { ...checked, changes: null }
+      vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(url === '/api/home/sample' ? sample : JSON.parse(String(init?.body)).suggest ? checked : quick),
+      })))
+      await open()
+      expect(screen.getAllByText(/Cannot be reached/)).toHaveLength(checked.places.filter((p) => p.result === 'blocked').length)
+      fireEvent.click(screen.getByRole('button', { name: 'Find changes that help' }))
+      expect(await screen.findByText('Widen bathroom door from 65 cm to 95 cm')).toBeInTheDocument()
+      expect(screen.getByText(/Move wardrobe .* left on the plan/)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Put these changes in the plan' }))
+      await waitFor(() => expect(bodies().at(-1).home).toEqual(checked.changes!.home_after_all))
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(bodies().at(-1).home).toEqual(sample))
+      expect(document.body.textContent).not.toMatch(/NaN|undefined/)
+    })
+
+    it('18. Measurements can be typed without a mouse, and a bad plan is explained', async () => {
+      await open()
+      const edit = screen.getByLabelText('Edit') as HTMLSelectElement
+      fireEvent.change(edit, { target: { value: [...edit.options].find((o) => o.text === 'bathroom door')!.value } })
+      const width = screen.getByLabelText('Clear width with the door open (cm)')
+      expect(width).toHaveValue('65')
+      fireEvent.change(width, { target: { value: '82,5' } })
+      await waitFor(() => expect(bodies().at(-1).home.walls[4].doors[0].width).toBe(0.825))
+      fireEvent.change(width, { target: { value: 'abc' } })
+      fireEvent.blur(width)
+      expect(width).toHaveValue('82.5')
+
+      vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({
+        ok: false, status: 422, text: () => Promise.resolve(JSON.stringify({ detail: "Problem in the plan: two things are called 'bed'" })),
+      })))
+      fireEvent.click(screen.getByRole('button', { name: 'Add a place' }))
+      expect((await screen.findByRole('alert')).textContent).toBe("Problem in the plan: two things are called 'bed'")
+      expect(screen.queryByRole('heading', { name: 'Doors' })).not.toBeInTheDocument()
+    })
+
+    it('19. A place in the plan can be driven to in 3D', async () => {
+      const sent: any[] = []
+      class Socket {
+        onopen?: () => void
+        constructor() { setTimeout(() => this.onopen?.()) }
+        send(data: string) { sent.push(JSON.parse(data)) }
+        close() {}
+      }
+      vi.stubGlobal('WebSocket', Socket)
+      await open()
+      fireEvent.click(screen.getAllByRole('button', { name: 'Drive there in 3D' })[1])
+      fireEvent.click(await screen.findByRole('button', { name: 'Start driving' }))
+      await waitFor(() => expect(sent[0]).toMatchObject({ place: sample.places[1].name, home: { name: sample.name }, chair: 'wide' }))
+      fireEvent.click(screen.getByRole('button', { name: '← Back to the plan' }))
+      expect(await screen.findByRole('heading', { name: 'Check your home' })).toBeInTheDocument()
+    })
   })
 })

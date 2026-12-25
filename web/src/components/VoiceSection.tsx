@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import { Mic, MicOff, Send, ShieldCheck, Cpu, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react'
 import { api } from '../api/client'
+import { useSpeech } from '../hooks/useSpeech'
 import type { VoiceCommandResponse } from '../types'
 
 export const VoiceSection: React.FC = () => {
   const [utterance, setUtterance] = useState<string>('Give me more room on the door')
-  const [isListening, setIsListening] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [response, setResponse] = useState<VoiceCommandResponse | null>(null)
@@ -33,53 +33,10 @@ export const VoiceSection: React.FC = () => {
     }
   }
 
-  // Optional Web Speech API support
-  const toggleSpeechRecognition = () => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
-    if (!SpeechRecognition) {
-      setError('Speech recognition is not supported in this browser. Please use the text input.')
-      return
-    }
-
-    if (isListening) {
-      setIsListening(false)
-      return
-    }
-
-    try {
-      const recognition = new SpeechRecognition()
-      recognition.continuous = false
-      recognition.interimResults = false
-      recognition.lang = 'en-US'
-
-      recognition.onstart = () => {
-        setIsListening(true)
-        setError(null)
-      }
-
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript
-        setUtterance(transcript)
-        setIsListening(false)
-        handleSend(transcript)
-      }
-
-      recognition.onerror = (e: any) => {
-        setIsListening(false)
-        setError(`Speech recognition notice: ${e.error || 'Check microphone permission'}`)
-      }
-
-      recognition.onend = () => {
-        setIsListening(false)
-      }
-
-      recognition.start()
-    } catch (e: any) {
-      setIsListening(false)
-      setError('Unable to activate speech recognition. Please type your command.')
-    }
-  }
+  const { listening: isListening, toggle: toggleSpeechRecognition } = useSpeech((text) => {
+    setUtterance(text)
+    handleSend(text)
+  }, setError)
 
   const isFallback = response?.source !== 'nebius_cloud'
 
@@ -97,7 +54,7 @@ export const VoiceSection: React.FC = () => {
               Natural Voice <span className="marker-highlight">Adaptation</span>
             </h2>
             <p className="text-base text-[#5B6B63] mt-1 max-w-2xl">
-              Turns a spoken request into bounded settings, outside the control loop. This demo shows the settings only; they are not yet applied to the simulator. Voice is not an emergency stop.
+              Turns a spoken request into bounded settings, outside the control loop. To drive with them, open 3D Simulator and choose Drive it yourself. Voice is not an emergency stop.
             </p>
           </div>
 

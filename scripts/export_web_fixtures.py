@@ -42,7 +42,10 @@ def collect() -> dict:
                                               json={"drift_deg": 14.0, "door_width_m": 1.1}),
             "/api/physics/maneuver": call("POST", "/api/physics/maneuver", json={"maneuver": "turn"}),
             "/api/worlds": call("GET", "/api/worlds"),
-            "/api/worlds/run": call("POST", "/api/worlds/run", json={"world_id": "cafe_table"}),
+            "/api/worlds/run": call("POST", "/api/worlds/run", json={"world_id": "cafe_table", "mode": "assisted"}),
+            "/api/home/sample": call("GET", "/api/home/sample"),
+            "/api/home/check": call("POST", "/api/home/check", json={
+                "home": call("GET", "/api/home/sample"), "chair": {"width": 0.76, "length": 1.08}, "suggest": True}),
             "/api/v1/voice-command": call("POST", "/api/v1/voice-command",
                                           json={"command": "Slow down through narrow doors"}),
             "/api/v1/narrate-incident": call("POST", "/api/v1/narrate-incident", json={
