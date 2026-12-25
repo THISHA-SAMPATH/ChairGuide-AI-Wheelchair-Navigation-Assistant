@@ -1,0 +1,46 @@
+name: Weekly stress test
+
+# Many more random drives than on every push, with new random numbers each week.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Random seed (empty = the run number)
+        required: false
+      drives:
+        description: Number of drives in each of the 4 parts
+        default: "120"
+
+permissions:
+  contents: read
+
+jobs:
+  stress:
+    name: Part ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      SEED: ${{ inputs.seed || github.run_number }}
+      DRIVES: ${{ inputs.drives || '120' }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-sim.txt
+      - run: python scripts/stress_test.py --n "$DRIVES" --seed "$((SEED * 10 + PART))" --out stress.json --check
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: stress-test-part-${{ matrix.part }}
+          path: stress.json
+          if-no-files-found: ignore

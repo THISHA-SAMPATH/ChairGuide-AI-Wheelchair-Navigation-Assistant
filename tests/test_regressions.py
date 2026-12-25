@@ -187,6 +187,7 @@ def _shape(value):
 
 
 def test_web_fixtures_match_the_live_api():
+    pytest.importorskip("mujoco", reason="the 3D fixtures need requirements-sim.txt")
     """If this fails, run: python scripts/export_web_fixtures.py, then the web tests."""
     saved = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
     assert _shape(saved) == _shape(collect())
