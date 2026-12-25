@@ -35,9 +35,9 @@ Captured with `scripts/benchmark_loop_latency.py` on Python 3.12.16 and NumPy 2.
 
 ## Reproduction
 
-From the project root, with Python and NumPy installed:
+Check out commit `668db49` first. Write to another folder, so that this record is not overwritten:
 
 ```bash
-python scripts/monte_carlo.py --n 1000 --seed 42 --out data/chairguide_baseline_seed42 --skip-sweep
-python scripts/benchmark_loop_latency.py --repeats 30 --warmup 3 --seed 42
+python scripts/monte_carlo.py --n 1000 --seed 42 --out build/baseline --skip-sweep
+python scripts/benchmark_loop_latency.py --repeats 30 --warmup 3 --seed 42 --out build/baseline
 ```

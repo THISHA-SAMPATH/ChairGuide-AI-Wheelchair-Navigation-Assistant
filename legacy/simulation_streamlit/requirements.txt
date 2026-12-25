@@ -1,0 +1,4 @@
+# Only for the old Streamlit demo in this folder.
+-r ../../requirements.txt
+streamlit>=1.32.0
+matplotlib>=3.8.0

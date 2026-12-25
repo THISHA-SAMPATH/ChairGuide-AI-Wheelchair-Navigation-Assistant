@@ -29,14 +29,16 @@ WALL_AHEAD = [_box("wall", [0, 3.05], [6, 0.1, 2.4])]
 class Rig:
     """The real chair model, sensors and copilot, driven by a joystick function instead of the driver model."""
 
-    def __init__(self, world, goal=(0.0, 6.0), start=(0.0, 0.0, 0.0), speed=0.8, odometry_seed=1):
+    def __init__(self, world, goal=(0.0, 6.0), start=(0.0, 0.0, 0.0), speed=0.8, odometry_seed=1, sides=False):
         self.sim = p3.Chair3D(start=start, world_xml=wd.geometry_xml(world, 0.9))
         s = self.state = self.sim.state()
         pose = (s["axle_x"], s["axle_y"], s["heading_rad"])
-        self.pilot = assist.Copilot(self.sim.spec, pose, goal, speed)
+        self.pilot = assist.Copilot(self.sim.spec, pose, goal, speed, sides)
         self.odometry = nav.Odometry(*pose, np.random.default_rng(odometry_seed))
         self.sensors = {"lidar": sn.VirtualSensor(self.sim, sn.LidarSpec(), 1),
                         "camera": sn.VirtualSensor(self.sim, sn.CameraSpec(), 1)}
+        self.side_names = assist.SIDES if sides else ()
+        self.sensors.update({n: sn.VirtualSensor(self.sim, sn.SideSpec(side=k), 1) for n, k in zip(assist.SIDES, (-1, 1))})
         self.pending, self.outputs, self.states, self.hit = [], [], [], None
 
     def run(self, seconds, user, override=False, fault="none"):
@@ -44,6 +46,7 @@ class Rig:
             step, t = len(self.outputs), self.state["t"]
             if step % 5 == 0:
                 names = ("lidar", "camera") if step % 10 == 0 else ("lidar",)
+                names += self.side_names
                 self.pending.append((step + 5, {n: self.sensors[n].read(fault) for n in names}, self.odometry.pose, t))
             while self.pending and self.pending[0][0] <= step:
                 self.pilot.sense(*self.pending.pop(0)[1:])
@@ -165,6 +168,14 @@ def test_override_hands_over_steering_at_once():
     rig.run(0.5, (0.5, 0.5), override=True)
     first = rig.outputs[-25]
     assert (first.alpha, first.v, first.omega, first.status) == (0.0, 0.5, 0.5, "override")
+
+
+def test_override_without_working_sensors_is_slow_in_every_direction():
+    rig = Rig(_world()).run(1.0, (0.0, 0.0)).run(1.0, (0.0, 0.0), fault="lidar_dead")
+    first = len(rig.outputs)
+    rig.run(1.0, (1.0, 2.0), override=True, fault="lidar_dead")
+    assert max(o.v for o in rig.outputs[first:]) == assist.OVERRIDE_CREEP_MPS
+    assert max(o.omega for o in rig.outputs[first:]) == assist.OVERRIDE_CREEP_RAD_S
 
 
 def test_driver_keeps_control_in_open_space():

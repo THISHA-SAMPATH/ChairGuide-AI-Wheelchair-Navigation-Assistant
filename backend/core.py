@@ -1,5 +1,5 @@
 """
-WAYLO core: single source of truth for constants, shared-autonomy arbitration and
+ChairGuide core: single source of truth for constants, shared-autonomy arbitration and
 differential-drive kinematics. Used by the API, the closed-loop simulator and the tests.
 
 Sign convention (whole project): headings, steering angles and yaw rates are positive CLOCKWISE,

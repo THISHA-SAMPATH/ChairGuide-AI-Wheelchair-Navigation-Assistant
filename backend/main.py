@@ -1,7 +1,8 @@
 """
-WAYLO Shared-Autonomy Middleware API
-FastAPI Middleware connecting Electric Wheelchair Kinematics, MATLAB 3D World,
-NVIDIA Nemotron / Cosmos on Nebius AI Cloud, and Tavily Accessibility Search.
+The ChairGuide web server: 3D simulation, live driving, home check, saved results, and the built web app.
+
+Everything that moves the simulated chair runs here. Two optional cloud services only work on text: NVIDIA Nemotron on
+Nebius (voice requests to settings, event summaries) and Tavily (looking up door-width standards).
 """
 
 import asyncio
@@ -10,12 +11,15 @@ import math
 import time
 import json
 import csv
-from typing import Optional, Dict, Any, List, Literal
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status
+import tomllib
+from typing import Optional, Dict, Any, List, Literal, Union
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
@@ -31,54 +35,50 @@ if str(PROJECT_ROOT) not in sys.path:
 try:
     from .nebius_client import (
         analyze_spatial_frame,
-        simulate_spatial_inference,
         compile_voice_command,
         narrate_incident,
         get_nebius_audit_log,
         get_api_key,
-        compute_shared_autonomy_arbitration,
         DEFAULT_MODEL,
         DEFAULT_NEBIUS_BASE_URL
     )
-    from .tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
-    from .privacy_scrubber import anonymize_spatial_feed
-    from .ledger import get_global_ledger, VALID_EVENT_TYPES
+    from .tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs, get_tavily_key
+    from .ledger import get_global_ledger
     from . import core, home, live, perception, physics3d, simulation, worlds
 except (ImportError, ValueError):
     from backend.nebius_client import (
         analyze_spatial_frame,
-        simulate_spatial_inference,
         compile_voice_command,
         narrate_incident,
         get_nebius_audit_log,
         get_api_key,
-        compute_shared_autonomy_arbitration,
         DEFAULT_MODEL,
         DEFAULT_NEBIUS_BASE_URL
     )
-    from backend.tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs
-    from backend.privacy_scrubber import anonymize_spatial_feed
-    from backend.ledger import get_global_ledger, VALID_EVENT_TYPES
+    from backend.tavily_search import fetch_accessibility_context, fetch_regional_doorway_spec, get_standard_specs, get_tavily_key
+    from backend.ledger import get_global_ledger
     from backend import core, home, live, perception, physics3d, simulation, worlds
 
 
 # Load environment configuration
 load_dotenv()
 
+# One version number for the API, the release file and the web app
+VERSION = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
 # Initialize FastAPI Application
 app = FastAPI(
-    title="WAYLO Shared-Autonomy Middleware API",
+    title="ChairGuide API",
     description=(
-        "Physical AI middleware for power wheelchairs, in simulation. "
-        "Provides real-time spatial vision inferences, differential-drive kinematic arbitration, "
-        "and ADA accessibility standards lookup."
+        "Shared control for power wheelchairs, in simulation only. Drives the 3D worlds, checks homes for wheelchair "
+        "access and serves the saved results. Cloud services are optional and never move the chair."
     ),
-    version="1.0.0",
+    version=VERSION,
     docs_url="/docs",
     redoc_url="/redoc"
 )
 
-# Enable CORS for local origins (Streamlit, MATLAB, local frontends)
+# Web pages that may call this API from another address. There are no cookies or logins, so none are allowed across sites.
 local_origins = [
     "http://localhost",
     "http://localhost:8501",
@@ -90,34 +90,55 @@ local_origins = [
     "http://127.0.0.1:8000",
     "http://127.0.0.1:3000",
 ]
-env_origins = [o.strip() for o in os.getenv("WAYLO_CORS_ORIGINS", "").split(",") if o.strip()]
+_extra_origins = os.getenv("CHAIRGUIDE_CORS_ORIGINS") or os.getenv("WAYLO_CORS_ORIGINS", "")     # the old name still works
+env_origins = [o.strip() for o in _extra_origins.split(",") if o.strip()]
 cors_origins = list(dict.fromkeys(local_origins + env_origins))
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def explain_bad_request(_: Request, exc: RequestValidationError):
+    """As FastAPI does, but without repeating what was sent: it may be private, and NaN cannot be written as JSON."""
+    problems = [{k: e[k] for k in ("type", "loc", "msg")} for e in exc.errors()]
+    return JSONResponse({"detail": jsonable_encoder(problems)}, status_code=422)
+
 
 # ==============================================================================
 # Pydantic Schemas
 # ==============================================================================
 
-class SpatialInferenceRequest(BaseModel):
+class _Request(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
+
+class LidarPose(_Request):
+    x: float = Field(default=0.0, ge=-4.0, le=4.0)
+    y: float = Field(default=0.5, ge=0.0, le=8.0)
+    heading_deg: float = Field(default=0.0, ge=-360.0, le=360.0)
+    door_width_m: float = Field(default=1.4, ge=0.70, le=2.0)
+
+
+class SpatialInferenceRequest(_Request):
     frame_metadata: str = Field(
         default="frame_rgbd_001",
-        description="Sensor frame identifier or base64 visual token"
+        max_length=200,
+        description="Accepted for older clients and ignored. Do not send images: nothing here reads them."
     )
     user_intent: str = Field(
         default="Align with Doorway",
+        max_length=200,
         description="Target intent: 'Align with Doorway', 'Navigate Tight Corridor', 'Dock at Table', 'Emergency Stop Test'"
     )
-    lidar_pose: Optional[dict] = Field(
+    lidar_pose: Optional[LidarPose] = Field(
         default=None,
         description="Optional simulated LiDAR pose {x, y, heading_deg, door_width_m}. When given, the ray-cast scan "
-                    "summary (ranges, detected opening) is added to the model prompt as real sensor context."
+                    "summary (ranges, detected opening) is added to the model prompt."
     )
     steering_angle_deg: float = Field(
         default=0.0,
@@ -133,22 +154,26 @@ class SpatialInferenceRequest(BaseModel):
     )
     left_sensor_dist: Optional[float] = Field(
         default=None,
+        ge=0.0,
         description="Optional ultrasonic/LiDAR rangefinder reading on the left side (meters)"
     )
     right_sensor_dist: Optional[float] = Field(
         default=None,
+        ge=0.0,
         description="Optional ultrasonic/LiDAR rangefinder reading on the right side (meters)"
     )
     forward_sensor_dist: Optional[float] = Field(
         default=None,
+        ge=0.0,
         description="Optional forward LiDAR rangefinder reading (meters)"
     )
     query_accessibility: bool = Field(
         default=False,
-        description="Whether to query Tavily for real-time accessibility standards"
+        description="Whether to look up accessibility standards with Tavily"
     )
     accessibility_query: Optional[str] = Field(
         default=None,
+        max_length=200,
         description="Custom query for Tavily accessibility search"
     )
 
@@ -170,21 +195,29 @@ class SpatialInferenceResponse(BaseModel):
     accessibility_context: Optional[str] = None
     api_notice: Optional[str] = None
 
-class KinematicsBlendRequest(BaseModel):
+class KinematicsBlendRequest(_Request):
     user_linear_vel: float = Field(
         default=0.8,
+        ge=-3.0,
+        le=3.0,
         description="User commanded linear velocity (m/s)"
     )
     user_steering_deg: float = Field(
         default=0.0,
+        ge=-90.0,
+        le=90.0,
         description="User commanded steering angle in degrees"
     )
     copilot_correction_deg: float = Field(
         default=0.0,
+        ge=-180.0,
+        le=180.0,
         description="Copilot angular adjustment recommendation in degrees"
     )
     copilot_linear_vel: Optional[float] = Field(
         default=None,
+        ge=-3.0,
+        le=3.0,
         description="Copilot recommended safe velocity (m/s)"
     )
     arbitration_alpha: Optional[float] = Field(
@@ -195,12 +228,14 @@ class KinematicsBlendRequest(BaseModel):
     )
     wheelbase_m: float = Field(
         default=0.60,
-        gt=0.0,
+        ge=0.2,
+        le=2.0,
         description="Wheelchair track width / wheelbase L in meters"
     )
     wheel_radius_m: float = Field(
         default=0.16,
-        gt=0.0,
+        ge=0.02,
+        le=1.0,
         description="Wheel radius r in meters"
     )
     max_accel_mps2: float = Field(
@@ -225,13 +260,15 @@ class KinematicsBlendResponse(BaseModel):
     arbitration_alpha: float
     is_emergency_stop: bool
 
-class AccessibilitySearchRequest(BaseModel):
+class AccessibilitySearchRequest(_Request):
     query: Optional[str] = Field(
         default=None,
+        max_length=200,
         description="Custom search query. Omit it to search for the selected region's own standard."
     )
     region: str = Field(
         default="US",
+        max_length=40,
         description="Regional standard jurisdiction (US, UK, EU, AU, CA, GLOBAL)"
     )
 
@@ -245,7 +282,7 @@ class AccessibilitySearchResponse(BaseModel):
     standards_context: str
     standard_specs: Dict[str, Any]
 
-class MatlabTelemetryPacket(BaseModel):
+class MatlabTelemetryPacket(_Request):
     timestamp: float = Field(default_factory=time.time)
     x: float = Field(default=0.0, description="X coordinate (m)")
     y: float = Field(default=0.0, description="Y coordinate (m)")
@@ -257,25 +294,34 @@ class MatlabTelemetryPacket(BaseModel):
     right_clearance: Optional[float] = Field(default=0.4, description="Right clearance (m)")
     scenario: Optional[str] = Field(default="Doorway", description="Scenario identifier")
 
-class CopilotStepRequest(BaseModel):
+class CopilotStepRequest(_Request):
     user_intent: str = Field(
         default="align_doorway",
+        max_length=200,
         description="User navigational intent (e.g. align_doorway, navigate_corridor)"
     )
     manual_steering_deg: float = Field(
         default=0.0,
+        ge=-90.0,
+        le=90.0,
         description="Manual steering angle command in degrees"
     )
     speed_input: float = Field(
         default=0.8,
+        ge=0.0,
+        le=2.0,
         description="Desired forward velocity in m/s"
     )
     current_pose_x: float = Field(
         default=0.0,
+        ge=-4.0,
+        le=4.0,
         description="Current wheelchair X coordinate in meters"
     )
     current_pose_y: float = Field(
         default=0.0,
+        ge=0.0,
+        le=8.0,
         description="Current wheelchair Y coordinate in meters"
     )
     current_heading_deg: float = Field(
@@ -283,38 +329,37 @@ class CopilotStepRequest(BaseModel):
     )
     door_width_m: float = Field(default=1.4, ge=0.70, le=2.0, description="Clear door opening in meters")
 
-class VoiceCommandRequest(BaseModel):
-    command: Optional[str] = Field(default=None, description="Natural language spoken mobility instruction from user")
-    utterance: Optional[str] = Field(default=None, description="Spoken instruction alias")
+class VoiceCommandRequest(_Request):
+    command: Optional[str] = Field(default=None, max_length=200, description="Natural language spoken mobility instruction from user")
+    utterance: Optional[str] = Field(default=None, max_length=200, description="Spoken instruction alias")
 
     def get_text(self) -> str:
-        return self.command or self.utterance or "Give me more room on the door"
+        return self.command or self.utterance or ""
 
-class IncidentNarrationRequest(BaseModel):
+class IncidentNarrationRequest(_Request):
     event: Optional[Dict[str, Any]] = Field(default=None, description="Sanitized mobility event telemetry dictionary")
     event_type: Optional[str] = None
     peak_risk: Optional[float] = None
     speed_mps: Optional[float] = None
     min_clearance_m: Optional[float] = None
     alpha: Optional[float] = None
-    user_profile: Optional[str] = None
 
     def get_event(self) -> Dict[str, Any]:
         if self.event:
-            return self.event
+            return self.event                        # narrate_incident passes on only known names and numbers
         return {
             "event_type": self.event_type or "doorway_centering_assist",
             "peak_risk": self.peak_risk if self.peak_risk is not None else 0.82,
             "speed_mps": self.speed_mps if self.speed_mps is not None else 0.85,
             "min_clearance_m": self.min_clearance_m if self.min_clearance_m is not None else 0.07,
-            "alpha": self.alpha if self.alpha is not None else 0.65,
-            "user_profile": self.user_profile or "Hand tremor 2.5 deg with heading drift"
+            "alpha": self.alpha if self.alpha is not None else 0.65
         }
 
-class LedgerEventRequest(BaseModel):
+class LedgerEventRequest(_Request):
     event_type: str = Field(..., description="One of: assist_engaged, near_miss, scrape, collision, human_rescue")
     timestamp_s: Optional[float] = Field(default=None, description="Event timestamp in seconds")
-    details: Optional[Dict[str, Any]] = Field(default=None, description="Optional telemetry metadata")
+    details: Optional[Dict[str, Union[bool, float, None]]] = Field(
+        default=None, max_length=20, description="Optional numbers about the event. No text, so no personal details.")
 
 # ==============================================================================
 # API Endpoints
@@ -324,14 +369,23 @@ def get_system_overview():
     """Returns system status, active Nebius model, and API route index."""
     has_nebius = bool(get_api_key())
     return {
-        "project": "WAYLO",
-        "tagline": "YOUR WORLD. YOUR WAY.",
-        "description": "Shared-Autonomy Spatial Copilot for Power Wheelchairs",
+        "project": "ChairGuide",
+        "tagline": "You steer. It helps you navigate.",
+        "description": "Shared control for power wheelchairs, in simulation only",
+        "version": VERSION,
         "nebius_cloud_status": "ACTIVE_AUTHENTICATED" if has_nebius else "OFFLINE_SIMULATION_FALLBACK",
         "default_model": DEFAULT_MODEL,
         "endpoints": {
             "health": "/health",
             "overview": "/api/overview",
+            "worlds": "/api/worlds",
+            "run_world": "/api/worlds/run",
+            "live_drive": "/api/live",
+            "home_check": "/api/home/check",
+            "physics_maneuver": "/api/physics/maneuver",
+            "closed_loop": "/api/simulate/closed-loop",
+            "results": "/api/results",
+            "showcase": "/api/showcase",
             "copilot_step": "/api/v1/copilot-step",
             "voice_command": "/api/v1/voice-command",
             "narrate_incident": "/api/v1/narrate-incident",
@@ -351,9 +405,7 @@ def get_system_overview():
         }
     }
 
-root_overview = get_system_overview
-
-@app.get("/", summary="WAYLO Unified Web Entrypoint", tags=["System"])
+@app.get("/", summary="ChairGuide Unified Web Entrypoint", tags=["System"])
 def root_entry():
     """Serves the unified web frontend SPA, or API overview if frontend is not built."""
     index_target = WEB_DIST / "index.html"
@@ -365,24 +417,24 @@ def root_entry():
 def healthcheck():
     """Verifies backend operational status and Nebius / Tavily integrations."""
     nebius_key = get_api_key()
-    tavily_key = os.getenv("TAVILY_API_KEY")
-    has_tavily = bool(tavily_key and tavily_key not in ("your_tavily_api_key_here", "tvly-your_tavily_key_here"))
 
     return {
         "status": "HEALTHY",
+        "version": VERSION,
         "timestamp": time.time(),
         "services": {
-            "nebius_ai_studio": {
+            "nebius": {
                 "configured": bool(nebius_key),
                 "base_url": DEFAULT_NEBIUS_BASE_URL,
                 "model": DEFAULT_MODEL
             },
             "tavily_search": {
-                "configured": has_tavily
+                "configured": bool(get_tavily_key())
             },
             "kinematics_engine": {
                 "status": "ONLINE",
-                "model": "Differential Drive Unicycle (Wheelbase L=0.6m, r=0.16m)"
+                "model": "Differential drive (track 0.60 m, wheel radius 0.16 m)",
+                "physics_3d_installed": physics3d.AVAILABLE
             }
         }
     }
@@ -417,7 +469,7 @@ def narrate_incident_endpoint(req: IncidentNarrationRequest):
 def ledger_events_endpoint():
     """Returns all recorded mobility events from the ledger."""
     ledger = get_global_ledger()
-    return {"status": "SUCCESS", "total_events": len(ledger.events), "events": ledger.events}
+    return {"status": "SUCCESS", "total_events": sum(ledger.event_counts.values()), "events": list(ledger.events)}
 
 @app.post("/api/v1/ledger/event", summary="Log Mobility Event to Ledger", tags=["Ledger"])
 def ledger_log_event_endpoint(req: LedgerEventRequest):
@@ -431,8 +483,8 @@ def ledger_log_event_endpoint(req: LedgerEventRequest):
 
 @app.get("/api/v1/ledger/metrics", summary="Get Cumulative Mobility Metrics", tags=["Ledger"])
 def ledger_metrics_endpoint(
-    collision_cost_usd: Optional[float] = None,
-    scrape_cost_usd: Optional[float] = None
+    collision_cost_usd: Optional[float] = Query(default=None, ge=0, le=1_000_000, allow_inf_nan=False),
+    scrape_cost_usd: Optional[float] = Query(default=None, ge=0, le=1_000_000, allow_inf_nan=False)
 ):
     """
     Computes independence ratio, assisted time, corrections saved, and estimated repair cost avoided.
@@ -546,8 +598,8 @@ def copilot_step(req: CopilotStepRequest):
 )
 def analyze_spatial_telemetry(payload: SpatialInferenceRequest):
     """
-    Submits user steering, velocity, and visual frame context to NVIDIA Nemotron / Cosmos on
-    Nebius AI Cloud. Computes clearance buffers, hazard risk score, and shared-autonomy correction.
+    Fixed-rule estimate for the first 2D prototype. With a Nebius key, NVIDIA Nemotron rewrites the summary sentence;
+    it cannot change any number. Images are never read or sent.
     """
     access_context = None
     if payload.query_accessibility or payload.accessibility_query:
@@ -555,16 +607,14 @@ def analyze_spatial_telemetry(payload: SpatialInferenceRequest):
         res = fetch_accessibility_context(query)
         access_context = res.get("formatted_context", str(res)) if isinstance(res, dict) else str(res)
 
-    frame_text = payload.frame_metadata
+    scan_text = ""
     if payload.lidar_pose:
-        lp = payload.lidar_pose
-        room = perception.build_room(float(lp.get("door_width_m", 1.4)))
-        scan = perception.lidar_scan(room, float(lp.get("x", 0.0)), float(lp.get("y", 0.5)),
-                                     math.radians(float(lp.get("heading_deg", 0.0))))
-        frame_text = f"{frame_text}. {perception.scan_summary_text(scan, perception.detect_gap(scan, float(lp.get('y', 0.5))))}"
+        pose = payload.lidar_pose
+        scan = perception.lidar_scan(perception.build_room(pose.door_width_m), pose.x, pose.y, math.radians(pose.heading_deg))
+        scan_text = perception.scan_summary_text(scan, perception.detect_gap(scan, pose.y))
 
     raw_result = analyze_spatial_frame(
-        image_payload=frame_text,
+        scan_text=scan_text,
         user_intent=payload.user_intent,
         steering_deg=payload.steering_angle_deg,
         speed_mps=payload.velocity_mps,
@@ -666,24 +716,24 @@ def search_accessibility_standards(req: AccessibilitySearchRequest):
 # ------------------------------------------------------------------------------
 # Closed-loop simulation and simulated LiDAR perception
 # ------------------------------------------------------------------------------
-class ClosedLoopRequest(BaseModel):
+class ClosedLoopRequest(_Request):
     scenario_id: Literal["doorway_centering", "corridor_navigation", "table_docking", "dynamic_obstacle"] = Field(
         default="doorway_centering", description="Indoor navigation scenario to simulate"
     )
     drift_deg: float = Field(default=14.0, ge=-45, le=45, description="Driver heading drift (degrees)")
     speed_mps: float = Field(default=0.85, gt=0.1, le=1.8)
-    door_width_m: float = Field(default=1.4, ge=0.80, le=2.0, description="Clear door opening (ADA minimum 0.815 m)")
+    door_width_m: float = Field(default=1.4, ge=0.80, le=2.0, description="Clear door opening (ADA minimum: 32 in, 0.813 m)")
     tremor_deg: float = Field(default=2.0, ge=0, le=8, description="Hand-tremor amplitude (degrees)")
     duration_s: float = Field(default=9.0, gt=1, le=20)
-    reaction_delay_s: Optional[float] = Field(default=0.35, ge=0.05, le=1.0)
-    visual_gain: Optional[float] = Field(default=1.2, ge=0.2, le=3.0)
-    fatigue_rate: Optional[float] = Field(default=0.05, ge=0.0, le=0.2)
+    reaction_delay_s: float = Field(default=0.35, ge=0.05, le=1.0)
+    visual_gain: float = Field(default=1.2, ge=0.2, le=3.0)
+    fatigue_rate: float = Field(default=0.05, ge=0.0, le=0.2)
 
-class ScanRequest(BaseModel):
-    x: float = 0.0
-    y: float = 0.5
-    heading_deg: float = 0.0
-    door_width_m: float = 1.4
+class ScanRequest(_Request):
+    x: float = Field(default=0.0, ge=-4.0, le=4.0)
+    y: float = Field(default=0.5, ge=0.0, le=8.0)
+    heading_deg: float = Field(default=0.0, ge=-360.0, le=360.0)
+    door_width_m: float = Field(default=1.4, ge=0.70, le=2.0)
 
 def _downsample(sim: dict, step: int = 5) -> dict:
     out = {k: [round(float(x), 3) for x in v[::step]] for k, v in sim.items() if k != "summary"}
@@ -712,9 +762,9 @@ def _downsample(sim: dict, step: int = 5) -> dict:
     ]
     return out
 
-@app.post("/api/simulate/closed-loop", summary="Unassisted vs WAYLO closed-loop doorway run", tags=["Simulation"])
+@app.post("/api/simulate/closed-loop", summary="Unassisted vs ChairGuide closed-loop doorway run", tags=["Simulation"])
 def simulate_closed_loop(req: ClosedLoopRequest):
-    """Runs the same driver input twice (no assist, then WAYLO) through a simulated LiDAR doorway."""
+    """Three runs in the same doorway: a driver who does not correct, one who does, and that second one with ChairGuide."""
     params = req.model_dump()
     res = simulation.compare(**params)
     # Simulated runs feed the demo ledger. The fair baseline is the driver who corrects alone.
@@ -742,7 +792,7 @@ def playback_frames(states: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return [{k: round(v, 4) if isinstance(v, float) else v for k, v in s.items()} for s in kept]
 
 
-class PhysicsManeuverRequest(BaseModel):
+class PhysicsManeuverRequest(_Request):
     maneuver: Literal["straight_stop", "turn", "spin"] = "straight_stop"
     chair: Literal["compact", "standard", "wide"] = "standard"
     speed_mps: float = Field(default=0.8, ge=0.2, le=1.2)
@@ -763,11 +813,11 @@ def physics_maneuver(req: PhysicsManeuverRequest):
     return result
 
 
-class WorldRunRequest(BaseModel):
+class WorldRunRequest(_Request):
     world_id: str
     chair: Literal["compact", "standard", "wide"] = "standard"
     seed: int = Field(default=42, ge=0, le=1_000_000)
-    sensor_fault: Literal["none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy",
+    sensor_fault: Literal["none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy", "sides_dead",
                           "lidar_silent", "lidar_late", "lidar_flicker", "odometry_stuck", "odometry_drift",
                           "joystick_stuck", "motor_dead"] = Field(default="none", description="Starts after 3 s and stays")
     mode: Literal["route", "driver", "hand_tuned", "assisted"] = "route"
@@ -794,7 +844,7 @@ def run_world(req: WorldRunRequest):
     return result
 
 
-class HomeCheckRequest(BaseModel):
+class HomeCheckRequest(_Request):
     home: Dict[str, Any]                             # checked below, to answer with one plain sentence
     chair: home.ChairSize = home.ChairSize()
     region: Literal["US", "UK", "EU", "AU", "CA", "GLOBAL"] = "US"
@@ -999,7 +1049,7 @@ def matlab_telemetry_hook(packet: MatlabTelemetryPacket):
 @app.get("/api/overview", summary="API Overview", tags=["System"])
 def api_overview():
     """Explicit JSON system overview endpoint."""
-    return root_overview()
+    return get_system_overview()
 
 @app.get("/api/monte-carlo/summary", summary="Monte Carlo Aggregate Results", tags=["Evaluation"])
 def get_monte_carlo_summary():
@@ -1029,6 +1079,36 @@ def get_depth_benchmark_results():
     with open(bench_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+def _saved_result(*parts: str) -> Dict[str, Any]:
+    path = PROJECT_ROOT.joinpath("data", *parts)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail=f"The saved result {'/'.join(parts)} was not found")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+@app.get("/api/results", summary="Saved benchmark results, without the single runs", tags=["Evaluation"])
+def get_results():
+    """Read from the files the scripts wrote. Nothing is calculated or changed here."""
+    def without_runs(result: Dict[str, Any]) -> Dict[str, Any]:
+        return {k: v for k, v in result.items() if k != "runs"}
+
+    physics = _saved_result("physics_validation", "results.json")
+    return {
+        "driving": without_runs(_saved_result("assist_benchmark", "results.json")),
+        "timing": _saved_result("assist_benchmark", "timing.json"),
+        "stress": without_runs(_saved_result("stress_test", "results.json")),
+        "stress_front_only": without_runs(_saved_result("stress_test", "front_only.json")),
+        "home": without_runs(_saved_result("home_check", "results.json")),
+        "sensors": _saved_result("sensor_benchmark", "results.json"),
+        "physics": {**{k: physics[k] for k in ("engine", "passed", "tolerance_pct", "worst_error_pct", "limitations")},
+                    "checks": len(physics["checks"])},
+    }
+
+@app.get("/api/showcase", summary="Two recorded drives for the start page", tags=["Simulation"])
+def get_showcase():
+    """The same driver in the same world, alone and with the copilot, as saved by scripts/record_showcase.py."""
+    saved = _saved_result("showcase", "apartment.json")
+    return {**saved, "world": worlds.describe(worlds.load_worlds()[saved["world_id"]])}
+
 # ------------------------------------------------------------------------------
 # Single-Port Web Frontend Serving (Vite SPA)
 # ------------------------------------------------------------------------------
@@ -1041,7 +1121,7 @@ if WEB_ASSETS.is_dir():
 def serve_web_spa(full_path: str):
     # Pass through API and system documentation routes
     clean_path = full_path.strip("/")
-    if clean_path.startswith("api") or clean_path in ("health", "docs", "redoc", "openapi.json"):
+    if clean_path == "api" or clean_path.startswith("api/") or clean_path in ("health", "docs", "redoc", "openapi.json"):
         raise HTTPException(status_code=404, detail=f"API route not found: /{clean_path}")
 
     if WEB_DIST.exists():
@@ -1056,7 +1136,7 @@ def serve_web_spa(full_path: str):
             return FileResponse(index_target)
 
     # When web frontend is not yet built, serve the API overview
-    return root_overview()
+    return get_system_overview()
 
 # ==============================================================================
 # Main Runner

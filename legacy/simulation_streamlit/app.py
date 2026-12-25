@@ -199,7 +199,7 @@ if should_execute:
             except Exception as e:
                 st.sidebar.warning(f"FastAPI error ({e}). Using direct Python client.")
                 st.session_state["inference_result"] = analyze_spatial_frame(
-                    image_payload=f"stream_scenario_{scenario_name}",
+                    scan_text=f"stream_scenario_{scenario_name}",
                     user_intent=scenario_name,
                     steering_deg=float(manual_steering_deg),
                     speed_mps=float(speed_input),
@@ -210,7 +210,7 @@ if should_execute:
                 )
         else:
             st.session_state["inference_result"] = analyze_spatial_frame(
-                image_payload=f"stream_scenario_{scenario_name}",
+                scan_text=f"stream_scenario_{scenario_name}",
                 user_intent=scenario_name,
                 steering_deg=float(manual_steering_deg),
                 speed_mps=float(speed_input),

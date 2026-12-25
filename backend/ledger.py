@@ -1,5 +1,5 @@
 """
-WAYLO: Assistive Mobility Safety & Independence Ledger.
+ChairGuide: Assistive Mobility Safety & Independence Ledger.
 
 Records operational telemetry events:
 - assist_engaged: Copilot smoothly blends guidance authority (alpha >= 0.10)
@@ -8,27 +8,25 @@ Records operational telemetry events:
 - collision: Chair structure impacts obstacle or wall slab
 - human_rescue: Driver takes manual corrective takeover or caregiver intervenes
 
-Calculates real-world clinical and economic metrics:
+Totals over simulated runs. None of them is a clinical or economic measurement:
 - independence ratio: Proportion of time / authority where user drove without copilot override
 - assisted time: Cumulative time (seconds) where copilot guidance was active
-- corrections saved: Frequency of hazardous steering deviations automatically corrected
-- estimated repair cost avoided: Facility and hardware damage costs avoided based on
-  transparent, configurable assumptions (clearly labeled as assumptions).
+- corrections saved: runs completed with the copilot where the same driver alone collided
+- estimated repair cost avoided: those runs times an assumed repair price
 """
 
 from __future__ import annotations
 
 import time
-from typing import Any, Dict, List, Optional, Union
+from collections import deque
+from typing import Any, Deque, Dict, List, Optional
 import numpy as np
 
 # Configurable damage repair assumptions (labeled as assumptions)
 DEFAULT_COST_ASSUMPTIONS: Dict[str, Any] = {
     "disclaimer": (
-        "LABELED AS MODEL ASSUMPTIONS: Estimated repair cost figures represent configurable "
-        "operational heuristics based on published institutional facility maintenance records "
-        "(drywall/door-frame repairs: ~$150-$350) and assistive power wheelchair servicing data "
-        "(footrest, caster, and motor-hub realignments: ~$500-$1,200)."
+        "Both prices are assumptions made for this demo. They are not taken from repair records, and the "
+        "result is not a real saving. Set your own prices to try other values."
     ),
     "scrape_repair_cost_usd": 150.0,
     "collision_repair_cost_usd": 850.0
@@ -44,10 +42,12 @@ VALID_EVENT_TYPES = (
 
 
 class MobilityLedger:
-    """In-memory event ledger and clinical metric calculator."""
+    """Events and totals of simulated runs, kept in memory only."""
+    MAX_EVENTS = 1000                # the oldest are dropped, while the counts keep every event
 
     def __init__(self, cost_assumptions: Optional[Dict[str, Any]] = None) -> None:
-        self.events: List[Dict[str, Any]] = []
+        self.events: Deque[Dict[str, Any]] = deque(maxlen=self.MAX_EVENTS)
+        self.event_counts: Dict[str, int] = dict.fromkeys(VALID_EVENT_TYPES, 0)
         self.total_operating_time_s: float = 0.0
         self.assisted_time_s: float = 0.0
         self.mean_alpha_history: List[float] = []
@@ -67,12 +67,13 @@ class MobilityLedger:
 
         t = timestamp_s if timestamp_s is not None else round(time.time(), 3)
         record = {
-            "event_id": len(self.events) + 1,
+            "event_id": sum(self.event_counts.values()) + 1,
             "event_type": evt_type,
             "timestamp_s": round(float(t), 3),
             "details": details or {}
         }
         self.events.append(record)
+        self.event_counts[evt_type] += 1
         return record
 
     def record_sim_run(
@@ -159,11 +160,7 @@ class MobilityLedger:
             indep_ratio_auth = 1.0
 
         # Event counts
-        event_counts = {k: 0 for k in VALID_EVENT_TYPES}
-        for e in self.events:
-            et = e["event_type"]
-            if et in event_counts:
-                event_counts[et] += 1
+        event_counts = dict(self.event_counts)
 
         # Heuristic calculation of repair costs avoided
         collision_cost = float(assumptions.get("collision_repair_cost_usd", 850.0))
@@ -186,7 +183,7 @@ class MobilityLedger:
             "independence_ratio_authority": indep_ratio_auth,
             "corrections_saved": self.corrections_saved,
             "event_counts": event_counts,
-            "total_events_logged": len(self.events),
+            "total_events_logged": sum(event_counts.values()),
             "estimated_repair_cost_avoided_usd": avoided_cost,
             "cost_assumptions": assumptions
         }
@@ -194,6 +191,7 @@ class MobilityLedger:
     def clear(self) -> None:
         """Clears all logged events and resets metric accumulators."""
         self.events.clear()
+        self.event_counts = dict.fromkeys(VALID_EVENT_TYPES, 0)
         self.total_operating_time_s = 0.0
         self.assisted_time_s = 0.0
         self.mean_alpha_history.clear()

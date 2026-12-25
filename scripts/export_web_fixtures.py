@@ -34,7 +34,14 @@ def collect() -> dict:
             response.raise_for_status()
             return response.json()
 
+        showcase = call("GET", "/api/showcase")
+        for run in showcase["runs"].values():        # a few moments of each drive are enough for the tests
+            run["frames"] = run["frames"][::40] + run["frames"][-1:]
+            run["readings"] = run["readings"][::25]
+
         return {
+            "/api/results": call("GET", "/api/results"),
+            "/api/showcase": showcase,
             "/api/monte-carlo/summary": call("GET", "/api/monte-carlo/summary"),
             "/api/monte-carlo/sensitivity": call("GET", "/api/monte-carlo/sensitivity"),
             "/api/depth-benchmark/results": call("GET", "/api/depth-benchmark/results"),

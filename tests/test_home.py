@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import home as hm, physics3d as p3
+from backend import home as hm
 from backend.main import app
 
 SAMPLE = json.loads((Path(__file__).parent.parent / "data" / "homes" / "small_flat.json").read_text(encoding="utf-8"))

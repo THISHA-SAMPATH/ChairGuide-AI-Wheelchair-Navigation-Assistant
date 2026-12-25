@@ -1,18 +1,10 @@
 """
-Run WAYLO Privacy Pipeline on Depth Images (Public Indoor Depth Datasets).
+Measure a doorway in a depth image (.npy in metres, or 16-bit PNG in millimetres), on this computer only.
+An RGB image, if given, is loaded and dropped at once: the measurement never uses it.
 
-Processes a depth image (.npy or 16-bit PNG), optionally paired with an RGB image,
-and extracts ONLY scalar doorway geometry features (width, lateral offset, approach angle, distance).
-
-Guarantees:
-- RGB image (if provided) is dropped in-memory immediately.
-- Only scalar doorway features are returned; no point clouds or depth image arrays leave the module.
-- Audit invariants: images_written == 0, depth_frames_sent_to_cloud == 0.
-- No files are created or written to disk during live inference.
-
-Usage:
-  python scripts/run_on_depth_image.py [--input path/to/depth.npy] [--rgb path/to/color.png]
-  python scripts/run_on_depth_image.py --benchmark
+  python scripts/run_on_depth_image.py                                       # an artificial doorway, as a demonstration
+  python scripts/run_on_depth_image.py --input depth.png --hfov 87           # your image; use your camera's own field of view
+  python scripts/run_on_depth_image.py --benchmark                           # the 20 saved simulator frames
 """
 
 import argparse
@@ -37,34 +29,34 @@ from backend.privacy_scrubber import (
 )
 
 
-def run_pipeline(input_path: str | None = None, rgb_path: str | None = None) -> dict:
+def run_pipeline(input_path: str | None = None, rgb_path: str | None = None, hfov_deg: float = 65.0) -> dict:
     reset_audit_counters()
 
-    # If no file provided, generate a benchmark depth image (e.g. 0.91m standard ADA door at 2.5m)
-    if input_path is None or not Path(input_path).exists():
-        print("[INFO] No external depth image provided; generating synthetic NYU Depth V2 style indoor frame.")
+    for path in (input_path, rgb_path):              # never answer with made-up numbers for a file that is not there
+        if path and not Path(path).exists():
+            sys.exit(f"File not found: {path}")
+    if input_path is None:
+        print("[INFO] No depth image given: using an artificial 0.91 m doorway at 2.5 m.")
         depth_data = create_synthetic_depth_frame(
             door_width_m=0.91,
             door_distance_m=2.5,
             lateral_offset_m=0.10,
-            approach_angle_deg=4.0
+            approach_angle_deg=4.0,
+            hfov_deg=hfov_deg
         )
     else:
         print(f"[INFO] Loading depth input: {input_path}")
         depth_data = input_path
 
     rgb_data = None
-    if rgb_path and Path(rgb_path).exists():
+    if rgb_path:
         print(f"[INFO] Received optional RGB frame: {rgb_path} (will be discarded immediately)")
         from PIL import Image
         with Image.open(rgb_path) as img:
             rgb_data = np.array(img)
-    elif rgb_path:
-        print(f"[INFO] Mock RGB frame provided (will be discarded immediately)")
-        rgb_data = np.zeros((480, 640, 3), dtype=np.uint8)
 
     # Execute privacy extraction
-    result = extract_doorway_features(depth_data, rgb_image=rgb_data)
+    result = extract_doorway_features(depth_data, rgb_image=rgb_data, hfov_deg=hfov_deg)
 
     # Privacy verification checks:
     # 1. Output must not contain any numpy arrays or raw lists of points
@@ -82,7 +74,7 @@ def run_pipeline(input_path: str | None = None, rgb_path: str | None = None) -> 
         assert audit["rgb_discarded"] >= 1, "Privacy Violation: RGB was not discarded!"
 
     print("\n" + "=" * 60)
-    print("  WAYLO LOCAL DEPTH-ONLY PRIVACY PIPELINE RESULTS")
+    print("  ChairGuide LOCAL DEPTH-ONLY PRIVACY PIPELINE RESULTS")
     print("=" * 60)
     print(f"Status               : {result.get('status')}")
     print(f"Doorway Detected     : {result.get('doorway_detected')}")
@@ -95,11 +87,7 @@ def run_pipeline(input_path: str | None = None, rgb_path: str | None = None) -> 
     for k, v in audit.items():
         print(f"  {k:<28}: {v}")
     print("-" * 60)
-    print("Privacy Guarantees:")
-    print("  - RGB discarded immediately : YES (in-memory deletion, never stored)")
-    print("  - Images written to disk    : 0 (verified)")
-    print("  - Sent to cloud             : 0 (local execution only)")
-    print("  - Output format             : ONLY 4 scalar doorway features")
+    print("The image was read on this computer. Only the four numbers above are kept; nothing was saved or sent.")
     print("=" * 60 + "\n")
 
     return result
@@ -107,8 +95,7 @@ def run_pipeline(input_path: str | None = None, rgb_path: str | None = None) -> 
 
 def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[str, Any]:
     """
-    Audit requirement 7: Evaluate perception pipeline on 20 simulator-rendered (AI2-THOR) indoor depth frames.
-    Reports doorway detection rate, width accuracy, and limitations on oblique angles.
+    Run the measurement on 20 indoor depth frames drawn by a simulator (AI2-THOR). They carry no door labels.
     """
     bench_path = Path(benchmark_dir)
     bench_path.mkdir(parents=True, exist_ok=True)
@@ -122,6 +109,10 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
     print("  20 frames. Door presence and width are NOT labelled; errors assume a nominal 0.90 m door.")
     print("=" * 90)
 
+    # The camera of these frames has a focal length of 340 px for 1200 px of width. Both follow from the images: along a
+    # flat wall 1/depth is a straight line, and walls that meet at a right angle fix the focal length (28 pairs of walls,
+    # median 339.9). It equals AI2-THOR's 90 degree vertical field of view at 680 px of height.
+    hfov = math.degrees(2 * math.atan(1200 / 2 / 340))
     # Assumed nominal doorway width. The dataset frames carry no per-frame width label.
     NOMINAL_WIDTH_M = 0.90
     frame_results: List[Dict[str, Any]] = []
@@ -132,10 +123,11 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
             import requests
             url = base_url + fname
             r = requests.get(url, timeout=15)
+            r.raise_for_status()
             with open(img_path, "wb") as f:
                 f.write(r.content)
 
-        res = extract_doorway_features(img_path)
+        res = extract_doorway_features(img_path, hfov_deg=hfov)
         detected = bool(res.get("doorway_detected", False))
         w = float(res.get("width_m", 0.0))
         dist = float(res.get("distance_m", 0.0))
@@ -175,6 +167,7 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
     benchmark_summary = {
         "dataset": "ETHZ Legged Robotics FunThor Indoor Depth Dataset",
         "sensor": "AI2-THOR simulator, 16-bit millimeter depth (not a physical camera)",
+        "camera_hfov_deg": round(hfov, 1),
         "total_frames": len(frame_results),
         "detected_count": detected_count,
         "detection_rate": round(detection_rate, 4),
@@ -186,9 +179,9 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
         "canonical_approach_mae_m": round(canonical_mae, 4),
         "limitations": [
             "Frames are simulator renders without door labels: detection counts are not recall, and width errors are against an assumed 0.90 m.",
-            "Glancing / oblique approach angles cause extreme perspective foreshortening of door jambs.",
-            "Partial occlusion of a jamb by adjacent room partition leads to aperture width underestimation (e.g. 0.05m-0.45m).",
-            "Wide open archways / multi-room partitions are reported as wide apertures (>1.5m)."
+            "Walls seen at an angle are measured badly, even at 15 degrees with a wide camera view.",
+            "When something hides one side of the doorway, the measured width is too small.",
+            "Any deep gap counts, such as an archway or the space beside furniture, so many of these are not doors."
         ],
         "frames": frame_results
     }
@@ -221,16 +214,17 @@ def run_dataset_benchmark(benchmark_dir: str = "data/depth_benchmark") -> Dict[s
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run WAYLO Privacy Pipeline on Depth Image")
+    parser = argparse.ArgumentParser(description="Run ChairGuide Privacy Pipeline on Depth Image")
     parser.add_argument("--input", type=str, default=None, help="Path to .npy or 16-bit PNG depth file")
     parser.add_argument("--rgb", type=str, default=None, help="Path to optional RGB file to test discarding")
+    parser.add_argument("--hfov", type=float, default=65.0, help="Horizontal field of view of your camera, in degrees")
     parser.add_argument("--benchmark", action="store_true", help="Run benchmark across 20 simulator-rendered depth frames")
     args = parser.parse_args()
 
     if args.benchmark:
         run_dataset_benchmark()
     else:
-        run_pipeline(args.input, args.rgb)
+        run_pipeline(args.input, args.rgb, args.hfov)
 
 
 if __name__ == "__main__":

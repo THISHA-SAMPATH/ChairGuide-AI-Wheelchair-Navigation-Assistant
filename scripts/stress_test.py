@@ -2,7 +2,7 @@
 Drive the copilot through many random scenarios while things go wrong: random rooms and homes, chair sizes, floor
 grip, driver drift, walking people, and faults that start at a random moment. Look for anything that makes it hit something.
 
-    python scripts/stress_test.py                           # 360 scenarios, seed 2028; saves data/stress_test/results.json
+    python scripts/stress_test.py                           # 360 scenarios, seed 2030; saves data/stress_test/results.json
     python scripts/stress_test.py --n 48 --seed 1 --out ""  # quick try, nothing saved
     python scripts/stress_test.py --only 17,203 --out ""    # look at single scenarios again
     python scripts/stress_test.py --n 60 --out "" --check   # exit with an error if a safety limit is broken
@@ -92,11 +92,11 @@ def scenario(seed: int, index: int) -> dict:
 
 
 def drive(job) -> dict:
-    seed, index = job
+    seed, index, *front_only = job
     s = scenario(seed, index)
     fault = s["fault"]
     run = wd.run_world(s["world"], s["chair"], seed=seed * 10_000 + index, friction=s["friction"], mode="assisted",
-                       drift_deg=s["drift_deg"], sensor_fault=fault, max_time_s=MAX_TIME_S, keep_readings=False)
+                       drift_deg=s["drift_deg"], sensor_fault=fault, max_time_s=MAX_TIME_S, keep_readings=False, side_sensors=not any(front_only))
     frames, contact = run["frames"], run["contact"]
     row = {"index": index, "kind": s["kind"], "world": s["world"].id, "chair": s["chair"], "fault": fault.kind,
            "drift_deg": round(s["drift_deg"], 1), "friction": round(s["friction"], 2),
@@ -119,7 +119,7 @@ def drive(job) -> dict:
 
 
 def kind_of_hit(row) -> str:
-    """The chair has no sensors at its sides and back, so someone walking in from there cannot be seen."""
+    """"Out of view" means beside or behind the front edge, where only the side scanners look."""
     if not row["contact"]["object"].startswith("person"):
         return HIT_KINDS[0]
     return HIT_KINDS[2] if row["contact"].get("out_of_view") else HIT_KINDS[1]
@@ -201,17 +201,18 @@ def drive_all(jobs, workers: int, part: Path = None) -> list:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n", type=int, default=360)
-    ap.add_argument("--seed", type=int, default=2028)
+    ap.add_argument("--seed", type=int, default=2030)
     ap.add_argument("--workers", type=int, default=max(1, min(4, (os.cpu_count() or 2) - 1)))
     ap.add_argument("--only", default="", help="comma-separated scenario numbers")
     ap.add_argument("--out", default=str(PROJECT_ROOT / "data" / "stress_test" / "results.json"))
     ap.add_argument("--resume", default="", help="file that keeps finished runs, so the test can go on after being interrupted")
     ap.add_argument("--check", action="store_true", help="fail when a safety limit is broken")
+    ap.add_argument("--front-only", action="store_true", help="leave out the side scanners, for comparison")
     args = ap.parse_args()
     began = time.perf_counter()
     indices = [int(i) for i in args.only.split(",")] if args.only else range(args.n)
     part = Path(args.resume) if args.resume else None
-    rows = drive_all([(args.seed, i) for i in indices], args.workers, part)
+    rows = drive_all([(args.seed, i, args.front_only) for i in indices], args.workers, part)
     report = summary_of(rows, args.seed)
     for name, g in report["groups"].items():
         print(f"{name:26s}" + "  ".join(f"{k} {g[k]['count']:3d}" for k in RESULTS) + f"  of {g['runs']}"

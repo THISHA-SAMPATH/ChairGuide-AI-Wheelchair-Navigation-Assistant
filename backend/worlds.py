@@ -265,7 +265,9 @@ class SensorLog:
 
     def __init__(self, world: World, sim: physics3d.Chair3D, seed: int, fault: faults.Fault):
         self.sensors = {"lidar": sensors.VirtualSensor(sim, sensors.LidarSpec(), seed),
-                        "camera": sensors.VirtualSensor(sim, sensors.CameraSpec(), seed)}
+                        "camera": sensors.VirtualSensor(sim, sensors.CameraSpec(), seed),
+                        "left": sensors.VirtualSensor(sim, sensors.SideSpec(side=-1), seed),
+                        "right": sensors.VirtualSensor(sim, sensors.SideSpec(side=1), seed)}
         self.fault = fault
         self.doors = [pair for wall in world.walls for pair in wall.door_centers()]
         self.widths: Dict[str, Dict[str, List[float]]] = {d.name: {"lidar": [], "camera": []} for d, _ in self.doors}
@@ -277,7 +279,7 @@ class SensorLog:
 
     def record(self, state: Dict[str, float], scans: Dict[str, sensors.Scan]) -> None:
         for name, scan in scans.items():
-            if scan.problems:
+            if scan.problems or name in assist.SIDES:
                 continue                             # never measure with a sensor that reports a fault
             for opening in sensors.detect_openings(scan):
                 spot = sensors.to_world(opening["center"], state)
@@ -288,6 +290,8 @@ class SensorLog:
         self.readings.append({
             "t": state["t"],
             "lidar": [[round(x, 2), round(y, 2)] for x, y in outline],
+            "sides": [[round(v, 2) for v in sensors.to_world(p, state)] for n in assist.SIDES if n in scans
+                      for p in sensors.obstacle_outline(scans[n])[::2]],
             "depth": _depth_picture(scans["camera"].ranges),
             "problems": {name: scan.problems for name, scan in scans.items()},
         })
@@ -314,6 +318,7 @@ def _depth_picture(ranges: np.ndarray) -> str:
 MODES = ("route", "driver", "hand_tuned", "assisted")
 CONTROL_SCAN_STEPS = 5       # LiDAR at 10 Hz when it is used for control; the camera at half that rate
 SENSOR_LATENCY_STEPS = 5     # 0.1 s from taking a reading to being able to use it
+SIDE_SCAN_OFFSET = 3         # the side scanners also run at 10 Hz, between the LiDAR readings to spread the work
 OVERRIDE_WINDOW_S = (4.0, 8.0)
 GIVE_UP_AFTER_S = 12.0       # a chair standing still this long ends the run
 
@@ -322,7 +327,7 @@ class Pilot:
     """One simulated driver, with or without a controller helping, and the odometry it relies on."""
 
     def __init__(self, mode: str, world: World, sim: physics3d.Chair3D, state: Dict[str, float], log: "SensorLog",
-                 seed: int, drift_deg: float, override: bool):
+                 seed: int, drift_deg: float, override: bool, side_sensors: bool = True):
         rng = np.random.default_rng([seed, 5])
         pose = (state["axle_x"], state["axle_y"], state["heading_rad"])
         self.goal = tuple(world.route[-1])
@@ -334,8 +339,10 @@ class Pilot:
         self.solid = solid_rects(world)
         self.keep_readings = True    # for playback; mass testing leaves it out
         self.controller = {"driver": None, "hand_tuned": assist.HandTuned(sim.spec, world.speed_mps),
-                           "assisted": assist.Copilot(sim.spec, pose, self.goal, world.speed_mps)}[mode]
-        self.pending: List[Tuple[int, Dict[str, sensors.Scan], Tuple[float, float, float], float]] = []
+                           "assisted": assist.Copilot(sim.spec, pose, self.goal, world.speed_mps, side_sensors)}[mode]
+        self.sides = mode == "assisted" and side_sensors
+        self.pending: Dict[str, List[Tuple[int, Dict[str, sensors.Scan], Tuple[float, float, float], float]]] = {
+            "lidar": [], "camera": [], "sides": []}
         self.step, self.latest = 0, {}
         self.cycle_ms: List[float] = []
         self.plans_counted = 0       # route planning is timed separately
@@ -371,10 +378,17 @@ class Pilot:
             self.latest.update(scans)
             sent = {k: v for k, v in scans.items() if not (fault == "lidar_silent" and k == "lidar")}
             late = round(faults.LATE_BY_S / physics3d.CONTROL_DT) if fault == "lidar_late" else 0
-            self.pending.append((self.step + SENSOR_LATENCY_STEPS + late, sent, self.odometry.pose, state["t"]))
+            due, taken = self.step + SENSOR_LATENCY_STEPS, (self.odometry.pose, state["t"])
+            self.pending["lidar"].append((due + late, {k: v for k, v in sent.items() if k == "lidar"}, *taken))
+            if "camera" in sent:                     # handled a step later, to spread the work
+                self.pending["camera"].append((due + 1, {"camera": sent["camera"]}, *taken))
             if self.keep_readings and self.step % SENSE_EVERY_STEPS == 0:
                 self.log.record(state, self.latest)
                 self._note_plan()
+        if self.sides and self.step % CONTROL_SCAN_STEPS == SIDE_SCAN_OFFSET:
+            scans = self.log.read(state["t"], assist.SIDES)
+            self.latest.update(scans)
+            self.pending["sides"].append((self.step + SENSOR_LATENCY_STEPS, scans, self.odometry.pose, state["t"]))
         if user is None:
             user = self.driver.command((state["axle_x"], state["axle_y"], state["heading_rad"]), state["t"],
                                        self._clear_behind(state, people))
@@ -385,9 +399,10 @@ class Pilot:
         out = assist.Output(*user, 0.0, "driver only")
         if self.controller:
             began = time.perf_counter()
-            while self.pending and self.pending[0][0] <= self.step:
-                _, scans, pose, taken = self.pending.pop(0)
-                self.controller.sense(scans, pose, taken)
+            for queue in self.pending.values():
+                while queue and queue[0][0] <= self.step:
+                    _, scans, pose, taken = queue.pop(0)
+                    self.controller.sense(scans, pose, taken)
             out = self.controller.command(self.odometry.pose, user, state["t"], holding)
             self.driver.hear(out.status, state["t"])
             took, plans = (time.perf_counter() - began) * 1000, getattr(self.controller, "plan_ms", [])
@@ -404,7 +419,7 @@ class Pilot:
         c = self.controller
         route = getattr(c, "route", None)
         self.log.readings[-1]["plan"] = [] if route is None else [[round(float(x), 2), round(float(y), 2)] for x, y in route[::3]]
-        people = c.people.moving() if isinstance(c, assist.Copilot) else []
+        people = [p for p in c.everyone(self.log.readings[-1]["t"]) if p.moving] if isinstance(c, assist.Copilot) else []
         self.log.readings[-1]["people"] = [[round(p.x, 2), round(p.y, 2), round(p.vx, 2), round(p.vy, 2)] for p in people]
 
     def near_goal(self, state: Dict[str, float]) -> float:
@@ -445,7 +460,8 @@ class Scene:
 
 def run_world(world: World, chair: str = "standard", seed: int = 42, friction: float = 0.9,
               max_time_s: float = 90.0, sensor_fault: "str | faults.Fault" = "none", mode: str = "route",
-              drift_deg: float = 10.0, override: bool = False, keep_readings: bool = True) -> Dict[str, Any]:
+              drift_deg: float = 10.0, override: bool = False, keep_readings: bool = True,
+              side_sensors: bool = True) -> Dict[str, Any]:
     """Drive one world once. The same inputs repeat exactly.
 
     Modes: "route" follows the scripted route exactly; "driver" is the simulated drifting driver alone;
@@ -462,7 +478,7 @@ def run_world(world: World, chair: str = "standard", seed: int = 42, friction: f
 
     frames, contact, outcome = [{**state, "people": people}], None, "timeout"
     log = SensorLog(world, sim, seed, fault)
-    pilot = None if mode == "route" else Pilot(mode, world, sim, state, log, seed, drift_deg, override)
+    pilot = None if mode == "route" else Pilot(mode, world, sim, state, log, seed, drift_deg, override, side_sensors)
     if pilot:
         pilot.keep_readings = keep_readings
     travelled = 0.0
@@ -486,7 +502,7 @@ def run_world(world: World, chair: str = "standard", seed: int = 42, friction: f
             contact = {"object": hit, "t": state["t"], "speed_mps": round(abs(frames[-2]["v"]), 3),
                        "turning_rad_s": round(abs(frames[-2]["omega"]), 3)}
             for p, (x, y) in zip(world.people, people):
-                if p.name == hit:                    # could the forward-facing sensors have seen this person?
+                if p.name == hit:                    # beside or behind, where only the side scanners look?
                     c, s = math.cos(state["heading_rad"]), math.sin(state["heading_rad"])
                     contact["out_of_view"] = (x - state["x"]) * s + (y - state["y"]) * c < sim.spec.length / 2
         if state["tilt_deg"] > physics3d.TIPPED_DEG:

@@ -1,8 +1,9 @@
 """
-Virtual LiDAR and depth camera for the 3D simulator, with noise, blind spots and injected faults.
+Virtual LiDAR, depth camera and side scanners for the 3D simulator, with noise, blind spots and injected faults.
 
-Both sit on the front edge of the chair and look forward, so nothing behind the chair is ever seen.
-Neither sees glass: rays pass straight through it. Noise levels are typical textbook values, not
+The LiDAR and the camera sit on the front edge of the chair and look forward. Two small scanners on the back corners
+cover the sides and the back at one height only, so they miss lower and higher things. They assume that nothing on the
+chair, such as an arm or a bag, blocks them. No sensor sees glass: rays pass straight through it. Noise levels are typical textbook values, not
 measurements of a specific product. Readings are synthetic; no real images or people are involved.
 
 Local frame used here: x right, y forward, z up from the floor under the chair, levelled with gravity.
@@ -21,7 +22,7 @@ try:
 except ImportError:
     from backend import physics3d
 
-FAULTS = ("none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy")
+FAULTS = ("none", "lidar_dead", "lidar_dirty", "lidar_frozen", "camera_dead", "camera_noisy", "sides_dead")
 MIN_VALID_FRACTION = 0.5     # below this the sensor is reported as failed
 MAX_BLOCKED_DEG = 15.0       # widest unreadable sector tolerated before the LiDAR is reported as blocked
 IMU_ERROR_DEG = 0.3          # error of the tilt estimate used to level the readings
@@ -57,6 +58,23 @@ class LidarSpec(SensorSpec):
 
     def noise(self, ranges: np.ndarray, forward: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         return rng.normal(0.0, self.range_sigma, ranges.shape)
+
+
+@dataclass(frozen=True)
+class SideSpec(LidarSpec):
+    """Short-range scanner with a single level ring on one back corner, looking to its side and back."""
+    height: float = 0.40
+    min_range: float = 0.05
+    max_range: float = 3.0
+    rings_deg: Tuple[float, ...] = (0,)
+    step_deg: float = 2.0
+    side: int = 1                # 1 is the right corner, -1 the left one
+    view_deg: float = 240.0      # from straight ahead, round the side, to past straight back
+    inset: float = 0.06          # from the outer edges, so that a wall touching the chair is still in range
+
+    def directions(self) -> np.ndarray:
+        az = self.side * np.radians(np.arange(0.0, self.view_deg + 1e-9, self.step_deg))
+        return np.stack([np.sin(az), np.cos(az), np.zeros_like(az)], axis=-1)[None]
 
 
 @dataclass(frozen=True)
@@ -99,9 +117,13 @@ class VirtualSensor:
 
     def __init__(self, sim: "physics3d.Chair3D", spec: SensorSpec, seed: int):
         self.sim, self.spec = sim, spec
-        self.rng = np.random.default_rng([seed, 3 if isinstance(spec, LidarSpec) else 4])
+        self.at_side = isinstance(spec, SideSpec)
+        stream = 8 + (spec.side > 0) if self.at_side else 3 if isinstance(spec, LidarSpec) else 4
+        self.rng = np.random.default_rng([seed, stream])
         self.body_dirs = spec.directions()
         self.mount = np.array([0.0, sim.spec.length / 2, spec.height])
+        if self.at_side:
+            self.mount[:2] = spec.side * (sim.spec.width / 2 - spec.inset), spec.inset - sim.spec.length / 2
         self.dirt_centre = float(self.rng.uniform(-0.6, 0.6))
         self._previous: Optional[np.ndarray] = None
 
@@ -122,16 +144,18 @@ class VirtualSensor:
         body = self.sim.data.body("chair")
         rot, position = body.xmat.reshape(3, 3), body.xpos
         ranges = self._true_ranges(rot, position + rot @ self.mount)
-        is_lidar = isinstance(self.spec, LidarSpec)
+        is_lidar = isinstance(self.spec, LidarSpec) and not self.at_side
+        is_camera = isinstance(self.spec, CameraSpec)
         noise = self.spec.noise(ranges, self.body_dirs[..., 1], self.rng)
-        ranges = ranges + noise * (8.0 if fault == "camera_noisy" and not is_lidar else 1.0)
+        ranges = ranges + noise * (8.0 if fault == "camera_noisy" and is_camera else 1.0)
         ranges[self.rng.random(ranges.shape) < self.spec.dropout] = np.nan
         ranges[ranges < self.spec.min_range] = np.nan
         ranges[np.isfinite(ranges) & (ranges > self.spec.max_range)] = np.inf
         if is_lidar and fault == "lidar_dirty":
             azimuth = np.arctan2(self.body_dirs[..., 0], self.body_dirs[..., 1])
             ranges[np.abs(azimuth - self.dirt_centre) < math.radians(20)] = np.nan
-        if (is_lidar and fault == "lidar_dead") or (not is_lidar and fault == "camera_dead"):
+        if (is_lidar and fault == "lidar_dead") or (is_camera and fault == "camera_dead") \
+                or (self.at_side and fault == "sides_dead"):
             ranges[:] = np.nan
         if is_lidar and fault == "lidar_frozen" and self._previous is not None:
             ranges = self._previous.copy()
@@ -152,7 +176,7 @@ class VirtualSensor:
         found = []
         if np.mean(~np.isnan(ranges)) < MIN_VALID_FRACTION:
             return ["no signal"]
-        if self._previous is not None and np.array_equal(ranges, self._previous, equal_nan=True):
+        if self._previous is not None and np.isfinite(ranges).any() and np.array_equal(ranges, self._previous, equal_nan=True):
             found.append("frozen")               # live readings always carry fresh noise
         if isinstance(self.spec, LidarSpec):
             blind, longest, current = np.isnan(ranges).all(axis=0), 0, 0

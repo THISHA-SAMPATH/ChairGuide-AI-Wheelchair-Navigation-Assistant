@@ -111,7 +111,7 @@ def main() -> None:
     parser.add_argument(
         "--out",
         type=Path,
-        default=PROJECT_ROOT / "data" / "chairguide_baseline_seed42",
+        default=PROJECT_ROOT / "build" / "latency",      # the baseline folder is a historical record: do not overwrite it
         help="Output directory for latency.json and loop_samples.csv",
     )
     args = parser.parse_args()

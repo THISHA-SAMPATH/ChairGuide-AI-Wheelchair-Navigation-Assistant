@@ -1,5 +1,5 @@
 """
-WAYLO: Real Depth-Only Local Privacy Pipeline.
+ChairGuide: doorway measurements from one depth image, on this computer only.
 
 Transforms raw local depth frames into 4 scalar doorway geometry features:
 - width (m)
@@ -7,7 +7,10 @@ Transforms raw local depth frames into 4 scalar doorway geometry features:
 - approach angle (deg)
 - distance (m)
 
-Privacy Guarantees (Documented strictly, never claiming 'zero leakage'):
+Depth values are distances along the camera axis (z-depth), as RealSense, NYU Depth and AI2-THOR store them, not
+along each pixel's ray. The horizontal field of view must be the camera's own, or every width comes out wrong.
+
+How the module is written (properties of this code, not a measured or certified guarantee):
 1. RGB Input Discard: Any RGB input buffer is immediately deleted upon receipt in memory.
    No RGB pixels are ever stored, cached, logged, or serialized.
 2. Local Geometric Reduction: 2D depth arrays are processed strictly locally using geometric
@@ -23,7 +26,6 @@ Privacy Guarantees (Documented strictly, never claiming 'zero leakage'):
 from __future__ import annotations
 
 import math
-import os
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
 
@@ -128,7 +130,7 @@ def create_synthetic_depth_frame(
     angles_rad = np.arctan((cols - w / 2.0) / fx)
 
     # Orientation of wall in sensor frame
-    phi = math.radians(approach_angle_deg)
+    phi = math.radians(approach_angle_deg)            # positive when the right jamb is the nearer one
     # Left and right jamb 2D positions relative to sensor
     hw = door_width_m / 2.0
     # Door center at (lateral_offset_m, door_distance_m)
@@ -148,12 +150,12 @@ def create_synthetic_depth_frame(
     depth_row = np.zeros(w, dtype=np.float32)
     for c, theta in enumerate(angles_rad):
         if theta_l <= theta <= theta_r:
-            # Doorway opening: rays extend into adjacent room / corridor (depth ~6.0m)
-            depth_row[c] = 6.0
+            depth_row[c] = 6.0                       # the room behind the doorway
         else:
-            # Wall slab: distance along ray to plane
-            d_wall = door_distance_m / max(math.cos(theta - phi), 0.1)
-            depth_row[c] = float(np.clip(d_wall, 0.5, 8.0))
+            # The wall runs through (c_x, c_y) along (cos phi, -sin phi); depth is measured along the camera axis
+            facing = math.cos(phi) + math.tan(theta) * math.sin(phi)
+            depth = (c_y * math.cos(phi) + c_x * math.sin(phi)) / max(facing, 0.05)
+            depth_row[c] = float(np.clip(depth, 0.5, 8.0))
 
     depth_frame = np.tile(depth_row, (h, 1))
     # Add subtle sensor noise
@@ -172,7 +174,7 @@ def extract_doorway_features(
     1. Drops RGB image immediately.
     2. Analyzes local metric depth frame to extract doorway features.
     3. Emits ONLY scalar doorway features (width, lateral offset, approach angle, distance).
-    4. Guarantees no images or point clouds leave this function.
+    4. Returns no images or point clouds.
     """
     had_rgb = rgb_image is not None
     if had_rgb:
@@ -263,10 +265,8 @@ def extract_doorway_features(
     theta_l = angles[c_left]
     theta_r = angles[c_right]
 
-    x_l = z_l * math.sin(theta_l)
-    y_l = z_l * math.cos(theta_l)
-    x_r = z_r * math.sin(theta_r)
-    y_r = z_r * math.cos(theta_r)
+    x_l, y_l = z_l * math.tan(theta_l), z_l          # the depth itself is the distance forward
+    x_r, y_r = z_r * math.tan(theta_r), z_r
 
     # Geometric doorway features
     width = math.hypot(x_r - x_l, y_r - y_l)
@@ -298,25 +298,6 @@ def extract_doorway_features(
     }
 
 
-def anonymize_spatial_feed(
-    raw_frame_bytes: Any = "synthetic_depth_frame",
-    rgb_frame: Optional[Any] = None
-) -> Dict[str, Any]:
-    """
-    Backward-compatible wrapper for extract_doorway_features.
-    Guarantees that raw RGB data is discarded and only scalar doorway features leave.
-    """
-    if isinstance(raw_frame_bytes, np.ndarray):
-        return extract_doorway_features(raw_frame_bytes, rgb_image=rgb_frame)
-
-    if isinstance(raw_frame_bytes, (str, Path)) and (Path(str(raw_frame_bytes)).exists()):
-        return extract_doorway_features(raw_frame_bytes, rgb_image=rgb_frame)
-
-    # If mock token string provided, synthesize depth frame and extract features
-    synthetic = create_synthetic_depth_frame(door_width_m=0.91, door_distance_m=2.2, lateral_offset_m=0.08)
-    return extract_doorway_features(synthetic, rgb_image=rgb_frame)
-
-
 if __name__ == "__main__":
     print("Testing Privacy Pipeline...")
     synth = create_synthetic_depth_frame(door_width_m=0.95, door_distance_m=2.4, lateral_offset_m=-0.12)
@@ -324,4 +305,3 @@ if __name__ == "__main__":
     res = extract_doorway_features(synth, rgb_image=dummy_rgb)
     print("Scrubbed Doorway Features Output:")
     print(res)
-    print("Verification passed: output has NO image arrays and RGB discarded.")

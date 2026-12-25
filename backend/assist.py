@@ -7,8 +7,8 @@ Shared control for the 3D chair. Runs locally at 50 Hz from the chair's own sens
 
 The driver can override the copilot at any time. The safety check still applies, but gives way to a
 slow creep, so a false reading cannot trap the driver. This is simulation research code: the safety
-check is tested in simulated scenarios and is not a formal guarantee. It cannot see glass or anything
-behind the chair, so the copilot never reverses by itself.
+check is tested in simulated scenarios and is not a formal guarantee. It cannot see glass, and the side
+scanners see the sides and back at one height only, so the copilot never reverses by itself.
 """
 from __future__ import annotations
 
@@ -42,6 +42,7 @@ SURE_WITHIN_M = 1.0                     # things nearer than this are remembered
 PLAN_DELAY_SCANS = 2
 TOUCHING_M = 0.012                      # closer than this counts as touching
 OVERRIDE_CREEP_MPS = 0.15               # speed allowed past the safety check while overriding
+OVERRIDE_CREEP_RAD_S = 0.4              # and turning rate
 OVERRIDE_WAIT_S = 1.0
 STALEMATE_S, PLAN_WINS_S = 1.0, 3.0      # after this long cancelling each other out, the plan wins for a while
 MOVING_AGAIN_STEPS = 15
@@ -50,7 +51,9 @@ CREEP_MPS = 0.25                        # forward speed allowed when the driver 
 BACK_UP_AFTER_S = 2.0
 SPIN_LIMIT, SPIN_LIMIT_NEAR_PEOPLE = 0.7, 0.35     # rad/s when turning on the spot
 STEER_GAIN = 2.2                        # turning rate per radian of heading error, 1/s
-CAMERA_FAULT_SPEED = 0.35
+CAMERA_FAULT_SPEED = 0.35                # also when a side scanner fails
+SIDES = ("left", "right")
+SIDE_FRESH_M = 1.5
 CAREFUL_DOOR_SPEED = 0.30               # speed at narrow places when the driver asked for careful doors
 REVERSE_MPS = 0.20
 DRIVE_FAULT = "drive fault"              # the brakes are applied, because the motors cannot be trusted
@@ -71,9 +74,15 @@ class Copilot:
     """Assisted driving. Feed it scans with `sense` and ask for a command every control step."""
 
     def __init__(self, spec: physics3d.ChairSpec, pose: Tuple[float, float, float], goal: Tuple[float, float],
-                 max_speed: float):
+                 max_speed: float, sides: bool = False):
         self.spec, self.goal, self.max_speed = spec, goal, max_speed
         self.grid = nav.ObstacleMap(pose[0], pose[1])
+        # The side scanners see one height only. Their map is kept apart, so that they can add obstacles but never
+        # remove one that the front sensors found, such as a low stool.
+        self.sides = sides
+        self.side_grid = nav.ObstacleMap(pose[0], pose[1]) if sides else None
+        self.side_people = nav.PeopleTracker()
+        self.side_fresh = np.zeros((0, 2))
         self.people = nav.PeopleTracker()
         self.place = nav.Localiser()
         self.fresh = np.zeros((0, 2))               # latest readings not yet confirmed in the map
@@ -85,6 +94,9 @@ class Copilot:
         self.alpha, self.smooth_user, self.proposal = 0.0, (0.0, 0.0), (0.0, 0.0)
         self.problems: Dict[str, List[str]] = {"lidar": ["starting"], "camera": []}
         self.read_at = {"lidar": -math.inf, "camera": -math.inf}
+        if sides:
+            self.problems.update({name: ["starting"] for name in SIDES})
+            self.read_at.update({name: -math.inf for name in SIDES})
         self.sent: Command = (0.0, 0.0)              # what the motors were last told
         self.expected, self.mismatch = (0.0, 0.0), (0.0, 0.0)
         self.last_pose: Optional[Tuple[float, float, float]] = None
@@ -131,6 +143,59 @@ class Copilot:
         if camera is not None and not camera.problems and not self.problems["lidar"]:
             obstacle = nav.split_ground(camera, camera=True) & (camera.ranges < 3.5)
             self._remember_low_and_high(camera, obstacle, scan_pose)
+        if self.sides and any(name in scans for name in SIDES):
+            self._use_sides([scans[n] for n in SIDES if n in scans and not scans[n].problems], self.place.correct(raw), t)
+
+    def _sides_work(self) -> bool:
+        return self.sides and not any(self.problems[name] for name in SIDES)
+
+    def _use_sides(self, scans: List[sensors.Scan], pose, t: float) -> None:
+        """People and obstacles beside and behind the chair."""
+        self.side_fresh = np.zeros((0, 2))
+        if not scans:
+            return
+        origins, directions, reaches, outlines, found = [], [], [], [], []
+        for scan in scans:
+            origin = nav.to_map(scan.origin[None, :2], pose, self.spec.axle_offset)[0]
+            flat = np.hypot(*(scan.points[0, :, :2] - scan.origin[:2]).T)
+            solid = nav.split_ground(scan, camera=False)[0]
+            aim = nav.to_map(scan.origin[:2] + scan.directions[0, :, :2], pose, self.spec.axle_offset) - origin
+            outline = nav.to_map(scan.points[0, solid, :2], pose, self.spec.axle_offset)
+            origins.append(np.repeat(origin[None], len(aim), axis=0))
+            directions.append(aim / np.linalg.norm(aim, axis=1, keepdims=True))
+            reaches.append(np.where(np.isposinf(scan.ranges[0]), sensors.SideSpec().max_range, np.nan_to_num(flat)))
+            outlines.append(outline)
+            for centre, radius in nav.PeopleTracker.newcomers(outline, origin, self.side_grid):
+                if all(math.dist(centre, other) > 0.45 for other, _ in found):       # both scanners see the same person
+                    found.append((centre, radius))
+        body = np.concatenate(outlines)
+        self.side_grid.clear(np.concatenate(origins)[:, None], np.concatenate(directions), np.concatenate(reaches), body)
+        self.side_people.follow(found, t, lambda place: True)
+        self.side_grid.note_solid(body)
+        still = body
+        for person in self.side_people.moving():
+            still = still[np.hypot(*(still - person.at(t)).T) > person.radius + 0.25]
+        self.side_grid.add("body", still)
+        near = body[np.hypot(*(body - pose[:2]).T) < SIDE_FRESH_M]
+        self.side_fresh = self._only_new(near[self.side_grid.score["body"][self.side_grid.cells(near)] < 4])
+
+    def _only_new(self, points: np.ndarray) -> np.ndarray:
+        """Leave out what the front LiDAR has mapped already, and more exactly: noise would make a doorway look too narrow."""
+        return points[~self.grid.beside_known(points)] if len(points) else points
+
+    def _beside(self, x: float, y: float, radius: float) -> np.ndarray:
+        """Obstacles that only the side scanners know about."""
+        return self._only_new(self.side_grid.near("body", x, y, radius)) if self.sides else np.zeros((0, 2))
+
+    def everyone(self, t: float) -> List[nav.Track]:
+        """People to keep clear of. Side scanners also see a door frame up close, so only what moves there is a person."""
+        ahead = self.people.confirmed()
+        if not self._sides_work():
+            return ahead + self.side_people.moving()
+        centre = self.last_pose[:2] if self.last_pose else self.goal
+        # Someone who left the front view is now followed by the side scanners, so there is no need to guess
+        ahead = [p for p in ahead if t - p.t < 0.35 or math.dist(p.at(t), centre) > 2.5]
+        return ahead + self.side_people.moving()
 
     def _use_lidar(self, scan: sensors.Scan, raw: Tuple[float, float, float], t: float) -> None:
         pose = self.place.correct(raw)
@@ -194,9 +259,7 @@ class Copilot:
         where = nav.to_map(points[:, :2], pose, self.spec.axle_offset)
         tall = np.zeros((self.grid.n, self.grid.n), dtype=bool)          # already known at sensor height
         rows, cols = self.grid.cells(self._level_now)
-        for a in range(-3, 4):
-            for b in range(-3, 4):
-                tall[np.clip(rows + a, 0, self.grid.n - 1), np.clip(cols + b, 0, self.grid.n - 1)] = True
+        tall[self.grid.around(rows, cols, 3)] = True
         keep = ~tall[self.grid.cells(where)]
         for person in self.people.tracks:
             keep &= np.hypot(*(where - (person.x, person.y)).T) > person.radius + 0.35
@@ -207,14 +270,16 @@ class Copilot:
     def _plan(self, pose, t: float) -> Optional[np.ndarray]:
         half = self.spec.width / 2
         self.place.field = self.grid.clearance()
-        sweeps = [np.array([p.at(t + dt) for dt in np.arange(0.0, 2.0, 0.1)]) for p in self.people.confirmed()]
+        sweeps = [np.array([p.at(t + dt) for dt in np.arange(0.0, 2.0, 0.1)]) for p in self.everyone(t)]
+        beside = self._beside(pose[0], pose[1], 4.0)
+        free = self.grid.clearance(beside) if len(beside) else self.place.field
         route = None
         if sweeps:                                   # first try to go round where people are heading
             blocked = np.concatenate([s + off for s in sweeps for off in
                                       [(a * 0.2, b * 0.2) for a in (-1, 0, 1) for b in (-1, 0, 1)]])
-            route = nav.plan_lined_up(self.grid, self.grid.clearance(blocked), pose[:2], self.goal, half, self._wanted_gap())
+            route = nav.plan_lined_up(self.grid, self.grid.clearance(np.concatenate([blocked, beside])), pose[:2], self.goal, half, self._wanted_gap())
         if route is None:
-            route = nav.plan_lined_up(self.grid, self.place.field, pose[:2], self.goal, half, self._wanted_gap())
+            route = nav.plan_lined_up(self.grid, free, pose[:2], self.goal, half, self._wanted_gap())
         return route
 
     # --- Predicting ----------------------------------------------------------------------------------
@@ -225,9 +290,10 @@ class Copilot:
             cells = self.grid.cells(self.fresh)
             new = (self.grid.score["body"][cells] < 4) & ~self.grid.noise(*cells)
             low = np.concatenate([low, self.fresh[new]])
+        self.crowded = bool(len(low)) and float(self._gap_ahead(low, pose)) < 0.30
+        low = np.concatenate([low, self._beside(x, y, 2.2), self.side_fresh])
         high = self.grid.near("high", x, y, 1.5)
         reach = 0.6 + self.spec.length / 2 - self.spec.axle_offset + 1.6 * self.max_speed
-        self.crowded = bool(len(low)) and float(self._gap_ahead(low, pose)) < 0.30
         self._near = tuple(_thin(p[np.hypot(*(p - (x, y)).T) < reach]).astype(np.float32) for p in (low, high))
 
     def _gap_ahead(self, points: np.ndarray, pose) -> float:
@@ -245,23 +311,29 @@ class Copilot:
         c, s = np.cos(poses[..., 2])[..., None], np.sin(poses[..., 2])[..., None]
 
         def gap(points, half_width, front, back):
+            """Distance to the nearest of the points, or how deep one is inside (negative)."""
             dx, dy = points[..., 0] - poses[..., 0, None], points[..., 1] - poses[..., 1, None]
             right, forward = dx * c - dy * s, dx * s + dy * c + offset
             outside_x = np.abs(right) - half_width
             outside_y = np.abs(forward - (front + back) / 2) - (front - back) / 2
-            return (np.hypot(np.maximum(outside_x, 0), np.maximum(outside_y, 0))
-                    + np.minimum(np.maximum(outside_x, outside_y), 0))
+            deepest = np.maximum(outside_x, outside_y).min(axis=-1)
+            np.maximum(outside_x, 0, out=outside_x)
+            np.maximum(outside_y, 0, out=outside_y)
+            outside_x *= outside_x
+            outside_y *= outside_y
+            outside_x += outside_y
+            return np.where(deepest < 0, deepest, np.sqrt(outside_x.min(axis=-1)))
 
         result = np.full(poses.shape[:2], 2.0)
         low, high = self._near
         if len(low):
-            result = np.minimum(result, gap(low, spec.width / 2, spec.length / 2, -spec.length / 2).min(axis=-1))
+            result = np.minimum(result, gap(low, spec.width / 2, spec.length / 2, -spec.length / 2))
         if len(high):
-            result = np.minimum(result, gap(high, BODY_HALF_WIDTH, BODY_FRONT, BODY_BACK).min(axis=-1))
-        for p in self.people.confirmed():            # they may keep walking, or stop where they are
+            result = np.minimum(result, gap(high, BODY_HALF_WIDTH, BODY_FRONT, BODY_BACK))
+        for p in self.everyone(t):                   # they may keep walking, or stop where they are
             path = np.array([p.at(t + dt) for dt in times])
             for spots in (path, np.repeat(np.array([p.at(t)]), len(times), axis=0)) if p.moving else (path,):
-                distance = gap(spots[None, :, None, :], spec.width / 2, spec.length / 2, -spec.length / 2)[..., 0]
+                distance = gap(spots[None, :, None, :], spec.width / 2, spec.length / 2, -spec.length / 2)
                 result = np.minimum(result, distance - p.radius - PERSON_MARGIN_M + MARGIN_M)
         return result
 
@@ -309,7 +381,7 @@ class Copilot:
         error = core.wrap_angle(math.atan2(tx - pose[0], ty - pose[1]) - pose[2])
         aim = core.clamp(STEER_GAIN * error, -1.0, 1.0)
         cruise = self.max_speed                      # the speed allowed here, also the yardstick for the score below
-        if self.problems["camera"]:
+        if self.problems["camera"] or (self.sides and not self._sides_work()):
             cruise = min(cruise, CAMERA_FAULT_SPEED)
         if self.careful_doors and self.at_narrow:
             cruise = min(cruise, CAREFUL_DOOR_SPEED)
@@ -410,7 +482,7 @@ class Copilot:
             self.drive_fault = False
 
     def _decide(self, pose: Tuple[float, float, float], user: Command, t: float, override: bool) -> Output:
-        for name, oldest in (("lidar", LIDAR_MAX_AGE_S), ("camera", CAMERA_MAX_AGE_S)):
+        for name, oldest in (("lidar", LIDAR_MAX_AGE_S), ("camera", CAMERA_MAX_AGE_S), *((n, LIDAR_MAX_AGE_S) for n in SIDES if self.sides)):
             if t - self.read_at[name] > oldest and self.problems[name] != ["starting"]:
                 self.problems[name] = ["late"]       # until a fresh reading arrives
         pose = self.place.correct(pose)
@@ -421,7 +493,8 @@ class Copilot:
             self.alpha = 1.0
             if override:                             # blind: the driver may still creep, unprotected
                 self.alpha = 0.0
-                return Output(core.clamp(user[0], -OVERRIDE_CREEP_MPS, OVERRIDE_CREEP_MPS), user[1], 0.0, "override")
+                return Output(core.clamp(user[0], -OVERRIDE_CREEP_MPS, OVERRIDE_CREEP_MPS),
+                              core.clamp(user[1], -OVERRIDE_CREEP_RAD_S, OVERRIDE_CREEP_RAD_S), 0.0, "override")
             if self.problems["lidar"] == ["starting"]:
                 return Output(0.0, 0.0, 1.0, "starting")
             if self.drive_fault:
@@ -484,11 +557,11 @@ class Copilot:
             return Output(0.0, 0.0, 1.0, BACK_UP)
         if override and t - self.blocked_since > OVERRIDE_WAIT_S:
             return Output(core.clamp(user[0], -OVERRIDE_CREEP_MPS, OVERRIDE_CREEP_MPS),
-                          core.clamp(user[1], -0.4, 0.4), 0.0, "override creep")
+                          core.clamp(user[1], -OVERRIDE_CREEP_RAD_S, OVERRIDE_CREEP_RAD_S), 0.0, "override creep")
         return Output(0.0, 0.0, 1.0, self._why(pose, t))
 
     def _reverse(self, pose, user: Command, t: float) -> Output:
-        """The driver backs up. Nothing looks behind, so this is slow and only as safe as the driver's own view."""
+        """The driver backs up. The side scanners miss low and high things, so this stays slow and the driver has to look."""
         command = (max(user[0], -REVERSE_MPS), core.clamp(user[1], -SPIN_LIMIT_NEAR_PEOPLE, SPIN_LIMIT_NEAR_PEOPLE))
         self.blocked_since = None
         if self._is_safe(pose, command, t, own_eyes=True):
@@ -496,7 +569,7 @@ class Copilot:
         return Output(0.0, 0.0, 1.0, self._why(pose, t))
 
     def _why(self, pose, t: float) -> str:
-        if any(math.dist(p.at(t), pose[:2]) < 2.5 for p in self.people.confirmed()):
+        if any(math.dist(p.at(t), pose[:2]) < 2.5 for p in self.everyone(t)):
             return WAITING
         return "no safe route" if self.route is None else "stopped for an obstacle"
 

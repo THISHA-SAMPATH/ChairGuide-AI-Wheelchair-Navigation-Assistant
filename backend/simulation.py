@@ -1,5 +1,5 @@
 """
-Closed-loop doorway simulation: an unassisted chair versus the same chair with the WAYLO copilot.
+Closed-loop doorway simulation: an unassisted chair versus the same chair with the ChairGuide copilot.
 
 User model: the driver holds a heading offset ("drift") with a little hand tremor on top.
 Copilot: reads a simulated LiDAR scan, finds the doorway, estimates risk and clearance,
@@ -126,7 +126,7 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
     gap_world = None                       # last detected gap (the door is static in the world)
     rec = {k: [] for k in ["t", "x", "y", "phi_deg", "v", "alpha", "risk", "clear_left", "clear_right",
                            "front_range", "aeb", "gap_width", "sensor_fault"]}
-    collision_t, min_door_clear, x_at_door, stopped = None, None, None, False
+    collision_t, min_door_clear, x_at_door = None, None, None
     prev_y = y
 
     # The copilot never sees the true pose. It dead-reckons from its own motion with small seeded
@@ -246,7 +246,6 @@ def run(assist_or_mode: bool | str = False, drift_deg: float = 14.0, speed_mps: 
             loop_latency_ms.append((time.perf_counter_ns() - cycle_start_ns) / 1_000_000.0)
         if has_collision:
             collision_t = t
-            stopped = True
             break                                           # chair is stopped by the wall
         if prev_y < DOOR_Y <= y_new and x_at_door is None:
             x_at_door = x

@@ -1,92 +1,105 @@
 """
-WAYLO: Tavily Accessibility Search Engine with Regional Doorway Standards.
+ChairGuide: Tavily Accessibility Search Engine with Regional Doorway Standards.
 
 Fetches regional accessibility standards at runtime via Tavily Search API.
 Extracts the minimum clear doorway width for the requested region (e.g. US/ADA, UK, EU, AU, CA).
-If online search or parsing fails, falls back gracefully to a verified cached catalog and
-accurately marks the source as 'cached_catalog' or 'tavily_search_api'.
+If online search or parsing fails, it falls back to the catalog below and marks the source as
+'cached_catalog' or 'tavily_search_api'. A width found by searching the web is a number picked out of search
+results. It has not been checked, so nothing in the project uses it for a decision: the home check uses the catalog.
 """
 
 from __future__ import annotations
 
-import json
 import os
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 from dotenv import load_dotenv
 
 load_dotenv()
 
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "")
 
-# Verified regional building standards catalog
+# Door and corridor guidance used by the home check. `checked` says whether the door width was confirmed against a
+# published source (December 2026). Rules differ by building type and approach, so these are starting points, not legal advice.
 REGION_CATALOG: Dict[str, Dict[str, Any]] = {
     "US": {
         "region_name": "United States",
-        "standard_code": "ADA Title III Section 404.2.3",
+        "standard_code": "2010 ADA Standards, section 404.2.3",
         "min_doorway_width_m": 0.813,  # 32 inches / 815 mm
         "min_corridor_width_m": 0.914, # 36 inches / 915 mm
-        "description": "ADA Title III Section 404 specifies minimum 32 inches (0.81m) clear opening width."
+        "checked": True,
+        "description": "The 2010 ADA Standards ask for a clear opening of at least 32 inches (0.81 m)."
     },
     "UK": {
         "region_name": "United Kingdom",
         "standard_code": "Building Regs Approved Document M / BS 8300",
         "min_doorway_width_m": 0.800,  # 800 mm clear width
         "min_corridor_width_m": 0.900,
-        "description": "UK Approved Document M requires effective clear width of 800mm to 825mm."
+        "checked": True,
+        "description": "Approved Document M asks for 800 mm where the door is approached straight on, and more from a corridor or in other buildings."
     },
     "EU": {
         "region_name": "European Union",
         "standard_code": "EN 17210",
         "min_doorway_width_m": 0.850,  # 850 mm
         "min_corridor_width_m": 1.000,
-        "description": "European Standard EN 17210 specifies 850mm clear doorway opening."
+        "checked": False,
+        "description": "850 mm is used for EN 17210. This number was not confirmed against the standard, so check it before relying on it."
     },
     "AU": {
         "region_name": "Australia",
         "standard_code": "AS 1428.1 Section 13",
         "min_doorway_width_m": 0.850,  # 850 mm
         "min_corridor_width_m": 1.000,
-        "description": "Australian Standard AS 1428.1 mandates minimum 850mm clear doorway opening."
+        "checked": True,
+        "description": "AS 1428.1 asks for a clear opening of at least 850 mm."
     },
     "CA": {
         "region_name": "Canada",
         "standard_code": "CSA B651 / National Building Code",
         "min_doorway_width_m": 0.850,  # 850 mm
         "min_corridor_width_m": 0.920,
-        "description": "Canadian Standard CSA B651 specifies 850mm minimum clear door width."
+        "checked": False,
+        "description": "850 mm is used for CSA B651. This number was not confirmed against the standard, so check it before relying on it."
     },
     "GLOBAL": {
         "region_name": "International",
         "standard_code": "ISO 21542:2021",
         "min_doorway_width_m": 0.800,  # 800 mm
         "min_corridor_width_m": 0.900,
-        "description": "ISO 21542 accessibility standard specifies 800mm minimum clear door width."
+        "checked": False,
+        "description": "800 mm is used for ISO 21542. This number was not confirmed against the standard, so check it before relying on it."
     }
 }
 
 STANDARD_ACCESSIBILITY_CLEARANCES = {
     "doorway": {
         "min_width_meters": 0.81,
-        "standard_code": "ADA Title III Section 404.2.3",
+        "standard_code": "2010 ADA Standards, section 404.2.3",
         "guideline": "Clear opening width of doorways shall be 32 inches (815 mm / 0.81m) minimum."
     },
     "corridor": {
         "min_width_meters": 0.91,
-        "standard_code": "ADA Title III Section 403.5.1",
+        "standard_code": "2010 ADA Standards, section 403.5.1",
         "guideline": "Clear width of an interior accessible route shall be 36 inches (915 mm / 0.91m) minimum."
     },
     "turning_radius": {
         "min_diameter_meters": 1.52,
-        "standard_code": "ADA Title III Section 304.3.1",
+        "standard_code": "2010 ADA Standards, section 304.3.1",
         "guideline": "Space for a 60-inch (1525 mm) diameter circular turning space."
     },
     "ramp_slope": {
         "max_ratio": "1:12",
-        "standard_code": "ADA Title III Section 405.2",
+        "standard_code": "2010 ADA Standards, section 405.2",
         "guideline": "Ramp runs shall have a running slope not steeper than 1:12 (8.33%)."
     }
 }
+
+
+def get_tavily_key() -> str:
+    """The Tavily key, or an empty string when there is none or it is still the example text."""
+    key = (os.getenv("TAVILY_API_KEY") or TAVILY_API_KEY or "").strip()
+    return "" if key.startswith(("your_", "tvly-your_")) else key
 
 
 class AccessibilityDict(dict):
@@ -151,13 +164,7 @@ def parse_doorway_width_from_text(text: str) -> Optional[float]:
 
     if not candidates:
         return None
-    # Pick the most common or median reasonable minimum
-    return round(float(np_median_fallback(candidates)), 3)
-
-
-def np_median_fallback(vals: List[float]) -> float:
-    s = sorted(vals)
-    return s[len(s) // 2]
+    return round(sorted(candidates)[len(candidates) // 2], 3)
 
 
 def fetch_regional_doorway_spec(
@@ -166,18 +173,17 @@ def fetch_regional_doorway_spec(
 ) -> Dict[str, Any]:
     """
     At runtime, calls Tavily Search to extract the minimum doorway width for the specified region.
-    If search or parsing fails, falls back to the verified regional catalog and marks the source.
+    If search or parsing fails, falls back to the regional catalog and marks the source.
     """
     reg_key = normalize_region(region)
     cached = REGION_CATALOG.get(reg_key, REGION_CATALOG["GLOBAL"])
-    api_key = (os.getenv("TAVILY_API_KEY") or TAVILY_API_KEY or "").strip()
+    api_key = get_tavily_key()
 
     search_query = query_override or (
         f"{cached['region_name']} accessible doorway minimum clear opening width standard regulations"
     )
 
-    # Check for missing or placeholder key
-    if not api_key or api_key in ("your_tavily_key_here", "tvly-your_tavily_key_here", "your_tavily_api_key_here"):
+    if not api_key:
         return {
             "status": "SUCCESS",
             "region": reg_key,
@@ -211,7 +217,7 @@ def fetch_regional_doorway_spec(
                 "source": "tavily_search_api",
                 "extracted_from_web": True,
                 "snippets": snippets[:2],
-                "description": f"Extracted via Tavily Search: {extracted_width:.3f}m minimum clear doorway width.",
+                "description": f"{extracted_width:.3f} m, picked out of web search results and not checked.",
                 "formatted_context": (
                     f"[{reg_key}] {cached['standard_code']}: web-extracted clear width (unverified) {extracted_width:.3f}m "
                     f"({snippets[0][:120]}...)" if snippets else f"[{reg_key}] {extracted_width:.3f}m"
@@ -241,7 +247,7 @@ def fetch_regional_doorway_spec(
             "min_doorway_width_m": cached["min_doorway_width_m"],
             "min_corridor_width_m": cached["min_corridor_width_m"],
             "source": "cached_catalog (api_exception_fallback)",
-            "api_notice": str(e),
+            "api_notice": f"The search failed ({type(e).__name__})",
             "description": cached["description"],
             "formatted_context": f"[{reg_key}] {cached['standard_code']}: {cached['description']}"
         }
@@ -252,8 +258,7 @@ def fetch_accessibility_context(
     region: str = "US"
 ) -> AccessibilityDict:
     """
-    Fetches real-time spatial and accessibility standards context using Tavily Search API.
-    Supports regional queries and falls back cleanly to the verified catalog.
+    Looks up accessibility standards with the Tavily Search API. Supports regions and falls back to the catalog.
     """
     spec = fetch_regional_doorway_spec(region=region, query_override=query)
     reg_key = spec["region"]

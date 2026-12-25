@@ -29,7 +29,7 @@ def test_continuous_ci():
 
 def test_run_monte_carlo_generates_outputs(tmp_path):
     out_dir = str(tmp_path / "mc_test")
-    res = run_monte_carlo(n=6, seed=123, out_dir=out_dir)
+    run_monte_carlo(n=6, seed=123, out_dir=out_dir)
 
     csv_path = Path(out_dir) / "runs.csv"
     json_path = Path(out_dir) / "summary.json"

@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("mujoco", reason="install requirements-sim.txt for the fault tests")
 
-from backend import assist, faults, navigation as nav, physics3d as p3, worlds as wd
+from backend import assist, faults, navigation as nav, worlds as wd
 from backend.main import WorldRunRequest
 from scripts import stress_test as st
 from tests.test_assist import WALL_AHEAD, Rig, _world

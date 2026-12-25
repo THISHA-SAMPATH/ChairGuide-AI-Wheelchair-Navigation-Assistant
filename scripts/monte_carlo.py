@@ -1,11 +1,11 @@
 """
-Reproducible Monte Carlo Simulation and Sensitivity Sweep for WAYLO Shared-Autonomy Wheelchair Copilot.
+Reproducible Monte Carlo Simulation and Sensitivity Sweep for ChairGuide Shared-Autonomy Wheelchair Copilot.
 
 Evaluates 3 experimental conditions across randomized doorway scenarios:
 1. 'uncorrected': Open-loop driver with constant heading drift and tremor.
 2. 'corrective': Closed-loop human driver with visual feedback, reaction delay (0.2-0.6s),
    hand tremor, joystick noise, and fatigue accumulating over time.
-3. 'waylo': Corrective human driver assisted by WAYLO shared-autonomy copilot (local perception + dynamic alpha arbitration).
+3. 'waylo': Corrective human driver assisted by ChairGuide shared-autonomy copilot (local perception + dynamic alpha arbitration).
 
 CLI Args:
   --n: Number of randomized trials (default: 1000)
@@ -96,11 +96,11 @@ def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_ca
     trials_data: List[Dict[str, Any]] = []
     waylo_failures: List[Dict[str, Any]] = []
 
-    print(f"=================================================================")
-    print(f"  WAYLO REPRODUCIBLE MONTE CARLO (N={n}, Seed={seed})")
-    print(f"  Speeds: 0.60 to 1.20 m/s | Drift: -25.0 to +25.0 deg")
-    print(f"  LiDAR Noise: sigma=0.02m, Dropouts=2.0%, Latency=0.10s")
-    print(f"=================================================================")
+    print("=================================================================")
+    print(f"  ChairGuide REPRODUCIBLE MONTE CARLO (N={n}, Seed={seed})")
+    print("  Speeds: 0.60 to 1.20 m/s | Drift: -25.0 to +25.0 deg")
+    print("  LiDAR Noise: sigma=0.02m, Dropouts=2.0%, Latency=0.10s")
+    print("=================================================================")
 
     # Draw every trial first, then run them
     trials: List[Tuple[int, Dict[str, Any]]] = []
@@ -312,9 +312,9 @@ def run_monte_carlo(n: int = 1000, seed: int = 42, out_dir: str = "data/monte_ca
         print(f"{'OVERALL':<10} | {c:<12} | {c_str:<26} | {p_str:<26} | {cl_str:<22}")
     print("=" * 98)
 
-    # Print WAYLO Failure Cases Separately
+    # Print ChairGuide Failure Cases Separately
     print("\n" + "#" * 98)
-    print("  WAYLO FAILURE CASES / LIMITATIONS")
+    print("  ChairGuide FAILURE CASES / LIMITATIONS")
     print(f"  Total Failures: {len(waylo_failures)} / {n} runs ({len(waylo_failures)/n*100:.2f}%)")
     print("#" * 98)
     if not waylo_failures:
@@ -336,7 +336,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
     """
     Audit requirement 4: Sensitivity sweep varying reaction delay, visual gain,
     tremor, and fatigue over plausible physiological ranges.
-    Compares WAYLO vs Corrective baseline across randomized door widths and drifts.
+    Compares ChairGuide vs Corrective baseline across randomized door widths and drifts.
     Saves results to data/monte_carlo/sensitivity.csv.
     """
     out_path = Path(out_dir)
@@ -344,7 +344,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
     sweep_file = out_path / "sensitivity.csv"
 
     print("\n" + "=" * 98)
-    print("  RUNNING PHYSIOLOGICAL SENSITIVITY SWEEP (WAYLO vs CORRECTIVE BASELINE)")
+    print("  RUNNING PHYSIOLOGICAL SENSITIVITY SWEEP (ChairGuide vs CORRECTIVE BASELINE)")
     print("=" * 98)
 
     param_sweeps = {
@@ -403,7 +403,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
                     if s_c["min_door_clearance_m"] is not None and not s_c["collision"]:
                         corr_clears.append(s_c["min_door_clearance_m"])
 
-                # WAYLO metrics
+                # ChairGuide metrics
                 s_w = res["waylo"]
                 if s_w["collision"]:
                     waylo_colls += 1
@@ -454,7 +454,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
                 "min_clearance_passed_mean": round(mean_clr_w, 4)
             })
 
-            print(f"  {param_name}={val:<5}: Corrective Collisions={c_rate*100:4.1f}% | WAYLO Collisions={wc_rate*100:4.1f}% (Pass Rate={wp_rate*100:4.1f}%)")
+            print(f"  {param_name}={val:<5}: Corrective Collisions={c_rate*100:4.1f}% | ChairGuide Collisions={wc_rate*100:4.1f}% (Pass Rate={wp_rate*100:4.1f}%)")
 
     # Write sensitivity.csv
     fieldnames = list(sweep_rows[0].keys())
@@ -470,7 +470,7 @@ def run_sensitivity_sweep(out_dir: str = "data/monte_carlo", seed: int = 42,
 
 
 def main():
-    parser = argparse.ArgumentParser(description="WAYLO Reproducible Monte Carlo Simulation and Sensitivity Sweep")
+    parser = argparse.ArgumentParser(description="ChairGuide Reproducible Monte Carlo Simulation and Sensitivity Sweep")
     parser.add_argument("--n", type=int, default=1000, help="Number of Monte Carlo trials (default: 1000)")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for reproducibility (default: 42)")
     parser.add_argument("--out", type=str, default="data/monte_carlo", help="Output directory")

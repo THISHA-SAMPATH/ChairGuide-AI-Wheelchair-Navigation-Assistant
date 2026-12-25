@@ -96,3 +96,62 @@ def test_narrate_incident_sanitized_caregiver_summary(monkeypatch):
     assert "latency_ms" in audit[-1]
     assert "tokens" in audit[-1]
 
+
+
+def cloud_answers(monkeypatch, answer, sent=None):
+    """A pretend cloud that always gives this answer and notes what it was sent."""
+    monkeypatch.setenv("NEBIUS_API_KEY", "mock_key")
+    monkeypatch.setattr(nc, "_recent_calls", nc.deque(maxlen=nc.MAX_CLOUD_CALLS_PER_MINUTE))
+
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"choices": [{"message": {"content": json.dumps(answer)}}]}
+
+    def post(url, **kwargs):
+        if sent is not None:
+            sent.append(json.dumps(kwargs["json"]))
+        return Response()
+    monkeypatch.setattr(nc.requests, "post", post)
+
+
+def test_only_known_names_and_numbers_reach_the_cloud(monkeypatch):
+    sent = []
+    cloud_answers(monkeypatch, {"narrative": "Fine."}, sent)
+    nc.narrate_incident({"event_type": "Maria has ALS", "alpha": 0.5, "user_profile": "tremor", "speed_mps": float("nan"),
+                         "clearance_m": [1, 2]})
+    assert "Maria" not in sent[0] and "tremor" not in sent[0] and "NaN" not in sent[0]
+    assert "incident" in sent[0] and "0.5" in sent[0]
+
+
+def test_cloud_reply_without_settings_changes_nothing(monkeypatch):
+    cloud_answers(monkeypatch, {"intent_summary": "A greeting"})
+    assert nc.compile_voice_command("hello there")["understood"] is False
+    cloud_answers(monkeypatch, {"speed_cap_mps": 0.7, "understood": False})
+    assert nc.compile_voice_command("hello there")["understood"] is False
+    cloud_answers(monkeypatch, {"speed_cap_mps": 0.4})
+    assert nc.compile_voice_command("a bit calmer please")["understood"] is True
+
+
+def test_cloud_calls_are_limited_and_the_log_stays_small(monkeypatch):
+    sent = []
+    cloud_answers(monkeypatch, {"speed_cap_mps": 0.4}, sent)
+    nc.clear_nebius_audit_log()
+    answers = [nc.compile_voice_command("a bit calmer please") for _ in range(nc.MAX_CLOUD_CALLS_PER_MINUTE + 5)]
+    assert len(sent) == nc.MAX_CLOUD_CALLS_PER_MINUTE and answers[-1]["source"] == "fallback"
+    for _ in range(nc.MAX_AUDIT_ENTRIES + 5):
+        nc.log_nebius_call("test", None, 0.0, {}, "fallback")
+    assert len(nc.get_nebius_audit_log()) == nc.MAX_AUDIT_ENTRIES
+
+
+def test_error_text_does_not_repeat_the_request(monkeypatch):
+    monkeypatch.setenv("NEBIUS_API_KEY", "secret-key")
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("Bearer secret-key was refused")
+    monkeypatch.setattr(nc.requests, "post", fail)
+    out = nc.compile_voice_command("a bit calmer please")
+    assert "secret-key" not in json.dumps([out, nc.get_nebius_audit_log()])
+
+
+def test_invalid_clearance_counts_as_danger():
+    assert nc.compute_shared_autonomy_arbitration(10, float("nan"), 0.5) == 1.0

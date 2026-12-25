@@ -84,14 +84,12 @@ def test_control_loop_makes_zero_network_calls(monkeypatch):
     room = sim.build_room(1.2)
     scan = sim.lidar_scan(room, 0.0, 1.5, 0.0, noise_sigma_m=0.02, dropout_prob=0.02)
     gap = sim.detect_gap(scan, 1.5)
-    fr = sim.front_range(scan)
-    cl, cr = sim.side_clearances(scan)
-    assert gap is not None
+    sim.side_clearances(scan)
+    assert gap is not None and sim.front_range(scan) > 0
 
     # 2. Arbitration & control blending
     alpha = sim.core.compute_alpha(25.0, 0.20)
-    phi_cmd = sim.core.blend(0.2, 0.0, alpha)
-    v_cmd = sim.core.blend(0.8, 0.6, alpha)
+    assert 0.0 <= sim.core.blend(0.2, 0.0, alpha) <= 0.2
     assert 0.0 <= alpha <= 1.0
 
     # 3. Full closed-loop 50 Hz simulation (hundreds of control iterations)

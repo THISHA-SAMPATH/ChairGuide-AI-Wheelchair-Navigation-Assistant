@@ -3,5 +3,13 @@ name = "chairguide"
 version = "0.1.0"
 requires-python = ">=3.12"
 
+[tool.ruff]
+extend-exclude = ["legacy", "build"]
+
+[tool.ruff.lint]
+# Errors only: undefined and unused names, and common bugs. Unequal zip() lengths and unused loop names are intended here.
+select = ["E9", "F", "B", "PLE"]
+ignore = ["B007", "B905"]
+
 [tool.vercel]
 entrypoint = "backend.main:app"

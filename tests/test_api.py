@@ -1,9 +1,14 @@
+import json
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
+from backend import nebius_client
 from backend.main import app
 
 client = TestClient(app)
+DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 def test_health():
@@ -59,11 +64,11 @@ def test_lidar_scan_summary_reaches_the_model_prompt(monkeypatch):
 
     def fake(**kw):
         seen.update(kw)
-        return m.simulate_spatial_inference(kw["user_intent"], kw["steering_deg"], kw["speed_mps"])
+        return nebius_client.simulate_spatial_inference(kw["user_intent"], kw["steering_deg"], kw["speed_mps"])
     monkeypatch.setattr(m, "analyze_spatial_frame", fake)
     r = client.post("/api/spatial/analyze", json={"lidar_pose": {"x": 0.3, "y": 2.0, "heading_deg": 5}})
     assert r.status_code == 200
-    assert "2D LiDAR" in seen["image_payload"] and "Opening detected" in seen["image_payload"]
+    assert "2D LiDAR" in seen["scan_text"] and "Opening detected" in seen["scan_text"]
 
 
 def test_copilot_step_endpoint():
@@ -164,3 +169,54 @@ def test_closed_loop_returns_corrective_condition():
     assert "corrective" in r
     assert "waylo" in r
     assert "unassisted" in r
+
+
+def test_results_are_the_saved_files_without_the_single_runs():
+    r = client.get("/api/results").json()
+    saved = json.loads((DATA / "assist_benchmark" / "results.json").read_text(encoding="utf-8"))
+    assert r["driving"]["modes"] == saved["modes"]
+    assert "runs" not in r["driving"] and "runs" not in r["stress"]
+    assert r["stress"]["groups"]["with a fault"]["runs"] == 180
+    assert r["physics"]["passed"] and r["physics"]["checks"] == 60
+    assert {"driving", "timing", "stress", "stress_front_only", "home", "sensors", "physics"} == set(r)
+
+
+def test_showcase_shows_the_same_driver_with_and_without_the_copilot():
+    r = client.get("/api/showcase").json()
+    alone, assisted = r["runs"]["driver"], r["runs"]["assisted"]
+    assert r["world"]["id"] == r["world_id"]
+    assert all(alone["frames"][0][k] == assisted["frames"][0][k] for k in ("x", "y"))
+    assert alone["outcome"] == "contact" and all(f.get("alpha", 0) == 0 for f in alone["frames"])
+    assert assisted["outcome"] == "arrived" and max(f.get("alpha", 0) for f in assisted["frames"]) > 0
+    assert len(assisted["frames"][0]["people"]) == len(r["world"]["people"])
+
+
+@pytest.mark.parametrize("url,body", [
+    ("/api/kinematics/blend", '{"user_linear_vel": NaN}'),
+    ("/api/v1/copilot-step", '{"speed_input": Infinity}'),
+    ("/api/perception/scan", '{"door_width_m": -3}'),
+    ("/api/spatial/analyze", '{"lidar_pose": {"x": "left"}}'),
+    ("/api/v1/voice-command", '{"command": "%s"}' % ("a" * 5000)),
+    ("/api/v1/ledger/event", '{"event_type": "scrape", "details": {"note": "private words"}}'),
+])
+def test_bad_values_get_a_plain_refusal(url, body):
+    r = client.post(url, content=body, headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert "private words" not in r.text and "aaaa" not in r.text
+
+
+def test_client_text_is_not_passed_to_the_model_as_a_scene(monkeypatch):
+    import backend.main as m
+    seen = {}
+
+    def fake(**kw):
+        seen.update(kw)
+        return nebius_client.simulate_spatial_inference(kw["user_intent"], kw["steering_deg"], kw["speed_mps"])
+    monkeypatch.setattr(m, "analyze_spatial_frame", fake)
+    assert client.post("/api/spatial/analyze", json={"frame_metadata": "cHJpdmF0ZSBpbWFnZQ=="}).status_code == 200
+    assert "cHJpdmF0" not in str(seen)
+
+
+def test_every_listed_address_exists():
+    paths = {route.path for route in client.app.routes}
+    assert set(client.get("/api/overview").json()["endpoints"].values()) <= paths

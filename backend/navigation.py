@@ -112,6 +112,11 @@ class ObstacleMap:
         ij = np.clip(ij, 0, self.n - 1)
         return ij[:, 1], ij[:, 0]
 
+    def around(self, rows: np.ndarray, cols: np.ndarray, reach: int = 1) -> Tuple[np.ndarray, np.ndarray]:
+        """The squares within `reach` of each square, itself included, shaped (neighbours, squares)."""
+        i, j = (g.reshape(-1, 1) for g in np.mgrid[-reach:reach + 1, -reach:reach + 1])
+        return np.clip(rows + i, 0, self.n - 1), np.clip(cols + j, 0, self.n - 1)
+
     def add(self, layer: str, points: np.ndarray, gain: int = 2) -> None:
         if not len(points):
             return
@@ -134,29 +139,37 @@ class ObstacleMap:
             jumps = np.hypot(*np.diff(surfaces, axis=0).T) < 0.6
             a, b = surfaces[:-1][jumps], surfaces[1:][jumps]
             rows, cols = self.cells(np.concatenate([surfaces, *[a + f * (b - a) for f in np.arange(0.1, 1.0, 0.1)]]))
-            for i in (-1, 0, 1):
-                for j in (-1, 0, 1):
-                    beside[np.clip(rows + i, 0, self.n - 1), np.clip(cols + j, 0, self.n - 1)] = True
+            beside[self.around(rows, cols)] = True
         beside = beside.reshape(-1)
-        steps = np.arange(0.0, 6.0, self.CELL)
+        steps = np.arange(0.0, min(6.0, float(reach.max(initial=0.0)) + self.CELL), self.CELL)
         keep = steps[None, :] < (reach[:, None] - 0.12)
         points = origin + directions[:, None, :] * steps[None, :, None]
-        cells = np.unique(np.ravel_multi_index(self.cells(points[keep]), (self.n, self.n)))
+        where = np.ravel_multi_index(self.cells(points.reshape(-1, 2)), (self.n, self.n)).reshape(points.shape[:2])
+        cells = self._once(where[keep])
         cells = cells[~beside[cells]]
         self.seen_free.reshape(-1)[cells] = np.minimum(self.seen_free.reshape(-1)[cells] + 1, 1000)
         body = self.score["body"].reshape(-1)
         body[cells] = np.maximum(body[cells] - 2, 0)
-        self._count_noise(points, steps[None, :] < np.minimum(reach[:, None] - 0.02, 2.5), surfaces)
+        self._count_noise(where, steps[None, :] < np.minimum(reach[:, None] - 0.02, 2.5), surfaces)
         far = keep & (steps[None, :] > self.KEEP_NEAR_M) & (steps[None, :] < 3.0)
-        cells = np.unique(np.ravel_multi_index(self.cells(points[far]), (self.n, self.n)))
+        cells = self._once(where[far])
         for layer in ("low", "high"):
             score = self.score[layer].reshape(-1)
             score[cells] = np.maximum(score[cells] - 1, 0)
 
-    def _count_noise(self, points: np.ndarray, passed: np.ndarray, surfaces: np.ndarray) -> None:
+    def _once(self, cells: np.ndarray) -> np.ndarray:
+        """Each square once, in order. Much faster here than np.unique."""
+        mask = np.zeros(self.n * self.n, dtype=bool)
+        mask[cells] = True
+        return np.flatnonzero(mask)
+
+    def _count_noise(self, where: np.ndarray, passed: np.ndarray, surfaces: np.ndarray) -> None:
         hits, crossed = self.hits.reshape(-1), self.crossed.reshape(-1)
-        hit = np.unique(np.ravel_multi_index(self.cells(surfaces), (self.n, self.n))) if len(surfaces) else np.zeros(0, dtype=int)
-        through = np.setdiff1d(np.ravel_multi_index(self.cells(points[passed]), (self.n, self.n)), hit)
+        hit = self._once(np.ravel_multi_index(self.cells(surfaces), (self.n, self.n)))
+        mask = np.zeros(self.n * self.n, dtype=bool)
+        mask[where[passed]] = True
+        mask[hit] = False
+        through = np.flatnonzero(mask)
         hits[hit] += 1
         crossed[through] += 1
         both = np.concatenate([hit, through])
@@ -171,11 +184,8 @@ class ObstacleMap:
         doorway look too narrow. Squares out of view keep their counts, so nothing beside the chair is forgotten.
         """
         rate = lambda r, c: self.hits[r, c] / np.maximum(self.hits[r, c] + self.crossed[r, c], 1.0)
-        solid_beside = np.zeros(len(rows), dtype=bool)
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                r, c = np.clip(rows + i, 0, self.n - 1), np.clip(cols + j, 0, self.n - 1)
-                solid_beside |= (rate(r, c) > 0.67) & (self.hits[r, c] >= 3)
+        near = self.around(rows, cols)
+        solid_beside = ((rate(*near) > 0.67) & (self.hits[near] >= 3)).any(axis=0)
         return solid_beside & (rate(rows, cols) < 0.33) & (self.crossed[rows, cols] >= 3)
 
     def note_known(self, points: np.ndarray, and_beside: bool = False) -> None:
@@ -201,12 +211,7 @@ class ObstacleMap:
 
     def beside_known(self, points: np.ndarray) -> np.ndarray:
         """Which points lie in or right next to a square that already holds an obstacle?"""
-        rows, cols = self.cells(points)
-        near = np.zeros(len(points), dtype=bool)
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                near |= self.score["body"][np.clip(rows + i, 0, self.n - 1), np.clip(cols + j, 0, self.n - 1)] >= 4
-        return near
+        return (self.score["body"][self.around(*self.cells(points))] >= 4).any(axis=0)
 
     def note_solid(self, points: np.ndarray) -> None:
         cells = np.unique(np.ravel_multi_index(self.cells(points), (self.n, self.n))) if len(points) else []
@@ -356,7 +361,12 @@ class PeopleTracker:
         self.sightings: List[Tuple[float, float, float]] = []
 
     def update(self, outline: np.ndarray, origin: np.ndarray, facing: np.ndarray, grid: ObstacleMap, t: float) -> None:
-        for centre, radius in self._newcomers(outline, origin, grid):
+        in_view = lambda place: float((np.array(place) - origin) @ facing) > 0.1
+        self.follow(list(self.newcomers(outline, origin, grid)), t, in_view)
+
+    def follow(self, found: List[Tuple[Tuple[float, float], float]], t: float, in_view) -> None:
+        """Match sightings (centre, radius) to the people already followed. `in_view` tells whether a place can be seen."""
+        for centre, radius in found:
             best = min(self.tracks, key=lambda k: math.dist(k.at(t), centre), default=None)
             if best is None or best.t == t or math.dist(best.at(t), centre) > 0.45:
                 self.tracks.append(Track(*centre, t, radius, path=[(t, *centre)]))
@@ -375,21 +385,17 @@ class PeopleTracker:
         def keep(k: Track) -> bool:
             if not k.confirmed:
                 return t - k.t < 0.35
-            in_view = float((np.array(k.at(t)) - origin) @ facing) > 0.1
             unseen = self.REMEMBER_UNSEEN_S if k.moving else self.REMEMBER_PAUSED_S
-            return t - k.t < (self.REMEMBER_MISSED_S if in_view else unseen)
+            return t - k.t < (self.REMEMBER_MISSED_S if in_view(k.at(t)) else unseen)
         self.tracks = [k for k in self.tracks if keep(k)]
 
     @staticmethod
-    def _newcomers(outline: np.ndarray, origin: np.ndarray, grid: ObstacleMap):
+    def newcomers(outline: np.ndarray, origin: np.ndarray, grid: ObstacleMap):
         if not len(outline):
             return
         cells = grid.cells(outline)
-        fixed = np.zeros(len(outline), dtype=bool)   # right next to something that has always been there, such as a door frame
-        for i in (-1, 0, 1):
-            for j in (-1, 0, 1):
-                near = np.clip(cells[0] + i, 0, grid.n - 1), np.clip(cells[1] + j, 0, grid.n - 1)
-                fixed |= (grid.seen_solid[near] >= 4) & (grid.seen_solid[near] * 2 >= grid.seen_free[near])
+        near = grid.around(*cells)                   # right next to something that has always been there, such as a door frame
+        fixed = ((grid.seen_solid[near] >= 4) & (grid.seen_solid[near] * 2 >= grid.seen_free[near])).any(axis=0)
         points = outline[(grid.seen_free[cells] >= 4) & ~fixed]
         points = points[np.hypot(*(points - origin).T) < 6.0]
         if len(points) < 4:

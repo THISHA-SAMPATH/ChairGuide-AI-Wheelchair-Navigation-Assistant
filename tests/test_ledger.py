@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from backend.ledger import MobilityLedger, DEFAULT_COST_ASSUMPTIONS, VALID_EVENT_TYPES
+from backend.ledger import MobilityLedger, VALID_EVENT_TYPES
 from backend.main import app
 from backend import simulation as sim
 
@@ -46,12 +46,12 @@ def test_record_sim_run_and_metrics():
     assert 0.0 <= metrics["independence_ratio_authority"] <= 1.0
     assert metrics["corrections_saved"] >= 1
     assert metrics["estimated_repair_cost_avoided_usd"] > 0
-    assert "LABELED AS MODEL ASSUMPTIONS" in metrics["cost_assumptions"]["disclaimer"]
+    assert "not a real saving" in metrics["cost_assumptions"]["disclaimer"]
 
 
 def test_configurable_cost_assumptions():
     custom_assumptions = {
-        "disclaimer": "LABELED AS MODEL ASSUMPTIONS: Custom clinical trial figures.",
+        "disclaimer": "Custom prices.",
         "scrape_repair_cost_usd": 200.0,
         "collision_repair_cost_usd": 1200.0,
         "near_miss_averted_cost_usd": 500.0
@@ -91,4 +91,4 @@ def test_ledger_api_endpoints():
     assert m["status"] == "SUCCESS"
     assert "independence_ratio" in m
     assert m["cost_assumptions"]["collision_repair_cost_usd"] == 900.0
-    assert "LABELED AS MODEL ASSUMPTIONS" in m["cost_assumptions"]["disclaimer"]
+    assert "not a real saving" in m["cost_assumptions"]["disclaimer"]

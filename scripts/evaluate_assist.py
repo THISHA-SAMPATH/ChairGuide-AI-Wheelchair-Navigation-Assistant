@@ -1,8 +1,8 @@
 """
-Compare three ways of driving through the same random rooms with the same simulated drifting driver:
-the driver alone, the earlier hand-tuned doorway controller, and the new copilot.
+Compare ways of driving through the same random rooms with the same simulated drifting driver:
+the driver alone, the earlier hand-tuned doorway controller, and the new copilot (with and without its side scanners).
 
-    python scripts/evaluate_assist.py                        # 160 scenarios, seed 2027, several minutes
+    python scripts/evaluate_assist.py                        # 160 scenarios, seed 2029, several minutes
     python scripts/evaluate_assist.py --n 24 --seed 1 --out ""   # quick try, nothing saved
     python scripts/evaluate_assist.py --timing               # time taken by each control step on this computer
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from backend import physics3d as p3, worlds as wd  # noqa: E402
 
-MODES = ("driver", "hand_tuned", "assisted")
+MODES = ("driver", "hand_tuned", "assisted_front_only", "assisted")
 KINDS = ("doorway", "doorway", "people", "unaware_people", "built_in", "glass")
 STILL_MPS, STILL_RAD_S = 0.05, 0.10
 
@@ -92,7 +92,8 @@ def result_of(run) -> str:
 def drive(job):
     seed, index, mode = job
     kind, world, drift = scenario(seed, index)
-    run = wd.run_world(world, seed=seed * 10_000 + index, mode=mode, drift_deg=drift, max_time_s=60.0)
+    run = wd.run_world(world, seed=seed * 10_000 + index, mode=mode.removesuffix("_front_only"),
+                       side_sensors=not mode.endswith("_front_only"), drift_deg=drift, max_time_s=60.0)
     return {"index": index, "kind": kind, "world": world.id, "mode": mode, "result": result_of(run),
             "drift_deg": round(drift, 1), "contact": run["contact"], "time_s": run["summary"]["duration_s"],
             "mean_alpha": run["summary"]["mean_alpha"], "final_status": run["summary"]["final_status"],
@@ -139,7 +140,7 @@ def measure_timing(out: Path) -> None:
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--n", type=int, default=160)
-    ap.add_argument("--seed", type=int, default=2027)
+    ap.add_argument("--seed", type=int, default=2029)
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 3))
     ap.add_argument("--modes", default=",".join(MODES))
     ap.add_argument("--only", default="", help="comma-separated scenario numbers, for looking into single cases")
@@ -163,7 +164,7 @@ def main():
                                  if any(r["kind"] == k for r in mine)}}
     for m in modes:
         for name, s in report["modes"][m].items():
-            print(f"{m:11s}{name:23s}" + "  ".join(f"{k} {s[k]['pct']:5.1f}%" for k in ("arrived", "stopped", "hit", "walked_into"))
+            print(f"{m:20s}{name:23s}" + "  ".join(f"{k} {s[k]['pct']:5.1f}%" for k in ("arrived", "stopped", "hit", "walked_into"))
                   + f"  n={s['runs']}  time {s['median_time_s']}s  hit speed {s['median_hit_speed_mps']}  authority {s['mean_authority']}")
     for r in rows:
         if r["mode"] == "assisted" and r["result"] != "arrived":

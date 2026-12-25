@@ -1,5 +1,5 @@
 """
-WAYLO: Nebius AI Studio Client (NVIDIA Nemotron).
+ChairGuide: Nebius AI Studio Client (NVIDIA Nemotron).
 
 Handles non-control reasoning tasks via Nebius Token Factory (NVIDIA Nemotron):
 1. compile_voice_command: Compiles natural-language voice instructions into bounded configuration
@@ -20,7 +20,8 @@ import math
 import os
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from collections import deque
+from typing import Any, Deque, Dict, List, Optional
 
 import requests
 from dotenv import load_dotenv
@@ -33,7 +34,25 @@ DEFAULT_NEBIUS_BASE_URL = os.getenv("NEBIUS_BASE_URL", "https://api.tokenfactory
 DEFAULT_MODEL = os.getenv("NEBIUS_MODEL", "nvidia/nemotron-3-ultra")
 
 # In-memory audit trail of Nebius API calls
-_NEBIUS_AUDIT_LOG: List[Dict[str, Any]] = []
+MAX_AUDIT_ENTRIES = 500
+_NEBIUS_AUDIT_LOG: Deque[Dict[str, Any]] = deque(maxlen=MAX_AUDIT_ENTRIES)
+
+# Each call costs money, so one server process makes at most this many a minute. After that the offline rules answer.
+MAX_CLOUD_CALLS_PER_MINUTE = 30
+_recent_calls: Deque[float] = deque(maxlen=MAX_CLOUD_CALLS_PER_MINUTE)
+
+
+def _may_call_cloud() -> bool:
+    now = time.monotonic()
+    if len(_recent_calls) == MAX_CLOUD_CALLS_PER_MINUTE and now - _recent_calls[0] < 60.0:
+        return False
+    _recent_calls.append(now)
+    return True
+
+
+def _problem(error: Exception) -> str:
+    """Kind of failure only: the full message can repeat request details."""
+    return type(error).__name__
 
 
 def get_api_key(api_key: Optional[str] = None) -> Optional[str]:
@@ -84,25 +103,15 @@ def compute_shared_autonomy_arbitration(
     hazard_risk: int,
     clearance_left: float,
     clearance_right: float,
-    min_safe_clearance: float = 0.35,
     is_emergency: bool = False
 ) -> float:
     """
     Local deterministic arbitration blending factor alpha in [0.0, 1.0].
     Executed strictly locally on the wheelchair compute unit.
     """
-    if is_emergency:
-        return 1.0
-
-    min_clearance = min(clearance_left, clearance_right)
-    risk_factor = min(1.0, max(0.0, hazard_risk / 100.0))
-
-    clearance_penalty = 0.0
-    if min_clearance < min_safe_clearance:
-        clearance_penalty = (min_safe_clearance - max(0.0, min_clearance)) / min_safe_clearance
-
-    raw_alpha = (0.55 * risk_factor) + (0.45 * clearance_penalty)
-    return float(core.clamp(round(raw_alpha, 3), 0.0, 1.0))
+    if any(math.isnan(c) for c in (clearance_left, clearance_right)):
+        return 1.0                                   # an invalid reading counts as danger
+    return round(core.compute_alpha(hazard_risk, max(0.0, min(clearance_left, clearance_right)), is_emergency), 3)
 
 
 def _extract_json(text: str) -> dict:
@@ -212,7 +221,7 @@ def compile_voice_command(
     active_key = get_api_key(api_key)
     active_base_url = (base_url or DEFAULT_NEBIUS_BASE_URL).rstrip("/")
 
-    if not active_key:
+    if not active_key or not _may_call_cloud():
         fallback = _fallback_compile_voice(text)
         log_nebius_call("compile_voice_command", model=None, latency_ms=(time.time() - t0) * 1000,
                         tokens={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
@@ -220,14 +229,15 @@ def compile_voice_command(
         return fallback
 
     system_prompt = (
-        "You are the WAYLO Wheelchair Voice Command Compiler running on NVIDIA Nemotron on Nebius Token Factory. "
+        "You are the ChairGuide Wheelchair Voice Command Compiler running on NVIDIA Nemotron on Nebius Token Factory. "
         "Translate the user's spoken mobility intent into a strictly bounded JSON configuration object.\n"
         "Allowed keys:\n"
         "{\n"
         '  "speed_cap_mps": <float between 0.2 and 1.0>,\n'
         '  "clearance_margin_m": <float between 0.05 and 0.50>,\n'
         '  "door_mode": "standard" | "narrow" | "cautious",\n'
-        '  "intent_summary": "<clear 1-sentence description>"\n'
+        '  "intent_summary": "<clear 1-sentence description>",\n'
+        '  "understood": <false if the text does not ask for a change of speed, room or door behaviour>\n'
         "}\n"
         "Respond ONLY with valid JSON."
     )
@@ -254,6 +264,9 @@ def compile_voice_command(
         tokens = resp_data.get("usage", {})
 
         parsed = _extract_json(content)
+        # A reply that names no setting must not reset the driver's settings to the defaults
+        understood = parsed.get("understood") is not False and bool(
+            {"speed_cap_mps", "clearance_margin_m", "door_mode"} & parsed.keys())
 
         # Deterministic Safety Layer (Final Authority): clamp to hard physical limits
         raw_speed = float(parsed.get("speed_cap_mps", 0.7))
@@ -274,10 +287,11 @@ def compile_voice_command(
         return {
             "status": "SUCCESS",
             "stop_requested": False,
+            "understood": understood,
             "speed_cap_mps": speed_cap,
             "clearance_margin_m": clearance_margin,
             "door_mode": door_mode,
-            "intent_summary": parsed.get("intent_summary", f"Command parsed: {text}"),
+            "intent_summary": str(parsed.get("intent_summary") or "Request translated into settings")[:300],
             "source": "nebius_cloud",
             "model": model or DEFAULT_MODEL,
             "latency_ms": round(latency_ms, 2)
@@ -286,10 +300,10 @@ def compile_voice_command(
     except Exception as e:
         latency_ms = (time.time() - t0) * 1000
         fallback = _fallback_compile_voice(text)
-        fallback["api_notice"] = f"Nebius call failed ({str(e)}), deterministic safety layer applied"
+        fallback["api_notice"] = f"Nebius call failed ({_problem(e)}), offline rules used"
         log_nebius_call("compile_voice_command", model=model, latency_ms=latency_ms,
                         tokens={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
-                        source="fallback", status=f"FAILED: {str(e)}")
+                        source="fallback", status=f"FAILED: {_problem(e)}")
         return fallback
 
 
@@ -335,6 +349,8 @@ def _fallback_narrate_incident(event: Dict[str, Any]) -> Dict[str, Any]:
 
 _NARRATION_FIELDS = {"timestamp_s", "door_width_m", "clearance_m", "min_clearance_m", "copilot_alpha",
                      "alpha", "speed_mps", "peak_risk", "duration_s", "aeb_triggered"}
+_NARRATION_EVENTS = {"near_miss", "collision", "scrape", "human_rescue", "assist_engaged", "incident",
+                     "doorway_centering_assist", "narrow_hallway_maneuver"}
 
 
 def narrate_incident(
@@ -355,11 +371,13 @@ def narrate_incident(
     # arrays and anything unrecognised are dropped.
     clean_event = {
         k: v for k, v in sanitized_event.items()
-        if (k == "event_type" and isinstance(v, str))
-        or (k in _NARRATION_FIELDS and isinstance(v, (int, float)))
+        if k in _NARRATION_FIELDS and isinstance(v, (int, float)) and math.isfinite(v)
     }
+    # The name of the event is text as well, so only known names pass
+    name = sanitized_event.get("event_type")
+    clean_event["event_type"] = name if isinstance(name, str) and name in _NARRATION_EVENTS else "incident"
 
-    if not active_key:
+    if not active_key or not _may_call_cloud():
         fallback = _fallback_narrate_incident(clean_event)
         log_nebius_call("narrate_incident", model=None, latency_ms=(time.time() - t0) * 1000,
                         tokens={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
@@ -372,10 +390,10 @@ def narrate_incident(
     }
 
     system_prompt = (
-        "You are the WAYLO Mobility Caregiver Assistant running on NVIDIA Nemotron on Nebius Token Factory. "
+        "You are the ChairGuide Mobility Caregiver Assistant running on NVIDIA Nemotron on Nebius Token Factory. "
         "Analyze the provided sanitized wheelchair telemetry event and write a concise, compassionate, "
         "1-2 sentence plain-English summary for a family caregiver or clinician explaining what occurred "
-        "and how WAYLO's safety systems responded.\n"
+        "and how ChairGuide's safety systems responded.\n"
         "Respond ONLY with a valid JSON object in this format:\n"
         "{\n"
         '  "narrative": "<1-2 sentence plain English summary>"\n'
@@ -402,8 +420,8 @@ def narrate_incident(
         tokens = resp_data.get("usage", {})
 
         parsed = _extract_json(content)
-        narrative = parsed.get("narrative", "")
-        if not narrative:
+        narrative = parsed.get("narrative")
+        if not isinstance(narrative, str) or not narrative.strip():
             narrative = _fallback_narrate_incident(clean_event)["narrative"]
 
         log_nebius_call("narrate_incident", model=model, latency_ms=latency_ms,
@@ -421,10 +439,10 @@ def narrate_incident(
     except Exception as e:
         latency_ms = (time.time() - t0) * 1000
         fallback = _fallback_narrate_incident(clean_event)
-        fallback["api_notice"] = f"Nebius call failed ({str(e)}), offline caregiver fallback provided"
+        fallback["api_notice"] = f"Nebius call failed ({_problem(e)}), offline template used"
         log_nebius_call("narrate_incident", model=model, latency_ms=latency_ms,
                         tokens={"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0},
-                        source="fallback", status=f"FAILED: {str(e)}")
+                        source="fallback", status=f"FAILED: {_problem(e)}")
         return fallback
 
 
@@ -571,20 +589,22 @@ def sanitize_inference(parsed: dict, fallback: dict) -> dict:
 
 
 def analyze_spatial_frame(
-    image_payload: str = "",
+    scan_text: str = "",
     user_intent: str = "align_doorway",
     steering_deg: float = 0.0,
     speed_mps: float = 0.8,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     model: str = DEFAULT_MODEL,
-    accessibility_context: Optional[Any] = None,
-    **kwargs
+    accessibility_context: Optional[Any] = None
 ) -> dict:
     """
     Deterministic spatial inference wrapper.
     Ensures clearance and arbitration alpha values are ALWAYS determined by the local
-    deterministic safety layer, never by LLM hallucinations.
+    deterministic safety layer, never by the language model.
+
+    `scan_text` is the short sentence that this program writes about a simulated scan. Never pass sensor data or
+    anything received from a client: it goes to the cloud.
     """
     t0 = time.time()
     fallback = simulate_spatial_inference(
@@ -595,19 +615,19 @@ def analyze_spatial_frame(
     )
 
     active_key = get_api_key(api_key)
-    if not active_key:
+    if not active_key or not _may_call_cloud():
         return fallback
 
     active_base_url = (base_url or DEFAULT_NEBIUS_BASE_URL).rstrip("/")
     headers = {"Authorization": f"Bearer {active_key}", "Content-Type": "application/json"}
     system_prompt = (
-        "You are WAYLO High-Level Spatial Mobility Assistant on NVIDIA Nemotron on Nebius Token Factory. "
+        "You are ChairGuide High-Level Spatial Mobility Assistant on NVIDIA Nemotron on Nebius Token Factory. "
         "Provide a high-level situational summary for the user intent. "
         "Respond ONLY with valid JSON: {\"spatial_summary\": \"<clear 1-2 sentence description>\"}"
     )
     user_prompt = f"User Intent: {user_intent}, Steering: {steering_deg} deg, Speed: {speed_mps} m/s."
-    if image_payload:
-        user_prompt += f", Scene: {image_payload}"
+    if scan_text:
+        user_prompt += f", Scene: {scan_text}"
 
     try:
         resp = requests.post(
@@ -627,7 +647,8 @@ def analyze_spatial_frame(
         parsed = _extract_json(content)
 
         # Merge summary but preserve deterministic clearances and alpha
-        fallback["spatial_summary"] = parsed.get("spatial_summary", fallback["spatial_summary"])
+        if isinstance(parsed.get("spatial_summary"), str):
+            fallback["spatial_summary"] = parsed["spatial_summary"][:600]
         fallback["source"] = "nebius_cloud"
         fallback["model"] = model or DEFAULT_MODEL
         log_nebius_call("spatial_summary", model=model, latency_ms=latency_ms, tokens=tokens, source="nebius_cloud")
@@ -635,7 +656,7 @@ def analyze_spatial_frame(
 
     except Exception as e:
         fallback["source"] = "simulated_copilot_engine (API fallback)"
-        fallback["api_notice"] = f"Nebius API call failed: {str(e)}"
+        fallback["api_notice"] = f"Nebius API call failed: {_problem(e)}"
         return fallback
 
 
