@@ -28,17 +28,22 @@ A review of the whole repository: code, data, documents, tests and the app. It l
 
 ## Done since the review
 
-**Side and rear scanners.** At the time of the review, 23 of 28 hits in the stress test were people beside or behind the chair, where it had no sensors. It now has two simulated scanners there. In the same 360 drives, with new random numbers, the chair hit something 27 times without them and 2 times with them. All contact, including people who walked into the still chair, went from 67 to 58.
+**Side and rear scanners.** At the time of the review, 23 of 28 hits in the stress test were people beside or behind the chair, where it had no sensors. It now has two simulated scanners there. In the same 360 drives, with new random numbers, the chair hit something 27 times without them and 2 times with them. All contact, including people who walked into the still chair, went from 68 to 61.
+
+**A first trained model.** It guesses the driver's direction. It did not reliably beat a simple rule (89% against 87% arrived), so the app does not use it. See the [model description](INTENT_MODEL.md).
+
+**The missed door wall.** In 2 of 630 drives without a known destination the chair touched the same door wall. When something was already closer than the safety margin, the check compared only the smallest gap. One false reading inside the chair's outline had the smallest gap, so the real wall beside it was ignored. The check now looks at each obstacle separately, and a test covers it. All benchmarks were repeated with the same drives: neither drive touches the wall any more, the main comparison ended the same in all 640 drives, and the stress test still has 2 hits. The price in the 360 stress-test drives: 213 arrivals instead of 216, and 59 drives instead of 56 ended with someone walking into the still chair.
 
 ## Still open
 
 | Priority | Problem | Evidence | What to do |
 | :--- | :--- | :--- | :--- |
-| 1 | The chair stops for people but does not get out of their way | 56 of 360 stress-test drives ended with someone walking into the still chair | Let the copilot step aside when there is room; predict where people walk |
-| 1 | Some control steps are too slow | 1.54% took longer than 20 ms, the longest 62 ms | Move route planning out of the control loop, then measure again |
+| 1 | The chair stops for people but does not get out of their way | 59 of 360 stress-test drives ended with someone walking into the still chair | Let the copilot step aside when there is room; predict where people walk |
+| 1 | Some control steps are too slow | 7.7% took longer than 20 ms in the saved run, the longest 39 ms. Two earlier runs gave 1.5% and 3.5% | Move route planning out of the control loop, then measure again |
 | 1 | A stuck joystick is not noticed | 0 of 12 noticed | Compare the joystick with its own recent pattern; ask the driver to let go when it looks stuck |
 | 1 | Glass is invisible | Hit in 26 of 26 drives | Add a simulated ultrasonic sensor |
 | 2 | The chair gives up too often | 7 of 36 homes without a fault not completed | Study the 7 drives; improve backing out of tight places |
+| 2 | The copilot's own suggestions are still judged by the smallest gap only | `_best` in `backend/assist.py`. The repaired safety check looks at every command afterwards, so this is not a known cause of hits, but it may cause extra stops (not tested) | Judge each obstacle separately there too, then repeat the benchmarks |
 | 2 | A dead motor is noticed late or not at all | 9 of 13 noticed | Compare each wheel with its command |
 | 2 | No real people have used it | None | Talk to wheelchair users and an occupational therapist about the home check first |
 | 2 | The license of the 20 depth frames is unclear | The dataset page names none | Ask the authors, or remove the frames and download them when needed |
@@ -53,12 +58,12 @@ A review of the whole repository: code, data, documents, tests and the app. It l
 
 1. **Close the safety gaps in simulation:** ultrasonic sensor, stuck joystick, motor check, stepping aside for people. Done when the stress test, with new random numbers, shows clearly fewer hits and no new false alarms.
 2. **Keep every step inside 20 ms:** planning outside the loop. Done when no step in the benchmark is over the limit on the development PC. This is still not proof for a chair's computer.
-3. **Add the first learned model** (below), compared with today's copilot.
+3. **Offer driving without a destination,** using the simple joystick rule. Done when it passes the stress test with new random numbers.
 4. **Get the home check in front of people:** five wheelchair users or therapists, with their consent, checking a plan of a home they know.
 
 ## Machine learning
 
-Nothing in ChairGuide is learned today. The rules fail in places where learning could help. In every case the fixed safety check keeps the last word, and the model must be able to say "not sure".
+The app uses no learned model. Idea 1 was tried and not adopted. The rules fail in places where learning could help. In every case the fixed safety check keeps the last word, and the model must be able to say "not sure".
 
 | Idea | Why here | Data | How to judge it | Risk |
 | :--- | :--- | :--- | :--- | :--- |
@@ -68,4 +73,4 @@ Nothing in ChairGuide is learned today. The rules fail in places where learning 
 | **4. Learn one driver's pull** and correct for it slowly | Drift differs for each person and day | The drive itself, kept on the computer | Driver effort and hits, with a limit on the correction | Could hide a change in the person's condition |
 | **5. Is something broken?** Learn normal joystick and wheel behaviour | Stuck joystick 0 of 12, motor 9 of 13 | Drives without faults; test on the fault runs | Noticed faults, delay, false alarms | False alarms stop the chair |
 
-Start with 1: first a simple model (logistic regression or boosted trees), then a small temporal network, and keep the network only if it is clearly better. Idea 5 may not need learning at all, so try a simple rule first. Do not use reinforcement learning to drive the chair: it is hard to check and needs far more realism than this simulator has.
+Idea 1 would need more varied drivers, ideally recorded from people who agreed to it, before another try. Idea 5 may not need learning at all, so try a simple rule first. Do not use reinforcement learning to drive the chair: it is hard to check and needs far more realism than this simulator has.

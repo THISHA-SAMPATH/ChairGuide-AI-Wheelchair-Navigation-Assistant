@@ -36,8 +36,8 @@ The phases below are the original research plan. Where they stand:
 |---|---|
 | 0 Baseline | Done |
 | 1 Scenarios and 3D | Done (steps 1 to 3 above) |
-| 2 Learned joystick intent | Not started. The research hypothesis is untested |
-| 3 Independent safety check | Done for the hand-tuned copilot, not yet with a learned one |
+| 2 Learned joystick intent | Tried, not adopted: no reliable gain over a simple rule ([details](docs/INTENT_MODEL.md)). A learned policy without the safety check was not compared, so the hypothesis is only partly tested |
+| 3 Independent safety check | Done for the hand-tuned copilot, and tried with a learned model that the app does not use |
 | 4 and 5 EEG, ECG and EDA | Not started, and not planned for now |
 | 6 Learned depth perception | Not started. The older depth detector was measured and does not work as a door detector |
 | 7 Packaging | Installer, automatic tests and guides are done; splitting large files and model versions are open |

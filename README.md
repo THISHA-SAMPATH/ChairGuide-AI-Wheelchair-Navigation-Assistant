@@ -21,7 +21,7 @@ In another 12% of the copilot's drives, a person who never stops walked into the
 
 The copilot has known weak spots. It cannot see glass, it stops for people but does not get out of their way, it did not notice a stuck joystick, and about 1.5% of its control steps took too long for real-time use.
 
-**More:** [user guide](docs/USER_GUIDE.md) · [review of the project, with open problems](docs/AUDIT.md) · [implementation plan](IMPLEMENTATION_PLAN.md) · [putting it on Vercel](VERCEL_DEPLOY.md)
+**More:** [user guide](docs/USER_GUIDE.md) · [review of the project, with open problems](docs/AUDIT.md) · [the trained model that did not make it](docs/INTENT_MODEL.md) · [implementation plan](IMPLEMENTATION_PLAN.md) · [putting it on Vercel](VERCEL_DEPLOY.md)
 
 ## Start it
 
@@ -69,7 +69,7 @@ flowchart LR
 
 | Part | Where it runs | What it does |
 | :--- | :--- | :--- |
-| Map, route, shared control, safety check | This computer | A control step typically takes 4.3 ms on the development PC ([measured](data/assist_benchmark/timing.json)) |
+| Map, route, shared control, safety check | This computer | A control step typically takes 6.4 ms on the development PC ([measured](data/assist_benchmark/timing.json)) |
 | Home check | This computer | Geometry only, no AI model |
 | Voice requests | This computer, or NVIDIA Nemotron on Nebius with a key | Turns a sentence into a speed limit, room to keep and care at doors, inside fixed limits. "Stop" is always recognised here |
 | Event summary | This computer, or Nemotron with a key | One or two sentences about a simulated event. Only known event names and numbers are sent |
@@ -140,7 +140,7 @@ Share of runs where the chair hit something, by type of scenario:
 - **All contact:** counting people who walked into the still chair too, it is 20 drives without the scanners and 17 with them. The chair stops in time, but someone who never looks up still walks into it.
 - **Glass:** the sensors cannot see it, so the copilot does not help there. Those 26 runs are left out of the first table.
 - **Tight doors:** an 80 cm door leaves a 65 cm chair 7.5 cm on each side. The chair sometimes refuses it and asks the driver to back up, most often at the slow voice setting.
-- **Timing:** a control step takes 4.3 ms typically, but 1.5% of steps took longer than the 20 ms available on the development PC. A real chair could not wait for them, so this is not real-time ready.
+- **Timing:** in the saved run a control step takes 6.4 ms typically, but 7.7% of steps took longer than the 20 ms available on the development PC. This changes a lot from run to run: two earlier runs gave 1.5% and 3.5%. A real chair could not wait for slow steps, so this is not real-time ready.
 - **Limits:** the rooms, people and driver are invented. This is not a formal safety guarantee and says nothing about real wheelchair users.
 
 Rerun with `python scripts/evaluate_assist.py` (several minutes).
@@ -152,16 +152,16 @@ Result of 360 drives (seed 2030, not used during development):
 
 | | Arrived | Stopped before the end | Hit something | A person walked into the still chair |
 | :--- | :--- | :--- | :--- | :--- |
-| No fault (180) | 71% | 10% | 1% | 18% |
-| With a fault (180) | 49% | 38% | 1% | 13% |
+| No fault (180) | 69% | 11% | 1% | 19% |
+| With a fault (180) | 49% | 37% | 1% | 13% |
 
 The same 360 drives with and without the side scanners (`data/stress_test/front_only.json`):
 
 | | Without | With |
 | :--- | :--- | :--- |
 | Hit something while moving | 27 | 2 |
-| Any contact, including people who walked into the still chair | 67 | 58 |
-| Arrived | 212 | 216 |
+| Any contact, including people who walked into the still chair | 68 | 61 |
+| Arrived | 206 | 213 |
 
 - **The 2 hits left:** the chair touched a person while turning slowly on the spot, and a stuck joystick pushed it into glass, which the sensors cannot see.
 - **False alarms:** the chair reported no fault in any drive without one. It did not tip over.
@@ -176,10 +176,27 @@ The same 360 drives with and without the side scanners (`data/stress_test/front_
 | Joystick stuck | 0 of 12: it looks like a normal command, so only the safety check helps | |
 
 - **What it changed:** the test found that the chair ignored silent sensors and dead motors, and scraped door frames it had driven past. Both are fixed. When the chair does not move as told, it now brakes until the driver lets go of the joystick for a second.
+- **Repeated after a repair:** the safety check had missed a door wall ([review](docs/AUDIT.md)). These are the same 360 drives with the repaired check. The repair has a price: the chair arrived 213 times instead of 216, and someone walked into the still chair 59 times instead of 56.
 - **Still weak:** in 7 of the 36 homes without a fault, the chair stopped before the destination or ran out of time (90 s).
 - **Limits:** half of the faults pass after 0.5 to 3 s. How often real parts fail, and how, is not modelled. Passing this test does not show that a real chair is safe.
 
 Rerun with `python scripts/stress_test.py` (about 40 minutes). Add `--front-only --out data/stress_test/front_only.json` to leave out the side scanners, or `--n 48 --out ""` for a quick try. In the app, choose a fault under **Watch**.
+
+### Guessing the Destination with a Trained Model (`data/intent_model/results.json`)
+The copilot needs a chosen destination. A small neural network was trained to guess the driver's direction instead, from the joystick and the free space around the chair. **It is not used in the app, because it was not reliably better than a simple rule.**
+
+Result of 180 drives in new rooms (seed 4002), with kinds of invented driver that were not in the training:
+
+| | Arrived | Stopped before the end | Hit something | Time against the driver |
+| :--- | :--- | :--- | :--- | :--- |
+| Driver alone | 55% | 1% | 79 of 180 | 12% |
+| Earlier hand-tuned controller | 12% | 79% | 15 of 180 | 83% |
+| Copilot, never guesses | 76% | 24% | 0 of 180 | 17% |
+| Copilot, goes where the joystick points | 87% | 13% | 0 of 180 | 26% |
+| Copilot, trained model | 89% | 11% | 0 of 180 | 25% |
+| Copilot, destination known | 89% | 11% | 0 of 180 | 27% |
+
+Room by room, only the model arrived in 15 rooms and only the rule in 12, which could easily be chance. The [model description](docs/INTENT_MODEL.md) has the training, the defects and what went wrong on the way.
 
 ### Automatic Tests (`.github/workflows`)
 GitHub runs the backend tests, linters, a check for known vulnerabilities, web tests, build, installer, accessibility check and a 48-drive stress test on every push to `main` and every pull request. A larger stress test with new random numbers runs every Monday and can be started by hand. The stress test fails only on a clear step backwards; its limits are not safety targets.
