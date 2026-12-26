@@ -1,17 +1,17 @@
 {
  "unit": "ms",
  "control_step": {
-  "median": 4.3,
-  "p99": 21.5,
-  "max": 62.0,
-  "samples": 3438
+  "median": 6.4,
+  "p99": 29.8,
+  "max": 39.0,
+  "samples": 3678
  },
  "route_planning": {
-  "median": 23.1,
-  "p99": 100.9,
-  "max": 114.6,
-  "samples": 138
+  "median": 34.8,
+  "p99": 207.9,
+  "max": 233.0,
+  "samples": 148
  },
  "control_budget": 20.0,
- "control_steps_over_budget_pct": 1.54
+ "control_steps_over_budget_pct": 7.72
 }

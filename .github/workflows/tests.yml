@@ -45,11 +45,11 @@ jobs:
       matrix:
         include:
           - part: driving
-            files: tests/test_assist.py tests/test_sides.py tests/test_live.py
+            files: tests/test_assist.py tests/test_sides.py tests/test_live.py tests/test_intent.py
           - part: faults and homes
             files: tests/test_faults.py tests/test_home.py
           - part: everything else
-            files: tests --ignore=tests/test_assist.py --ignore=tests/test_sides.py --ignore=tests/test_live.py --ignore=tests/test_faults.py --ignore=tests/test_home.py
+            files: tests --ignore=tests/test_assist.py --ignore=tests/test_sides.py --ignore=tests/test_intent.py --ignore=tests/test_live.py --ignore=tests/test_faults.py --ignore=tests/test_home.py
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

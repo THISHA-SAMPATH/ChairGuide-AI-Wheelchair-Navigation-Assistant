@@ -9,6 +9,9 @@ The driver can override the copilot at any time. The safety check still applies,
 slow creep, so a false reading cannot trap the driver. This is simulation research code: the safety
 check is tested in simulated scenarios and is not a formal guarantee. It cannot see glass, and the side
 scanners see the sides and back at one height only, so the copilot never reverses by itself.
+
+Without a chosen destination, a guess of the driver's direction (intent.py) sets a destination a little way ahead.
+While that guess is "not sure", the copilot proposes only what the driver asks for, bent around obstacles.
 """
 from __future__ import annotations
 
@@ -20,10 +23,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 try:
-    from . import core, navigation as nav, physics3d, sensors
+    from . import core, intent, navigation as nav, physics3d, sensors
     from .simulation import ASSIST_GAIN, HEADING_GAIN, copilot_target
 except ImportError:
-    from backend import core, navigation as nav, physics3d, sensors
+    from backend import core, intent, navigation as nav, physics3d, sensors
     from backend.simulation import ASSIST_GAIN, HEADING_GAIN, copilot_target
 
 Command = Tuple[float, float]           # speed (m/s), clockwise yaw rate (rad/s)
@@ -54,6 +57,9 @@ STEER_GAIN = 2.2                        # turning rate per radian of heading err
 CAMERA_FAULT_SPEED = 0.35                # also when a side scanner fails
 SIDES = ("left", "right")
 SIDE_FRESH_M = 1.5
+GUESS_EVERY_THOUGHTS = 2     # five guesses a second
+KEEP_GUESS_S = 0.6           # a short doubt does not throw the last guess away
+LONG_WAY_ROUND = 1.5
 CAREFUL_DOOR_SPEED = 0.30               # speed at narrow places when the driver asked for careful doors
 REVERSE_MPS = 0.20
 DRIVE_FAULT = "drive fault"              # the brakes are applied, because the motors cannot be trusted
@@ -74,8 +80,14 @@ class Copilot:
     """Assisted driving. Feed it scans with `sense` and ask for a command every control step."""
 
     def __init__(self, spec: physics3d.ChairSpec, pose: Tuple[float, float, float], goal: Tuple[float, float],
-                 max_speed: float, sides: bool = False):
+                 max_speed: float, sides: bool = False, guesser=None, guessing: bool = False):
         self.spec, self.goal, self.max_speed = spec, goal, max_speed
+        self.guessing, self.guesser = guessing, guesser       # guessing without a guesser: always "not sure"
+        self.watcher = intent.Watcher() if guessing else None
+        self.guess: Tuple[Optional[str], float] = (None, 0.0)
+        self.guessed_at: Optional[Tuple[float, float]] = None  # the nearby destination
+        self.unsure_since: Optional[float] = None
+        self.guess_in = 0
         self.grid = nav.ObstacleMap(pose[0], pose[1])
         # The side scanners see one height only. Their map is kept apart, so that they can add obstacles but never
         # remove one that the front sensors found, such as a low stool.
@@ -100,6 +112,7 @@ class Copilot:
         self.sent: Command = (0.0, 0.0)              # what the motors were last told
         self.expected, self.mismatch = (0.0, 0.0), (0.0, 0.0)
         self.last_pose: Optional[Tuple[float, float, float]] = None
+        self.moving = (0.0, 0.0)                     # speed and turning rate from the wheel sensors
         self.drive_fault, self.hands_off_s = False, 0.0
         self.blocked_since: Optional[float] = None
         self.plan_wins_until = -math.inf
@@ -126,6 +139,7 @@ class Copilot:
 
     def set_goal(self, goal: Tuple[float, float]) -> None:
         self.goal, self.arrived = goal, False
+        self.guessing, self.guess, self.guessed_at = False, (None, 0.0), None
         self.route = self.next_route = None
         self.missed_plans = self.scans = 0           # plan again at the next scan
 
@@ -139,6 +153,8 @@ class Copilot:
         lidar, camera = scans.get("lidar"), scans.get("camera")
         if lidar is not None and not lidar.problems:
             self._use_lidar(lidar, raw, t)
+            if self.guessing:
+                self.watcher.see(lidar)
             scan_pose = self.place.correct(raw)
         if camera is not None and not camera.problems and not self.problems["lidar"]:
             obstacle = nav.split_ground(camera, camera=True) & (camera.ranges < 3.5)
@@ -270,6 +286,8 @@ class Copilot:
     def _plan(self, pose, t: float) -> Optional[np.ndarray]:
         half = self.spec.width / 2
         self.place.field = self.grid.clearance()
+        if self.guessing and self.guessed_at is None:
+            return None
         sweeps = [np.array([p.at(t + dt) for dt in np.arange(0.0, 2.0, 0.1)]) for p in self.everyone(t)]
         beside = self._beside(pose[0], pose[1], 4.0)
         free = self.grid.clearance(beside) if len(beside) else self.place.field
@@ -280,7 +298,42 @@ class Copilot:
             route = nav.plan_lined_up(self.grid, self.grid.clearance(np.concatenate([blocked, beside])), pose[:2], self.goal, half, self._wanted_gap())
         if route is None:
             route = nav.plan_lined_up(self.grid, free, pose[:2], self.goal, half, self._wanted_gap())
+        if self.guessing and route is not None and \
+                np.hypot(*np.diff(route, axis=0).T).sum() > LONG_WAY_ROUND * math.dist(pose[:2], self.goal) + 0.3:
+            return None                              # the guess is behind something, so it was probably wrong
         return route
+
+    # --- Guessing the destination --------------------------------------------------------------------
+    def _guess(self, pose, user: Command, t: float) -> None:
+        """Turn the guessed direction into a destination a little way ahead, at a spot where the chair fits."""
+        self.guess = (None, 0.0)
+        bearing = None
+        if self.guesser is not None and user[0] >= 0:
+            name, chance, bearing = self.guesser.guess(self.watcher.features())
+            self.guess = (name, chance)
+        if bearing is None:
+            self.unsure_since = self.unsure_since if self.unsure_since is not None else t
+            if self.guess[0] is not None or t - self.unsure_since > KEEP_GUESS_S:
+                self.guessed_at = self.route = self.next_route = None
+            return
+        self.unsure_since = None
+        room = self.place.field
+        if room is None:
+            return
+        for far in (intent.LOOK_M, 1.4, 1.0):
+            for aside in (0.0, -0.12, 0.12, -0.25, 0.25):
+                angle = pose[2] + bearing + aside
+                spot = (pose[0] + far * math.sin(angle), pose[1] + far * math.cos(angle))
+                if room[self.grid.cells(np.array([spot]))][0] > self.spec.width / 2 + 0.05:
+                    self.goal = self.guessed_at = spot
+                    return
+        self.guessed_at = self.route = self.next_route = None
+
+    def _bend(self, pose, t: float) -> Command:
+        """No destination: what the driver asks for, or the nearest command that keeps its distance."""
+        v, w = max(self.smooth_user[0], 0.0), self.smooth_user[1]
+        cruise = min(v, self.max_speed, CAMERA_FAULT_SPEED if self.problems["camera"] or (self.sides and not self._sides_work()) else math.inf)
+        return self._best(pose, t, w, cruise, max(cruise, 0.1))
 
     # --- Predicting ----------------------------------------------------------------------------------
     def _look_around(self, pose) -> None:
@@ -304,8 +357,11 @@ class Copilot:
         front = forward[(np.abs(right) < self.spec.width / 2) & (forward > 0)] - self.spec.length / 2
         return float(front.min()) if len(front) else math.inf
 
-    def _clearances(self, poses: np.ndarray, times: np.ndarray, t: float) -> np.ndarray:
-        """Gap between the chair and anything known, for poses shaped (options, steps, 3)."""
+    def _clearances(self, poses: np.ndarray, times: np.ndarray, t: float, each: bool = False) -> np.ndarray:
+        """Gap between the chair and anything known, for poses shaped (options, steps, 3).
+
+        With `each`, the gap to every single obstacle point and person, along a last axis, instead of only the smallest.
+        """
         offset, spec = self.spec.axle_offset, self.spec
         poses = poses.astype(np.float32)
         c, s = np.cos(poses[..., 2])[..., None], np.sin(poses[..., 2])[..., None]
@@ -316,6 +372,9 @@ class Copilot:
             right, forward = dx * c - dy * s, dx * s + dy * c + offset
             outside_x = np.abs(right) - half_width
             outside_y = np.abs(forward - (front + back) / 2) - (front - back) / 2
+            if each:
+                return np.where(np.maximum(outside_x, outside_y) < 0, np.maximum(outside_x, outside_y),
+                                np.hypot(np.maximum(outside_x, 0), np.maximum(outside_y, 0)))
             deepest = np.maximum(outside_x, outside_y).min(axis=-1)
             np.maximum(outside_x, 0, out=outside_x)
             np.maximum(outside_y, 0, out=outside_y)
@@ -324,8 +383,17 @@ class Copilot:
             outside_x += outside_y
             return np.where(deepest < 0, deepest, np.sqrt(outside_x.min(axis=-1)))
 
-        result = np.full(poses.shape[:2], 2.0)
         low, high = self._near
+        if each:
+            parts = [np.full((*poses.shape[:2], 1), 2.0), gap(low, spec.width / 2, spec.length / 2, -spec.length / 2),
+                     gap(high, BODY_HALF_WIDTH, BODY_FRONT, BODY_BACK)]
+            for p in self.everyone(t):
+                path = np.array([p.at(t + dt) for dt in times])
+                for spots in (path, np.repeat(np.array([p.at(t)]), len(times), axis=0)) if p.moving else (path,):
+                    parts.append(gap(spots[None, :, None, :], spec.width / 2, spec.length / 2, -spec.length / 2)
+                                 - p.radius - PERSON_MARGIN_M + MARGIN_M)
+            return np.concatenate(parts, axis=-1)
+        result = np.full(poses.shape[:2], 2.0)
         if len(low):
             result = np.minimum(result, gap(low, spec.width / 2, spec.length / 2, -spec.length / 2))
         if len(high):
@@ -367,7 +435,7 @@ class Copilot:
     def _propose(self, pose, t: float) -> Command:
         """Follow the planned route, choosing the best of a fan of short arcs."""
         if self.route is None:
-            return 0.0, 0.0
+            return self._bend(pose, t) if self.guessing else (0.0, 0.0)
         gaps = np.hypot(*(self.route - pose[:2]).T)
         start = int(np.argmin(gaps))
         remaining = float(np.hypot(*(self.goal - np.array(pose[:2]))))
@@ -387,6 +455,10 @@ class Copilot:
             cruise = min(cruise, CAREFUL_DOOR_SPEED)
         top = min(cruise, math.sqrt(2 * 0.5 * max(remaining - 0.05, 0.0)) + 0.02)
         top *= max(0.0, math.cos(error)) ** 2 if abs(error) < math.radians(50) else 0.0
+        return self._best(pose, t, aim, top, cruise)
+
+    def _best(self, pose, t: float, aim: float, top: float, cruise: float) -> Command:
+        """The best of a fan of short arcs around the turning rate `aim`, at speeds up to `top`."""
         speeds = np.array([top, 0.7 * top, 0.4 * top, min(0.4 * top, 0.15), min(0.4 * top, 0.8 * CRAWL_MPS), 0.0])
         rates = np.clip(aim + np.array([0, -.1, .1, -.2, .2, -.35, .35, -.55, .55, -.8, .8]), -1.0, 1.0)
         options = np.array([(v, w) for v in speeds for w in rates] + [(0.0, 0.0)])
@@ -449,8 +521,13 @@ class Copilot:
             return True
         if now >= MARGIN_M:
             return float(clear.min()) >= margin
-        # Already closer than the margin: allow sliding along or moving away, never closing in on it
-        return float(clear.min()) >= now - 1e-4 or float(clear.min()) >= max(TOUCHING_M, now - 0.0004)
+        # Already closer than the margin to something: allow sliding along it or moving away, never closing in on it.
+        # Every obstacle is judged by its own gap. Judging by the smallest gap alone let one false reading inside the
+        # chair's outline hide the real wall next to it.
+        gaps = self._clearances(arc, times, t, each=True)[0].min(axis=0)
+        gaps_now = self._clearances(np.array([[pose]]), np.zeros(1), t, each=True)[0, 0]
+        closing_in = (gaps < gaps_now - 1e-4) & (gaps < np.maximum(TOUCHING_M, gaps_now - 0.0004))
+        return not (closing_in & (gaps < margin)).any()
 
     def command(self, pose: Tuple[float, float, float], user: Command, t: float, override: bool = False) -> Output:
         """The command to send to the motors for this control step. `pose` is raw odometry."""
@@ -469,6 +546,7 @@ class Copilot:
         if self.last_pose is not None:
             dx, dy = pose[0] - self.last_pose[0], pose[1] - self.last_pose[1]
             reported = ((dx * math.sin(pose[2]) + dy * math.cos(pose[2])) / dt, core.wrap_angle(pose[2] - self.last_pose[2]) / dt)
+            self.moving = reported
             rate = core.MAX_DECEL_MPS2 if abs(self.sent[0]) < abs(self.expected[0]) else core.MAX_ACCEL_MPS2
             limits = (rate * dt, physics3d.MAX_YAW_ACCEL * dt)
             self.expected = tuple(e + core.clamp(s - e, -m, m) for e, s, m in zip(self.expected, self.sent, limits))
@@ -505,10 +583,22 @@ class Copilot:
                     return Output(max(user[0], -OVERRIDE_CREEP_MPS), 0.0, 0.0, "reversing")
                 return Output(0.0, 0.0, 1.0, BACK_UP)
             return Output(0.0, 0.0, 1.0, "sensor fault")
-        if math.dist(pose[:2], self.goal) < 0.10:
+        if self.guessing:
+            self.watcher.hear(user, *self.moving)
+            if abs(user[0]) + abs(user[1]) < 0.02 and not override:     # without a destination, letting go means stop
+                self.alpha, self.blocked_since = 0.0, None
+                if self.hands_off_s > KEEP_GUESS_S:
+                    self.route = self.next_route = self.guessed_at = None
+                return Output(0.0, 0.0, 0.0, "following driver")
+        elif math.dist(pose[:2], self.goal) < 0.10:
             self.arrived = True
         if self.think_in == 0:                       # plan ahead at 10 Hz; the safety check runs at 50 Hz
             self._look_around(pose)
+            if self.guessing:
+                self.guess_in -= 1
+                if self.guess_in <= 0:
+                    self._guess(pose, user, t)
+                    self.guess_in = GUESS_EVERY_THOUGHTS
             self.proposal = (0.0, 0.0) if self.arrived else self._propose(pose, t)
             self.target_alpha = 1.0 if self.arrived else self._authority(pose, self.smooth_user, t)
             # Driver and copilot pulling opposite ways can cancel out; after a second the copilot's plan wins

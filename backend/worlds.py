@@ -18,9 +18,9 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 try:
-    from . import assist, core, faults, navigation, physics3d, sensors
+    from . import assist, core, drivers, faults, intent, navigation, physics3d, sensors
 except ImportError:
-    from backend import assist, core, faults, navigation, physics3d, sensors
+    from backend import assist, core, drivers, faults, intent, navigation, physics3d, sensors
 
 WORLDS_DIR = Path(__file__).resolve().parent.parent / "data" / "worlds"
 WALL_THICKNESS = 0.10
@@ -323,15 +323,22 @@ OVERRIDE_WINDOW_S = (4.0, 8.0)
 GIVE_UP_AFTER_S = 12.0       # a chair standing still this long ends the run
 
 
+# Driving without a chosen destination: never guess, take the joystick direction, or ask the trained model
+GUESSERS = {"never": lambda: None, "rule": intent.JoystickRule, "learned": intent.Model.load}
+
+
 class Pilot:
     """One simulated driver, with or without a controller helping, and the odometry it relies on."""
 
     def __init__(self, mode: str, world: World, sim: physics3d.Chair3D, state: Dict[str, float], log: "SensorLog",
-                 seed: int, drift_deg: float, override: bool, side_sensors: bool = True):
+                 seed: int, drift_deg: float, override: bool, side_sensors: bool = True, guess: Optional[str] = None,
+                 habit: Optional[str] = None):
         rng = np.random.default_rng([seed, 5])
         pose = (state["axle_x"], state["axle_y"], state["heading_rad"])
         self.goal = tuple(world.route[-1])
         self.driver = assist.DriverModel([pose[:2], *world.route], world.speed_mps, drift_deg, 2.0, rng)
+        if habit:
+            self.driver = drivers.VariedDriver(habit, [pose[:2], *world.route], world.speed_mps, rng)
         self.odometry = navigation.Odometry(*pose, np.random.default_rng([seed, 6]))
         self.log, self.override, self.sim, self.spec, self.fault = log, override, sim, sim.spec, log.fault
         self.fault_rng = np.random.default_rng([seed, 7])
@@ -339,7 +346,8 @@ class Pilot:
         self.solid = solid_rects(world)
         self.keep_readings = True    # for playback; mass testing leaves it out
         self.controller = {"driver": None, "hand_tuned": assist.HandTuned(sim.spec, world.speed_mps),
-                           "assisted": assist.Copilot(sim.spec, pose, self.goal, world.speed_mps, side_sensors)}[mode]
+                           "assisted": assist.Copilot(sim.spec, pose, self.goal, world.speed_mps, side_sensors,
+                                                      GUESSERS[guess]() if guess else None, guess is not None)}[mode]
         self.sides = mode == "assisted" and side_sensors
         self.pending: Dict[str, List[Tuple[int, Dict[str, sensors.Scan], Tuple[float, float, float], float]]] = {
             "lidar": [], "camera": [], "sides": []}
@@ -461,11 +469,13 @@ class Scene:
 def run_world(world: World, chair: str = "standard", seed: int = 42, friction: float = 0.9,
               max_time_s: float = 90.0, sensor_fault: "str | faults.Fault" = "none", mode: str = "route",
               drift_deg: float = 10.0, override: bool = False, keep_readings: bool = True,
-              side_sensors: bool = True) -> Dict[str, Any]:
+              side_sensors: bool = True, guess: Optional[str] = None, habit: Optional[str] = None) -> Dict[str, Any]:
     """Drive one world once. The same inputs repeat exactly.
 
     Modes: "route" follows the scripted route exactly; "driver" is the simulated drifting driver alone;
     "hand_tuned" and "assisted" add the earlier controller or the new copilot to that same driver.
+
+    `guess` (see GUESSERS) hides the destination from the copilot. `habit` is one of drivers.KINDS and replaces `drift_deg`.
 
     A fault, if chosen by name, starts after FAULT_STARTS_S so the change is visible. Pass a Fault to choose when.
     """
@@ -478,7 +488,7 @@ def run_world(world: World, chair: str = "standard", seed: int = 42, friction: f
 
     frames, contact, outcome = [{**state, "people": people}], None, "timeout"
     log = SensorLog(world, sim, seed, fault)
-    pilot = None if mode == "route" else Pilot(mode, world, sim, state, log, seed, drift_deg, override, side_sensors)
+    pilot = None if mode == "route" else Pilot(mode, world, sim, state, log, seed, drift_deg, override, side_sensors, guess, habit)
     if pilot:
         pilot.keep_readings = keep_readings
     travelled = 0.0

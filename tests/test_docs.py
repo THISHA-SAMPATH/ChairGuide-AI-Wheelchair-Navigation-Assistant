@@ -60,6 +60,16 @@ def test_stress_results_with_and_without_the_side_scanners():
     assert row("Any contact, including people who walked into the still chair") == [count(f, "hit", "walked_into") for f in files]
 
 
+@pytest.mark.parametrize("label,way", [("Earlier hand-tuned controller", "hand_tuned"), ("Copilot, never guesses", "never"),
+                                       ("Copilot, goes where the joystick points", "rule"), ("Copilot, trained model", "learned"),
+                                       ("Copilot, destination known", "known")])
+def test_intent_results(label, way):
+    g = saved("intent_model")["drives"][way]["unseen"]
+    cells = [pct(g["arrived"], g["runs"]), pct(g["stopped"], g["runs"]), f"{g['hit']['count']} of {g['runs']}", f"{g['against_driver_pct']:.0f}%"]
+    assert row(label, -1) == cells
+    assert f"| {label} | {' | '.join(cells)} |" in (ROOT / "docs/INTENT_MODEL.md").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("label,name", [("LiDAR", "lidar"), ("Depth camera", "camera")])
 def test_sensor_results(label, name):
     result = saved("sensor_benchmark")["sensors"][name]["overall"]

@@ -1085,6 +1085,11 @@ def _saved_result(*parts: str) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"The saved result {'/'.join(parts)} was not found")
     return json.loads(path.read_text(encoding="utf-8"))
 
+def _intent_result() -> Dict[str, Any]:
+    """The test of the intent model, without the single runs."""
+    model = _saved_result("intent_model", "results.json")
+    return {k: model[k] for k in ("rooms", "seed", "drives", "guesses", "room_by_room")}
+
 @app.get("/api/results", summary="Saved benchmark results, without the single runs", tags=["Evaluation"])
 def get_results():
     """Read from the files the scripts wrote. Nothing is calculated or changed here."""
@@ -1097,6 +1102,7 @@ def get_results():
         "timing": _saved_result("assist_benchmark", "timing.json"),
         "stress": without_runs(_saved_result("stress_test", "results.json")),
         "stress_front_only": without_runs(_saved_result("stress_test", "front_only.json")),
+        "intent": _intent_result(),
         "home": without_runs(_saved_result("home_check", "results.json")),
         "sensors": _saved_result("sensor_benchmark", "results.json"),
         "physics": {**{k: physics[k] for k in ("engine", "passed", "tolerance_pct", "worst_error_pct", "limitations")},

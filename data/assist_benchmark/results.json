@@ -837,7 +837,7 @@
     },
     "median_time_s": null,
     "median_hit_speed_mps": 0.58,
-    "mean_authority": 0.74
+    "mean_authority": 0.73
    }
   },
   "assisted": {
@@ -1023,7 +1023,7 @@
     },
     "median_time_s": 13.4,
     "median_hit_speed_mps": null,
-    "mean_authority": 0.74
+    "mean_authority": 0.73
    },
    "built_in": {
     "runs": 26,
@@ -1115,7 +1115,7 @@
     },
     "median_time_s": null,
     "median_hit_speed_mps": 0.58,
-    "mean_authority": 0.74
+    "mean_authority": 0.73
    }
   }
  },
@@ -4060,7 +4060,7 @@
    "result": "arrived",
    "drift_deg": 9.8,
    "contact": null,
-   "time_s": 25.68,
+   "time_s": 25.22,
    "mean_alpha": 0.547,
    "final_status": "arrived"
   },
@@ -5355,8 +5355,8 @@
    "result": "arrived",
    "drift_deg": 10.2,
    "contact": null,
-   "time_s": 11.8,
-   "mean_alpha": 0.726,
+   "time_s": 11.86,
+   "mean_alpha": 0.682,
    "final_status": "arrived"
   },
   {
@@ -6357,14 +6357,14 @@
    "result": "walked_into",
    "drift_deg": 15.6,
    "contact": {
-    "object": "person 1",
-    "t": 25.06,
+    "object": "person 0",
+    "t": 41.08,
     "speed_mps": 0.0,
     "turning_rad_s": 0.0,
-    "out_of_view": true
+    "out_of_view": false
    },
-   "time_s": 26.08,
-   "mean_alpha": 0.9,
+   "time_s": 42.1,
+   "mean_alpha": 0.838,
    "final_status": "drive fault"
   },
   {
@@ -6375,14 +6375,14 @@
    "result": "walked_into",
    "drift_deg": 15.6,
    "contact": {
-    "object": "person 1",
-    "t": 24.88,
+    "object": "person 0",
+    "t": 19.44,
     "speed_mps": 0.0,
     "turning_rad_s": 0.0,
     "out_of_view": true
    },
-   "time_s": 25.9,
-   "mean_alpha": 0.94,
+   "time_s": 20.46,
+   "mean_alpha": 0.923,
    "final_status": "drive fault"
   },
   {
@@ -6591,8 +6591,8 @@
    "result": "arrived",
    "drift_deg": 6.3,
    "contact": null,
-   "time_s": 14.28,
-   "mean_alpha": 0.632,
+   "time_s": 14.9,
+   "mean_alpha": 0.688,
    "final_status": "arrived"
   },
   {
@@ -6603,8 +6603,8 @@
    "result": "arrived",
    "drift_deg": 6.3,
    "contact": null,
-   "time_s": 14.28,
-   "mean_alpha": 0.632,
+   "time_s": 14.9,
+   "mean_alpha": 0.688,
    "final_status": "arrived"
   },
   {
@@ -7045,7 +7045,7 @@
     "out_of_view": false
    },
    "time_s": 13.0,
-   "mean_alpha": 0.943,
+   "mean_alpha": 0.944,
    "final_status": "drive fault"
   },
   {
@@ -7499,12 +7499,12 @@
    "drift_deg": 4.2,
    "contact": {
     "object": "glass panel",
-    "t": 15.68,
-    "speed_mps": 0.341,
-    "turning_rad_s": 0.145
+    "t": 47.32,
+    "speed_mps": 0.261,
+    "turning_rad_s": 0.034
    },
-   "time_s": 16.7,
-   "mean_alpha": 0.907,
+   "time_s": 48.34,
+   "mean_alpha": 0.74,
    "final_status": "drive fault"
   },
   {
@@ -7516,12 +7516,12 @@
    "drift_deg": 4.2,
    "contact": {
     "object": "glass panel",
-    "t": 15.68,
-    "speed_mps": 0.341,
-    "turning_rad_s": 0.145
+    "t": 47.32,
+    "speed_mps": 0.261,
+    "turning_rad_s": 0.034
    },
-   "time_s": 16.7,
-   "mean_alpha": 0.907,
+   "time_s": 48.34,
+   "mean_alpha": 0.74,
    "final_status": "drive fault"
   },
   {
@@ -8351,9 +8351,9 @@
    "result": "stopped",
    "drift_deg": 12.3,
    "contact": null,
-   "time_s": 60.0,
-   "mean_alpha": 0.926,
-   "final_status": "helping"
+   "time_s": 40.3,
+   "mean_alpha": 0.908,
+   "final_status": "waiting for a person"
   },
   {
    "index": 128,
@@ -9029,8 +9029,8 @@
    "result": "arrived",
    "drift_deg": 13.0,
    "contact": null,
-   "time_s": 32.4,
-   "mean_alpha": 0.8,
+   "time_s": 34.06,
+   "mean_alpha": 0.788,
    "final_status": "arrived"
   },
   {
@@ -9991,8 +9991,8 @@
    "drift_deg": 10.9,
    "contact": null,
    "time_s": 60.0,
-   "mean_alpha": 0.668,
-   "final_status": "helping"
+   "mean_alpha": 0.7,
+   "final_status": "reversing"
   },
   {
    "index": 157,
@@ -10003,8 +10003,8 @@
    "drift_deg": 10.9,
    "contact": null,
    "time_s": 60.0,
-   "mean_alpha": 0.687,
-   "final_status": "waiting for a person"
+   "mean_alpha": 0.684,
+   "final_status": "helping"
   },
   {
    "index": 158,

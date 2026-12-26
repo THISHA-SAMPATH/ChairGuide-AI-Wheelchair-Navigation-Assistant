@@ -1,0 +1,79 @@
+{
+ "chosen": "network, joystick and surroundings",
+ "candidates": {
+  "logistic, joystick only": {
+   "examples": 11684,
+   "accuracy_pct": 81.0,
+   "accuracy_when_turning_pct": 32.1,
+   "opposite_side_pct": 0.0,
+   "log_loss": 0.604,
+   "calibration_error_pct": 1.3,
+   "answered_pct": 0.3,
+   "accuracy_when_answered_pct": 57.1,
+   "opposite_side_when_answered_pct": 0.0,
+   "temperature": 1.0,
+   "sure_from": 0.95
+  },
+  "logistic, joystick and surroundings": {
+   "examples": 11684,
+   "accuracy_pct": 85.8,
+   "accuracy_when_turning_pct": 55.6,
+   "opposite_side_pct": 0.2,
+   "log_loss": 0.414,
+   "calibration_error_pct": 1.2,
+   "answered_pct": 82.7,
+   "accuracy_when_answered_pct": 92.1,
+   "opposite_side_when_answered_pct": 0.1,
+   "temperature": 1.05,
+   "sure_from": 0.7
+  },
+  "network, joystick only": {
+   "examples": 11684,
+   "accuracy_pct": 84.4,
+   "accuracy_when_turning_pct": 49.7,
+   "opposite_side_pct": 0.0,
+   "log_loss": 0.515,
+   "calibration_error_pct": 1.0,
+   "answered_pct": 53.1,
+   "accuracy_when_answered_pct": 92.4,
+   "opposite_side_when_answered_pct": 0.0,
+   "temperature": 1.05,
+   "sure_from": 0.87
+  },
+  "network, joystick and surroundings": {
+   "examples": 11684,
+   "accuracy_pct": 88.2,
+   "accuracy_when_turning_pct": 70.3,
+   "opposite_side_pct": 0.2,
+   "log_loss": 0.337,
+   "calibration_error_pct": 0.6,
+   "answered_pct": 90.1,
+   "accuracy_when_answered_pct": 92.1,
+   "opposite_side_when_answered_pct": 0.1,
+   "temperature": 1.15,
+   "sure_from": 0.63
+  }
+ },
+ "kind": "network, joystick and surroundings",
+ "purpose": "Guess which way the driver wants to go in the next 1.8 m, or 'not sure'",
+ "training": {
+  "source": "backend/drivers.py in random simulated rooms; no data from real people",
+  "license": "MIT, made by this project",
+  "drives": 1200,
+  "seed": 3001,
+  "examples": 47267,
+  "driver_kinds": [
+   "steady",
+   "drifting",
+   "shaky",
+   "slow"
+  ],
+  "split": "by whole drive: 4 of 5 to fit, 1 of 5 to choose and calibrate; a separate test uses other kinds of driver"
+ },
+ "chosen_by": "lowest log loss on drives not used for fitting",
+ "right_when_sure_target": 0.92,
+ "versions": {
+  "numpy": "2.4.6",
+  "scikit-learn": "1.8.0"
+ }
+}

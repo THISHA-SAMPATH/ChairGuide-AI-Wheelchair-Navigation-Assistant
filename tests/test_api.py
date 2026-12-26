@@ -178,7 +178,7 @@ def test_results_are_the_saved_files_without_the_single_runs():
     assert "runs" not in r["driving"] and "runs" not in r["stress"]
     assert r["stress"]["groups"]["with a fault"]["runs"] == 180
     assert r["physics"]["passed"] and r["physics"]["checks"] == 60
-    assert {"driving", "timing", "stress", "stress_front_only", "home", "sensors", "physics"} == set(r)
+    assert {"driving", "timing", "stress", "stress_front_only", "home", "sensors", "physics", "intent"} == set(r)
 
 
 def test_showcase_shows_the_same_driver_with_and_without_the_copilot():

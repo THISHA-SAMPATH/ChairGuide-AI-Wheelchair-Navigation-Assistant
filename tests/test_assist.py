@@ -275,3 +275,21 @@ def test_benchmark_counts_any_contact_while_moving_as_a_hit():
     assert result_of(contact()) == "hit"                     # a wall is always the chair's doing
     assert interval(0, 50)[0] == 0 and 5 < interval(0, 50)[1] < 9
     assert random_room(np.random.default_rng(3), "people") == random_room(np.random.default_rng(3), "people")
+
+
+@pytest.mark.parametrize("false_reading", [None, (-0.10, 0.62), (0.31, 0.2)])
+def test_a_false_reading_inside_the_chair_does_not_hide_the_wall(false_reading):
+    """Found in a simulated drive: the chair stood 4 cm from a wall, one noisy point appeared inside its outline, and
+    turning into the wall then counted as "not getting any closer"."""
+    spec = p3.CHAIRS["standard"]
+    pilot = assist.Copilot(spec, (0.0, 0.0, 0.0), (0.0, 6.0), 0.6)
+    front = spec.length / 2 - spec.axle_offset       # measured from the axle, where the chair's position is
+    wall = np.stack([np.linspace(-1.0, 1.0, 81), np.full(81, front + 0.04)], axis=1)
+    false_points = np.array([false_reading]) if false_reading else np.zeros((0, 2))
+    pilot._near = (np.concatenate([wall, false_points]).astype(np.float32), np.zeros((0, 2), np.float32))
+    pilot.grid.known[:] = True
+    pose = (0.0, 0.0, 0.0)
+    for command in ((0.15, 0.0), (0.15, 1.0), (0.0, 1.0), (0.0, -1.0), (0.21, 0.83)):
+        assert not pilot._is_safe(pose, command, 0.0), command
+    assert pilot._is_safe(pose, (0.0, 0.0), 0.0)     # standing still is always possible
+    assert pilot._is_safe(pose, (-0.1, 0.0), 0.0, own_eyes=True)          # and so is backing away

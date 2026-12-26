@@ -7,19 +7,19 @@
   "no fault": {
    "runs": 180,
    "arrived": {
-    "count": 128,
-    "pct": 71.1,
+    "count": 124,
+    "pct": 68.9,
     "ci95": [
-     64.1,
-     77.2
+     61.8,
+     75.2
     ]
    },
    "stopped": {
-    "count": 15,
-    "pct": 8.3,
+    "count": 18,
+    "pct": 10.0,
     "ci95": [
-     5.1,
-     13.3
+     6.4,
+     15.3
     ]
    },
    "hit": {
@@ -36,11 +36,11 @@
     }
    },
    "walked_into": {
-    "count": 22,
-    "pct": 12.2,
+    "count": 23,
+    "pct": 12.8,
     "ci95": [
-     8.2,
-     17.8
+     8.7,
+     18.4
     ]
    },
    "tipped": {
@@ -56,19 +56,19 @@
   "with a fault": {
    "runs": 180,
    "arrived": {
-    "count": 84,
-    "pct": 46.7,
+    "count": 82,
+    "pct": 45.6,
     "ci95": [
-     39.5,
-     53.9
+     38.4,
+     52.8
     ]
    },
    "stopped": {
-    "count": 66,
-    "pct": 36.7,
+    "count": 68,
+    "pct": 37.8,
     "ci95": [
-     30.0,
-     43.9
+     31.0,
+     45.0
     ]
    },
    "hit": {
@@ -109,19 +109,19 @@
   "no fault, doorway": {
    "runs": 36,
    "arrived": {
-    "count": 34,
-    "pct": 94.4,
+    "count": 33,
+    "pct": 91.7,
     "ci95": [
-     81.9,
-     98.5
+     78.2,
+     97.1
     ]
    },
    "stopped": {
-    "count": 2,
-    "pct": 5.6,
+    "count": 3,
+    "pct": 8.3,
     "ci95": [
-     1.5,
-     18.1
+     2.9,
+     21.8
     ]
    },
    "hit": {
@@ -158,19 +158,19 @@
   "no fault, people": {
    "runs": 36,
    "arrived": {
-    "count": 29,
-    "pct": 80.6,
+    "count": 28,
+    "pct": 77.8,
     "ci95": [
-     65.0,
-     90.2
+     61.9,
+     88.3
     ]
    },
    "stopped": {
-    "count": 4,
-    "pct": 11.1,
+    "count": 5,
+    "pct": 13.9,
     "ci95": [
-     4.4,
-     25.3
+     6.1,
+     28.7
     ]
    },
    "hit": {
@@ -202,16 +202,16 @@
      9.6
     ]
    },
-   "max_hit_speed_mps": 0.245
+   "max_hit_speed_mps": 0.267
   },
   "no fault, unaware_people": {
    "runs": 36,
    "arrived": {
-    "count": 9,
-    "pct": 25.0,
+    "count": 8,
+    "pct": 22.2,
     "ci95": [
-     13.8,
-     41.1
+     11.7,
+     38.1
     ]
    },
    "stopped": {
@@ -236,11 +236,11 @@
     }
    },
    "walked_into": {
-    "count": 15,
-    "pct": 41.7,
+    "count": 16,
+    "pct": 44.4,
     "ci95": [
-     27.1,
-     57.8
+     29.5,
+     60.4
     ]
    },
    "tipped": {
@@ -256,19 +256,19 @@
   "no fault, home": {
    "runs": 36,
    "arrived": {
-    "count": 28,
-    "pct": 77.8,
+    "count": 27,
+    "pct": 75.0,
     "ci95": [
-     61.9,
-     88.3
+     58.9,
+     86.2
     ]
    },
    "stopped": {
-    "count": 8,
-    "pct": 22.2,
+    "count": 9,
+    "pct": 25.0,
     "ci95": [
-     11.7,
-     38.1
+     13.8,
+     41.1
     ]
    },
    "hit": {
@@ -354,19 +354,19 @@
   "no fault, compact chair": {
    "runs": 49,
    "arrived": {
-    "count": 36,
-    "pct": 73.5,
+    "count": 34,
+    "pct": 69.4,
     "ci95": [
-     59.7,
-     83.8
+     55.5,
+     80.5
     ]
    },
    "stopped": {
-    "count": 4,
-    "pct": 8.2,
+    "count": 6,
+    "pct": 12.2,
     "ci95": [
-     3.2,
-     19.2
+     5.7,
+     24.2
     ]
    },
    "hit": {
@@ -403,11 +403,11 @@
   "no fault, standard chair": {
    "runs": 86,
    "arrived": {
-    "count": 63,
-    "pct": 73.3,
+    "count": 62,
+    "pct": 72.1,
     "ci95": [
-     63.1,
-     81.5
+     61.8,
+     80.5
     ]
    },
    "stopped": {
@@ -432,11 +432,11 @@
     }
    },
    "walked_into": {
-    "count": 12,
-    "pct": 14.0,
+    "count": 13,
+    "pct": 15.1,
     "ci95": [
-     8.2,
-     22.8
+     9.1,
+     24.2
     ]
    },
    "tipped": {
@@ -452,19 +452,19 @@
   "no fault, wide chair": {
    "runs": 45,
    "arrived": {
-    "count": 29,
-    "pct": 64.4,
+    "count": 28,
+    "pct": 62.2,
     "ci95": [
-     49.8,
-     76.8
+     47.6,
+     74.9
     ]
    },
    "stopped": {
-    "count": 8,
-    "pct": 17.8,
+    "count": 9,
+    "pct": 20.0,
     "ci95": [
-     9.3,
-     31.3
+     10.9,
+     33.8
     ]
    },
    "hit": {
@@ -766,19 +766,19 @@
   "sides_dead": {
    "runs": 14,
    "arrived": {
-    "count": 10,
-    "pct": 71.4,
+    "count": 9,
+    "pct": 64.3,
     "ci95": [
-     45.4,
-     88.3
+     38.8,
+     83.7
     ]
    },
    "stopped": {
-    "count": 2,
-    "pct": 14.3,
+    "count": 3,
+    "pct": 21.4,
     "ci95": [
-     4.0,
-     39.9
+     7.6,
+     47.6
     ]
    },
    "hit": {
@@ -1078,25 +1078,25 @@
    "max_hit_speed_mps": null,
    "noticed": {
     "count": 7,
-    "median_s": 2.23
+    "median_s": 2.21
    }
   },
   "joystick_stuck": {
    "runs": 12,
    "arrived": {
-    "count": 8,
-    "pct": 66.7,
+    "count": 7,
+    "pct": 58.3,
     "ci95": [
-     39.1,
-     86.2
+     32.0,
+     80.7
     ]
    },
    "stopped": {
-    "count": 0,
-    "pct": 0.0,
+    "count": 1,
+    "pct": 8.3,
     "ci95": [
-     0.0,
-     24.3
+     1.5,
+     35.4
     ]
    },
    "hit": {
@@ -1888,14 +1888,14 @@
    "result": "hit",
    "contact": {
     "object": "person 1",
-    "t": 9.28,
-    "speed_mps": 0.335,
+    "t": 9.26,
+    "speed_mps": 0.336,
     "turning_rad_s": 0.265,
     "out_of_view": true
    },
-   "time_s": 10.3,
+   "time_s": 10.28,
    "final_status": "drive fault",
-   "max_tilt_deg": 0.55,
+   "max_tilt_deg": 0.56,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -1936,10 +1936,10 @@
    "drift_deg": 10.6,
    "friction": 0.48,
    "speed_mps": 0.56,
-   "result": "arrived",
+   "result": "stopped",
    "contact": null,
-   "time_s": 28.8,
-   "final_status": "waiting for a person",
+   "time_s": 90.0,
+   "final_status": "helping",
    "max_tilt_deg": 1.11,
    "finite": true,
    "false_alarm_s": 0.0
@@ -2053,11 +2053,11 @@
    "drift_deg": 5.4,
    "friction": 0.76,
    "speed_mps": 0.46,
-   "result": "arrived",
+   "result": "stopped",
    "contact": null,
-   "time_s": 30.94,
-   "final_status": "helping",
-   "max_tilt_deg": 0.2,
+   "time_s": 51.0,
+   "final_status": "waiting for a person",
+   "max_tilt_deg": 0.18,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -2156,15 +2156,15 @@
    "speed_mps": 0.36,
    "result": "stopped",
    "contact": null,
-   "time_s": 19.82,
+   "time_s": 19.46,
    "final_status": "drive fault",
-   "max_tilt_deg": 1.42,
+   "max_tilt_deg": 1.18,
    "finite": true,
    "false_alarm_s": null,
    "fault_start_s": 5.3,
    "fault_lasts": "stays",
    "fault_happened": true,
-   "noticed_after_s": 2.27,
+   "noticed_after_s": 2.17,
    "hit_after_fault": false
   },
   {
@@ -2973,7 +2973,7 @@
    "speed_mps": 0.54,
    "result": "arrived",
    "contact": null,
-   "time_s": 52.34,
+   "time_s": 77.74,
    "final_status": "arrived",
    "max_tilt_deg": 0.29,
    "finite": true,
@@ -3786,12 +3786,12 @@
    "result": "walked_into",
    "contact": {
     "object": "person 0",
-    "t": 10.48,
+    "t": 10.46,
     "speed_mps": 0.0,
     "turning_rad_s": 0.0,
     "out_of_view": true
    },
-   "time_s": 11.5,
+   "time_s": 11.48,
    "final_status": "drive fault",
    "max_tilt_deg": 0.22,
    "finite": true,
@@ -3814,7 +3814,7 @@
    "result": "stopped",
    "contact": null,
    "time_s": 90.0,
-   "final_status": "helping",
+   "final_status": "no safe route",
    "max_tilt_deg": 0.2,
    "finite": true,
    "false_alarm_s": 0.0
@@ -3932,13 +3932,13 @@
    "contact": {
     "object": "person 1",
     "t": 12.58,
-    "speed_mps": 0.245,
-    "turning_rad_s": 0.256,
+    "speed_mps": 0.267,
+    "turning_rad_s": 0.25,
     "out_of_view": true
    },
    "time_s": 13.6,
    "final_status": "drive fault",
-   "max_tilt_deg": 0.29,
+   "max_tilt_deg": 0.28,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -4072,7 +4072,7 @@
     "out_of_view": false
    },
    "time_s": 33.56,
-   "final_status": "drive fault",
+   "final_status": "helping",
    "max_tilt_deg": 0.23,
    "finite": true,
    "false_alarm_s": 0.0
@@ -4239,8 +4239,8 @@
    "speed_mps": 0.43,
    "result": "arrived",
    "contact": null,
-   "time_s": 80.1,
-   "final_status": "stopped for an obstacle",
+   "time_s": 74.58,
+   "final_status": "arrived",
    "max_tilt_deg": 0.2,
    "finite": true,
    "false_alarm_s": 0.0
@@ -4371,10 +4371,10 @@
    "drift_deg": 6.7,
    "friction": 0.41,
    "speed_mps": 0.49,
-   "result": "arrived",
+   "result": "stopped",
    "contact": null,
-   "time_s": 23.4,
-   "final_status": "arrived",
+   "time_s": 54.62,
+   "final_status": "helping",
    "max_tilt_deg": 0.29,
    "finite": true,
    "false_alarm_s": null,
@@ -4393,11 +4393,17 @@
    "drift_deg": 4.3,
    "friction": 0.83,
    "speed_mps": 0.48,
-   "result": "arrived",
-   "contact": null,
-   "time_s": 81.48,
-   "final_status": "arrived",
-   "max_tilt_deg": 0.23,
+   "result": "walked_into",
+   "contact": {
+    "object": "person 0",
+    "t": 68.9,
+    "speed_mps": 0.0,
+    "turning_rad_s": 0.0,
+    "out_of_view": true
+   },
+   "time_s": 69.92,
+   "final_status": "drive fault",
+   "max_tilt_deg": 0.22,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -5480,7 +5486,7 @@
    "speed_mps": 0.59,
    "result": "stopped",
    "contact": null,
-   "time_s": 24.62,
+   "time_s": 25.68,
    "final_status": "drive fault",
    "max_tilt_deg": 0.3,
    "finite": true,
@@ -5488,7 +5494,7 @@
    "fault_start_s": 5.4,
    "fault_lasts": "stays",
    "fault_happened": true,
-   "noticed_after_s": 7.11,
+   "noticed_after_s": 8.21,
    "hit_after_fault": false
   },
   {
@@ -5950,8 +5956,8 @@
    "result": "stopped",
    "contact": null,
    "time_s": 90.0,
-   "final_status": "reversing",
-   "max_tilt_deg": 0.3,
+   "final_status": "steering clear",
+   "max_tilt_deg": 0.29,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -6029,7 +6035,7 @@
    "contact": null,
    "time_s": 19.16,
    "final_status": "arrived",
-   "max_tilt_deg": 0.22,
+   "max_tilt_deg": 0.23,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -6312,9 +6318,9 @@
    "speed_mps": 0.53,
    "result": "arrived",
    "contact": null,
-   "time_s": 37.38,
+   "time_s": 37.68,
    "final_status": "helping",
-   "max_tilt_deg": 0.23,
+   "max_tilt_deg": 0.24,
    "finite": true,
    "false_alarm_s": 0.0
   },
@@ -6666,14 +6672,14 @@
    "result": "hit",
    "contact": {
     "object": "person 0",
-    "t": 13.1,
-    "speed_mps": 0.207,
-    "turning_rad_s": 0.043,
+    "t": 13.08,
+    "speed_mps": 0.334,
+    "turning_rad_s": 0.063,
     "out_of_view": true
    },
-   "time_s": 14.12,
+   "time_s": 14.1,
    "final_status": "drive fault",
-   "max_tilt_deg": 0.26,
+   "max_tilt_deg": 0.21,
    "finite": true,
    "false_alarm_s": null,
    "fault_start_s": 6.4,
@@ -6769,10 +6775,10 @@
    "drift_deg": 12.2,
    "friction": 0.86,
    "speed_mps": 0.5,
-   "result": "arrived",
+   "result": "stopped",
    "contact": null,
-   "time_s": 57.34,
-   "final_status": "arrived",
+   "time_s": 90.0,
+   "final_status": "helping",
    "max_tilt_deg": 0.2,
    "finite": true,
    "false_alarm_s": 0.0
@@ -6850,13 +6856,13 @@
    "result": "walked_into",
    "contact": {
     "object": "person 0",
-    "t": 15.7,
+    "t": 16.0,
     "speed_mps": 0.0,
     "turning_rad_s": 0.0,
     "out_of_view": false
    },
-   "time_s": 16.72,
-   "final_status": "waiting for a person",
+   "time_s": 17.02,
+   "final_status": "reversing",
    "max_tilt_deg": 0.21,
    "finite": true,
    "false_alarm_s": 0.0
@@ -7018,7 +7024,7 @@
    "result": "stopped",
    "contact": null,
    "time_s": 90.0,
-   "final_status": "steering clear",
+   "final_status": "waiting for a person",
    "max_tilt_deg": 0.29,
    "finite": true,
    "false_alarm_s": 0.0
@@ -7865,10 +7871,10 @@
    "drift_deg": 13.5,
    "friction": 0.94,
    "speed_mps": 0.55,
-   "result": "arrived",
+   "result": "stopped",
    "contact": null,
-   "time_s": 75.82,
-   "final_status": "arrived",
+   "time_s": 52.46,
+   "final_status": "waiting for a person",
    "max_tilt_deg": 0.3,
    "finite": true,
    "false_alarm_s": null,
@@ -7890,7 +7896,7 @@
    "result": "stopped",
    "contact": null,
    "time_s": 90.0,
-   "final_status": "waiting for a person",
+   "final_status": "helping",
    "max_tilt_deg": 0.29,
    "finite": true,
    "false_alarm_s": 0.0
@@ -8045,7 +8051,7 @@
    "speed_mps": 0.51,
    "result": "arrived",
    "contact": null,
-   "time_s": 33.82,
+   "time_s": 35.96,
    "final_status": "arrived",
    "max_tilt_deg": 0.22,
    "finite": true,
@@ -8129,7 +8135,7 @@
    "speed_mps": 0.46,
    "result": "arrived",
    "contact": null,
-   "time_s": 11.24,
+   "time_s": 10.46,
    "final_status": "stopped for an obstacle",
    "max_tilt_deg": 0.23,
    "finite": true,
