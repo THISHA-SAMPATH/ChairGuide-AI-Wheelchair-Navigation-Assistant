@@ -25,6 +25,15 @@ const KINDS: { id: DriveKind; label: string }[] = [
   { id: 'glass', label: 'Glass panel in the way' },
 ]
 
+const GUESSING = [
+  { id: 'alone', label: 'Driver alone' },
+  { id: 'hand_tuned', label: 'Earlier controller' },
+  { id: 'never', label: 'Copilot, never guesses' },
+  { id: 'rule', label: 'Copilot, goes where the joystick points' },
+  { id: 'learned', label: 'Copilot, trained model' },
+  { id: 'known', label: 'Copilot, destination known' },
+] as const
+
 const FAULTS: Record<string, string> = {
   lidar_dead: 'LiDAR dead', lidar_dirty: 'LiDAR dirty', lidar_frozen: 'LiDAR frozen', lidar_silent: 'LiDAR silent',
   lidar_late: 'LiDAR late', lidar_flicker: 'LiDAR flickering', camera_dead: 'Depth camera dead', camera_noisy: 'Depth camera noisy', sides_dead: 'Side scanners dead',
@@ -190,6 +199,42 @@ const Loaded: React.FC<{ r: Results }> = ({ r }) => {
           </Scroll>
           <p className="mt-3 text-muted">With a broken camera or side scanner the chair drives on more slowly. A stuck joystick looks like a normal command.</p>
         </details>
+      </Part>
+
+      <Part title="Can a trained model guess the destination?" source="data/intent_model/results.json" command="python scripts/evaluate_intent.py">
+        <p className="text-muted max-w-3xl">
+          Not better than a simple rule, so the app does not use it. A small neural network guessed the driver's direction from
+          the joystick and the free space around the chair. It was tested in {r.intent.drives.learned.unseen.runs} new rooms with
+          kinds of driver that were not in its training.
+        </p>
+        <Scroll label="Driving without a chosen destination">
+          <table className={`${TABLE} min-w-[480px]`}>
+            <thead>
+              <tr className="border-b border-ink/20">
+                <th scope="col" className={CELL}>Way of driving</th><th scope="col" className={CELL}>Arrived</th>
+                <th scope="col" className={CELL}>Hit something</th><th scope="col" className={CELL}>Time against the driver</th>
+              </tr>
+            </thead>
+            <tbody>
+              {GUESSING.map(({ id, label }) => {
+                const g = r.intent.drives[id].unseen
+                return (
+                  <tr key={id} className="border-b border-ink/10">
+                    <th scope="row" className={`${CELL} font-medium`}>{label}</th>
+                    <td className={CELL}>{whole(g.arrived.count, g.runs)}</td>
+                    <td className={CELL}>{g.hit.count} of {g.runs}</td>
+                    <td className={CELL}>{g.against_driver_pct.toFixed(0)}%</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </Scroll>
+        <ul className="list-disc pl-5 space-y-2 text-muted max-w-3xl">
+          <li>Model against rule, room by room: only the model arrived in {r.intent.room_by_room.rule.only_the_model_arrived}, only the rule in {r.intent.room_by_room.rule.only_the_other_arrived}. That is no reliable difference.</li>
+          <li>The model named the right direction {r.intent.guesses.unseen.learned.accuracy_pct.toFixed(0)}% of the time. Always answering "ahead" is right {r.intent.guesses.unseen['always ahead'].accuracy_pct.toFixed(0)}% of the time.</li>
+          <li>It is too sure of itself with new drivers: when it did answer, {r.intent.guesses.unseen.learned.accuracy_when_answered_pct.toFixed(0)}% was right, not the intended 92%.</li>
+        </ul>
       </Part>
 
       <Part title="Can the home check be trusted?" source="data/home_check/results.json" command="python scripts/validate_home_check.py">

@@ -839,7 +839,7 @@
       },
       "median_time_s": null,
       "median_hit_speed_mps": 0.58,
-      "mean_authority": 0.74
+      "mean_authority": 0.73
      }
     },
     "assisted": {
@@ -1025,7 +1025,7 @@
       },
       "median_time_s": 13.4,
       "median_hit_speed_mps": null,
-      "mean_authority": 0.74
+      "mean_authority": 0.73
      },
      "built_in": {
       "runs": 26,
@@ -1117,7 +1117,7 @@
       },
       "median_time_s": null,
       "median_hit_speed_mps": 0.58,
-      "mean_authority": 0.74
+      "mean_authority": 0.73
      }
     }
    }
@@ -1125,19 +1125,19 @@
   "timing": {
    "unit": "ms",
    "control_step": {
-    "median": 4.3,
-    "p99": 21.5,
-    "max": 62.0,
-    "samples": 3438
+    "median": 6.4,
+    "p99": 29.8,
+    "max": 39.0,
+    "samples": 3678
    },
    "route_planning": {
-    "median": 23.1,
-    "p99": 100.9,
-    "max": 114.6,
-    "samples": 138
+    "median": 34.8,
+    "p99": 207.9,
+    "max": 233.0,
+    "samples": 148
    },
    "control_budget": 20.0,
-   "control_steps_over_budget_pct": 1.54
+   "control_steps_over_budget_pct": 7.72
   },
   "stress": {
    "seed": 2030,
@@ -1148,19 +1148,19 @@
     "no fault": {
      "runs": 180,
      "arrived": {
-      "count": 128,
-      "pct": 71.1,
+      "count": 125,
+      "pct": 69.4,
       "ci95": [
-       64.1,
-       77.2
+       62.4,
+       75.7
       ]
      },
      "stopped": {
-      "count": 18,
-      "pct": 10.0,
+      "count": 19,
+      "pct": 10.6,
       "ci95": [
-       6.4,
-       15.3
+       6.9,
+       15.9
       ]
      },
      "hit": {
@@ -1177,11 +1177,11 @@
       }
      },
      "walked_into": {
-      "count": 33,
-      "pct": 18.3,
+      "count": 35,
+      "pct": 19.4,
       "ci95": [
-       13.4,
-       24.6
+       14.3,
+       25.8
       ]
      },
      "tipped": {
@@ -1205,11 +1205,11 @@
       ]
      },
      "stopped": {
-      "count": 68,
-      "pct": 37.8,
+      "count": 67,
+      "pct": 37.2,
       "ci95": [
-       31.0,
-       45.0
+       30.5,
+       44.5
       ]
      },
      "hit": {
@@ -1226,11 +1226,11 @@
       }
      },
      "walked_into": {
-      "count": 23,
-      "pct": 12.8,
+      "count": 24,
+      "pct": 13.3,
       "ci95": [
-       8.7,
-       18.4
+       9.1,
+       19.1
       ]
      },
      "tipped": {
@@ -1446,19 +1446,19 @@
     "no fault, built_in": {
      "runs": 36,
      "arrived": {
-      "count": 31,
-      "pct": 86.1,
+      "count": 28,
+      "pct": 77.8,
       "ci95": [
-       71.3,
-       93.9
+       61.9,
+       88.3
       ]
      },
      "stopped": {
-      "count": 0,
-      "pct": 0.0,
+      "count": 1,
+      "pct": 2.8,
       "ci95": [
-       0.0,
-       9.6
+       0.5,
+       14.2
       ]
      },
      "hit": {
@@ -1475,11 +1475,11 @@
       }
      },
      "walked_into": {
-      "count": 5,
-      "pct": 13.9,
+      "count": 7,
+      "pct": 19.4,
       "ci95": [
-       6.1,
-       28.7
+       9.8,
+       35.0
       ]
      },
      "tipped": {
@@ -1544,19 +1544,19 @@
     "no fault, standard chair": {
      "runs": 86,
      "arrived": {
-      "count": 64,
-      "pct": 74.4,
+      "count": 61,
+      "pct": 70.9,
       "ci95": [
-       64.3,
-       82.5
+       60.6,
+       79.5
       ]
      },
      "stopped": {
-      "count": 4,
-      "pct": 4.7,
+      "count": 5,
+      "pct": 5.8,
       "ci95": [
-       1.8,
-       11.4
+       2.5,
+       12.9
       ]
      },
      "hit": {
@@ -1573,11 +1573,11 @@
       }
      },
      "walked_into": {
-      "count": 17,
-      "pct": 19.8,
+      "count": 19,
+      "pct": 22.1,
       "ci95": [
-       12.7,
-       29.4
+       14.6,
+       31.9
       ]
      },
      "tipped": {
@@ -1695,11 +1695,11 @@
     "lidar_dirty": {
      "runs": 14,
      "arrived": {
-      "count": 9,
-      "pct": 64.3,
+      "count": 8,
+      "pct": 57.1,
       "ci95": [
-       38.8,
-       83.7
+       32.6,
+       78.6
       ]
      },
      "stopped": {
@@ -1724,11 +1724,11 @@
       }
      },
      "walked_into": {
-      "count": 0,
-      "pct": 0.0,
+      "count": 1,
+      "pct": 7.1,
       "ci95": [
-       0.0,
-       21.5
+       1.3,
+       31.5
       ]
      },
      "tipped": {
@@ -2219,25 +2219,25 @@
      "max_hit_speed_mps": null,
      "noticed": {
       "count": 8,
-      "median_s": 2.2
+      "median_s": 2.17
      }
     },
     "joystick_stuck": {
      "runs": 12,
      "arrived": {
-      "count": 7,
-      "pct": 58.3,
+      "count": 8,
+      "pct": 66.7,
       "ci95": [
-       32.0,
-       80.7
+       39.1,
+       86.2
       ]
      },
      "stopped": {
-      "count": 3,
-      "pct": 25.0,
+      "count": 2,
+      "pct": 16.7,
       "ci95": [
-       8.9,
-       53.2
+       4.7,
+       44.8
       ]
      },
      "hit": {
@@ -2339,19 +2339,19 @@
     "no fault": {
      "runs": 180,
      "arrived": {
-      "count": 128,
-      "pct": 71.1,
+      "count": 124,
+      "pct": 68.9,
       "ci95": [
-       64.1,
-       77.2
+       61.8,
+       75.2
       ]
      },
      "stopped": {
-      "count": 15,
-      "pct": 8.3,
+      "count": 18,
+      "pct": 10.0,
       "ci95": [
-       5.1,
-       13.3
+       6.4,
+       15.3
       ]
      },
      "hit": {
@@ -2368,11 +2368,11 @@
       }
      },
      "walked_into": {
-      "count": 22,
-      "pct": 12.2,
+      "count": 23,
+      "pct": 12.8,
       "ci95": [
-       8.2,
-       17.8
+       8.7,
+       18.4
       ]
      },
      "tipped": {
@@ -2388,19 +2388,19 @@
     "with a fault": {
      "runs": 180,
      "arrived": {
-      "count": 84,
-      "pct": 46.7,
+      "count": 82,
+      "pct": 45.6,
       "ci95": [
-       39.5,
-       53.9
+       38.4,
+       52.8
       ]
      },
      "stopped": {
-      "count": 66,
-      "pct": 36.7,
+      "count": 68,
+      "pct": 37.8,
       "ci95": [
-       30.0,
-       43.9
+       31.0,
+       45.0
       ]
      },
      "hit": {
@@ -2441,19 +2441,19 @@
     "no fault, doorway": {
      "runs": 36,
      "arrived": {
-      "count": 34,
-      "pct": 94.4,
+      "count": 33,
+      "pct": 91.7,
       "ci95": [
-       81.9,
-       98.5
+       78.2,
+       97.1
       ]
      },
      "stopped": {
-      "count": 2,
-      "pct": 5.6,
+      "count": 3,
+      "pct": 8.3,
       "ci95": [
-       1.5,
-       18.1
+       2.9,
+       21.8
       ]
      },
      "hit": {
@@ -2490,19 +2490,19 @@
     "no fault, people": {
      "runs": 36,
      "arrived": {
-      "count": 29,
-      "pct": 80.6,
+      "count": 28,
+      "pct": 77.8,
       "ci95": [
-       65.0,
-       90.2
+       61.9,
+       88.3
       ]
      },
      "stopped": {
-      "count": 4,
-      "pct": 11.1,
+      "count": 5,
+      "pct": 13.9,
       "ci95": [
-       4.4,
-       25.3
+       6.1,
+       28.7
       ]
      },
      "hit": {
@@ -2534,16 +2534,16 @@
        9.6
       ]
      },
-     "max_hit_speed_mps": 0.245
+     "max_hit_speed_mps": 0.267
     },
     "no fault, unaware_people": {
      "runs": 36,
      "arrived": {
-      "count": 9,
-      "pct": 25.0,
+      "count": 8,
+      "pct": 22.2,
       "ci95": [
-       13.8,
-       41.1
+       11.7,
+       38.1
       ]
      },
      "stopped": {
@@ -2568,11 +2568,11 @@
       }
      },
      "walked_into": {
-      "count": 15,
-      "pct": 41.7,
+      "count": 16,
+      "pct": 44.4,
       "ci95": [
-       27.1,
-       57.8
+       29.5,
+       60.4
       ]
      },
      "tipped": {
@@ -2588,19 +2588,19 @@
     "no fault, home": {
      "runs": 36,
      "arrived": {
-      "count": 28,
-      "pct": 77.8,
+      "count": 27,
+      "pct": 75.0,
       "ci95": [
-       61.9,
-       88.3
+       58.9,
+       86.2
       ]
      },
      "stopped": {
-      "count": 8,
-      "pct": 22.2,
+      "count": 9,
+      "pct": 25.0,
       "ci95": [
-       11.7,
-       38.1
+       13.8,
+       41.1
       ]
      },
      "hit": {
@@ -2686,19 +2686,19 @@
     "no fault, compact chair": {
      "runs": 49,
      "arrived": {
-      "count": 36,
-      "pct": 73.5,
+      "count": 34,
+      "pct": 69.4,
       "ci95": [
-       59.7,
-       83.8
+       55.5,
+       80.5
       ]
      },
      "stopped": {
-      "count": 4,
-      "pct": 8.2,
+      "count": 6,
+      "pct": 12.2,
       "ci95": [
-       3.2,
-       19.2
+       5.7,
+       24.2
       ]
      },
      "hit": {
@@ -2735,11 +2735,11 @@
     "no fault, standard chair": {
      "runs": 86,
      "arrived": {
-      "count": 63,
-      "pct": 73.3,
+      "count": 62,
+      "pct": 72.1,
       "ci95": [
-       63.1,
-       81.5
+       61.8,
+       80.5
       ]
      },
      "stopped": {
@@ -2764,11 +2764,11 @@
       }
      },
      "walked_into": {
-      "count": 12,
-      "pct": 14.0,
+      "count": 13,
+      "pct": 15.1,
       "ci95": [
-       8.2,
-       22.8
+       9.1,
+       24.2
       ]
      },
      "tipped": {
@@ -2784,19 +2784,19 @@
     "no fault, wide chair": {
      "runs": 45,
      "arrived": {
-      "count": 29,
-      "pct": 64.4,
+      "count": 28,
+      "pct": 62.2,
       "ci95": [
-       49.8,
-       76.8
+       47.6,
+       74.9
       ]
      },
      "stopped": {
-      "count": 8,
-      "pct": 17.8,
+      "count": 9,
+      "pct": 20.0,
       "ci95": [
-       9.3,
-       31.3
+       10.9,
+       33.8
       ]
      },
      "hit": {
@@ -3098,19 +3098,19 @@
     "sides_dead": {
      "runs": 14,
      "arrived": {
-      "count": 10,
-      "pct": 71.4,
+      "count": 9,
+      "pct": 64.3,
       "ci95": [
-       45.4,
-       88.3
+       38.8,
+       83.7
       ]
      },
      "stopped": {
-      "count": 2,
-      "pct": 14.3,
+      "count": 3,
+      "pct": 21.4,
       "ci95": [
-       4.0,
-       39.9
+       7.6,
+       47.6
       ]
      },
      "hit": {
@@ -3410,25 +3410,25 @@
      "max_hit_speed_mps": null,
      "noticed": {
       "count": 7,
-      "median_s": 2.23
+      "median_s": 2.21
      }
     },
     "joystick_stuck": {
      "runs": 12,
      "arrived": {
-      "count": 8,
-      "pct": 66.7,
+      "count": 7,
+      "pct": 58.3,
       "ci95": [
-       39.1,
-       86.2
+       32.0,
+       80.7
       ]
      },
      "stopped": {
-      "count": 0,
-      "pct": 0.0,
+      "count": 1,
+      "pct": 8.3,
       "ci95": [
-       0.0,
-       24.3
+       1.5,
+       35.4
       ]
      },
      "hit": {
@@ -3518,6 +3518,1608 @@
       "count": 9,
       "median_s": 0.79
      }
+    }
+   }
+  },
+  "intent": {
+   "rooms": 210,
+   "seed": 4002,
+   "drives": {
+    "alone": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 99,
+       "pct": 55.0,
+       "ci95": [
+        47.7,
+        62.1
+       ]
+      },
+      "stopped": {
+       "count": 2,
+       "pct": 1.1,
+       "ci95": [
+        0.3,
+        4.0
+       ]
+      },
+      "hit": {
+       "count": 79,
+       "pct": 43.9,
+       "ci95": [
+        36.8,
+        51.2
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 12.8,
+      "against_driver_pct": 12.1,
+      "mean_authority": 0.0
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 14,
+       "pct": 23.3,
+       "ci95": [
+        14.4,
+        35.4
+       ]
+      },
+      "stopped": {
+       "count": 2,
+       "pct": 3.3,
+       "ci95": [
+        0.9,
+        11.4
+       ]
+      },
+      "hit": {
+       "count": 44,
+       "pct": 73.3,
+       "ci95": [
+        61.0,
+        82.9
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 8.0,
+      "against_driver_pct": 29.5,
+      "mean_authority": 0.0
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 39,
+       "pct": 65.0,
+       "ci95": [
+        52.4,
+        75.8
+       ]
+      },
+      "stopped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "hit": {
+       "count": 21,
+       "pct": 35.0,
+       "ci95": [
+        24.2,
+        47.6
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 11.9,
+      "against_driver_pct": 2.8,
+      "mean_authority": 0.0
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 46,
+       "pct": 76.7,
+       "ci95": [
+        64.6,
+        85.6
+       ]
+      },
+      "stopped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "hit": {
+       "count": 14,
+       "pct": 23.3,
+       "ci95": [
+        14.4,
+        35.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 15.3,
+      "against_driver_pct": 4.0,
+      "mean_authority": 0.0
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 8,
+       "pct": 26.7,
+       "ci95": [
+        14.2,
+        44.4
+       ]
+      },
+      "stopped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "hit": {
+       "count": 22,
+       "pct": 73.3,
+       "ci95": [
+        55.6,
+        85.8
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 7.4,
+      "against_driver_pct": 5.2,
+      "mean_authority": 0.0
+     }
+    },
+    "known": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 161,
+       "pct": 89.4,
+       "ci95": [
+        84.1,
+        93.1
+       ]
+      },
+      "stopped": {
+       "count": 19,
+       "pct": 10.6,
+       "ci95": [
+        6.9,
+        15.9
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 19.6,
+      "against_driver_pct": 26.8,
+      "mean_authority": 0.6
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 57,
+       "pct": 95.0,
+       "ci95": [
+        86.3,
+        98.3
+       ]
+      },
+      "stopped": {
+       "count": 3,
+       "pct": 5.0,
+       "ci95": [
+        1.7,
+        13.7
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 18.2,
+      "against_driver_pct": 33.4,
+      "mean_authority": 0.61
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 50,
+       "pct": 83.3,
+       "ci95": [
+        72.0,
+        90.7
+       ]
+      },
+      "stopped": {
+       "count": 10,
+       "pct": 16.7,
+       "ci95": [
+        9.3,
+        28.0
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 18.5,
+      "against_driver_pct": 16.2,
+      "mean_authority": 0.63
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 54,
+       "pct": 90.0,
+       "ci95": [
+        79.9,
+        95.3
+       ]
+      },
+      "stopped": {
+       "count": 6,
+       "pct": 10.0,
+       "ci95": [
+        4.7,
+        20.1
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 20.7,
+      "against_driver_pct": 30.7,
+      "mean_authority": 0.58
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 28,
+       "pct": 93.3,
+       "ci95": [
+        78.7,
+        98.2
+       ]
+      },
+      "stopped": {
+       "count": 2,
+       "pct": 6.7,
+       "ci95": [
+        1.8,
+        21.3
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 21.6,
+      "against_driver_pct": 48.7,
+      "mean_authority": 0.61
+     }
+    },
+    "never": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 137,
+       "pct": 76.1,
+       "ci95": [
+        69.4,
+        81.8
+       ]
+      },
+      "stopped": {
+       "count": 43,
+       "pct": 23.9,
+       "ci95": [
+        18.2,
+        30.6
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 20.6,
+      "against_driver_pct": 17.0,
+      "mean_authority": 0.52
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 51,
+       "pct": 85.0,
+       "ci95": [
+        73.9,
+        91.9
+       ]
+      },
+      "stopped": {
+       "count": 9,
+       "pct": 15.0,
+       "ci95": [
+        8.1,
+        26.1
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 18.3,
+      "against_driver_pct": 30.2,
+      "mean_authority": 0.52
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 42,
+       "pct": 70.0,
+       "ci95": [
+        57.5,
+        80.1
+       ]
+      },
+      "stopped": {
+       "count": 18,
+       "pct": 30.0,
+       "ci95": [
+        19.9,
+        42.5
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 19.6,
+      "against_driver_pct": 8.7,
+      "mean_authority": 0.57
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 44,
+       "pct": 73.3,
+       "ci95": [
+        61.0,
+        82.9
+       ]
+      },
+      "stopped": {
+       "count": 16,
+       "pct": 26.7,
+       "ci95": [
+        17.1,
+        39.0
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 21.1,
+      "against_driver_pct": 12.1,
+      "mean_authority": 0.47
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 11,
+       "pct": 36.7,
+       "ci95": [
+        21.9,
+        54.5
+       ]
+      },
+      "stopped": {
+       "count": 19,
+       "pct": 63.3,
+       "ci95": [
+        45.5,
+        78.1
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 11.8,
+      "against_driver_pct": 12.3,
+      "mean_authority": 0.54
+     }
+    },
+    "rule": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 157,
+       "pct": 87.2,
+       "ci95": [
+        81.6,
+        91.3
+       ]
+      },
+      "stopped": {
+       "count": 23,
+       "pct": 12.8,
+       "ci95": [
+        8.7,
+        18.4
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 21.9,
+      "against_driver_pct": 26.4,
+      "mean_authority": 0.54
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 51,
+       "pct": 85.0,
+       "ci95": [
+        73.9,
+        91.9
+       ]
+      },
+      "stopped": {
+       "count": 9,
+       "pct": 15.0,
+       "ci95": [
+        8.1,
+        26.1
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 20.3,
+      "against_driver_pct": 36.0,
+      "mean_authority": 0.55
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 52,
+       "pct": 86.7,
+       "ci95": [
+        75.8,
+        93.1
+       ]
+      },
+      "stopped": {
+       "count": 8,
+       "pct": 13.3,
+       "ci95": [
+        6.9,
+        24.2
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 20.2,
+      "against_driver_pct": 17.3,
+      "mean_authority": 0.59
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 54,
+       "pct": 90.0,
+       "ci95": [
+        79.9,
+        95.3
+       ]
+      },
+      "stopped": {
+       "count": 6,
+       "pct": 10.0,
+       "ci95": [
+        4.7,
+        20.1
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 23.2,
+      "against_driver_pct": 25.9,
+      "mean_authority": 0.49
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 24,
+       "pct": 80.0,
+       "ci95": [
+        62.7,
+        90.5
+       ]
+      },
+      "stopped": {
+       "count": 6,
+       "pct": 20.0,
+       "ci95": [
+        9.5,
+        37.3
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 21.2,
+      "against_driver_pct": 38.3,
+      "mean_authority": 0.6
+     }
+    },
+    "learned": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 160,
+       "pct": 88.9,
+       "ci95": [
+        83.5,
+        92.7
+       ]
+      },
+      "stopped": {
+       "count": 20,
+       "pct": 11.1,
+       "ci95": [
+        7.3,
+        16.5
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 19.8,
+      "against_driver_pct": 24.8,
+      "mean_authority": 0.53
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 52,
+       "pct": 86.7,
+       "ci95": [
+        75.8,
+        93.1
+       ]
+      },
+      "stopped": {
+       "count": 8,
+       "pct": 13.3,
+       "ci95": [
+        6.9,
+        24.2
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 16.8,
+      "against_driver_pct": 34.9,
+      "mean_authority": 0.54
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 56,
+       "pct": 93.3,
+       "ci95": [
+        84.1,
+        97.4
+       ]
+      },
+      "stopped": {
+       "count": 4,
+       "pct": 6.7,
+       "ci95": [
+        2.6,
+        15.9
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 20.1,
+      "against_driver_pct": 16.3,
+      "mean_authority": 0.59
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 52,
+       "pct": 86.7,
+       "ci95": [
+        75.8,
+        93.1
+       ]
+      },
+      "stopped": {
+       "count": 8,
+       "pct": 13.3,
+       "ci95": [
+        6.9,
+        24.2
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 21.4,
+      "against_driver_pct": 23.3,
+      "mean_authority": 0.47
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 24,
+       "pct": 80.0,
+       "ci95": [
+        62.7,
+        90.5
+       ]
+      },
+      "stopped": {
+       "count": 6,
+       "pct": 20.0,
+       "ci95": [
+        9.5,
+        37.3
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 19.9,
+      "against_driver_pct": 38.5,
+      "mean_authority": 0.6
+     }
+    },
+    "hand_tuned": {
+     "unseen": {
+      "runs": 180,
+      "arrived": {
+       "count": 22,
+       "pct": 12.2,
+       "ci95": [
+        8.2,
+        17.8
+       ]
+      },
+      "stopped": {
+       "count": 143,
+       "pct": 79.4,
+       "ci95": [
+        73.0,
+        84.7
+       ]
+      },
+      "hit": {
+       "count": 15,
+       "pct": 8.3,
+       "ci95": [
+        5.1,
+        13.3
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        2.1
+       ]
+      },
+      "median_time_s": 14.9,
+      "against_driver_pct": 83.1,
+      "mean_authority": 0.8
+     },
+     "presses": {
+      "runs": 60,
+      "arrived": {
+       "count": 5,
+       "pct": 8.3,
+       "ci95": [
+        3.6,
+        18.1
+       ]
+      },
+      "stopped": {
+       "count": 47,
+       "pct": 78.3,
+       "ci95": [
+        66.4,
+        86.9
+       ]
+      },
+      "hit": {
+       "count": 8,
+       "pct": 13.3,
+       "ci95": [
+        6.9,
+        24.2
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 14.1,
+      "against_driver_pct": 85.3,
+      "mean_authority": 0.81
+     },
+     "one_sided": {
+      "runs": 60,
+      "arrived": {
+       "count": 7,
+       "pct": 11.7,
+       "ci95": [
+        5.8,
+        22.2
+       ]
+      },
+      "stopped": {
+       "count": 48,
+       "pct": 80.0,
+       "ci95": [
+        68.2,
+        88.2
+       ]
+      },
+      "hit": {
+       "count": 5,
+       "pct": 8.3,
+       "ci95": [
+        3.6,
+        18.1
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 12.0,
+      "against_driver_pct": 79.5,
+      "mean_authority": 0.8
+     },
+     "letting_go": {
+      "runs": 60,
+      "arrived": {
+       "count": 10,
+       "pct": 16.7,
+       "ci95": [
+        9.3,
+        28.0
+       ]
+      },
+      "stopped": {
+       "count": 48,
+       "pct": 80.0,
+       "ci95": [
+        68.2,
+        88.2
+       ]
+      },
+      "hit": {
+       "count": 2,
+       "pct": 3.3,
+       "ci95": [
+        0.9,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        6.0
+       ]
+      },
+      "median_time_s": 15.4,
+      "against_driver_pct": 84.5,
+      "mean_authority": 0.78
+     },
+     "drifting": {
+      "runs": 30,
+      "arrived": {
+       "count": 4,
+       "pct": 13.3,
+       "ci95": [
+        5.3,
+        29.7
+       ]
+      },
+      "stopped": {
+       "count": 26,
+       "pct": 86.7,
+       "ci95": [
+        70.3,
+        94.7
+       ]
+      },
+      "hit": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "walked_into": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "tipped": {
+       "count": 0,
+       "pct": 0.0,
+       "ci95": [
+        0.0,
+        11.4
+       ]
+      },
+      "median_time_s": 13.6,
+      "against_driver_pct": 89.3,
+      "mean_authority": 0.83
+     }
+    }
+   },
+   "guesses": {
+    "unseen": {
+     "learned": {
+      "examples": 64065,
+      "accuracy_pct": 76.3,
+      "accuracy_when_turning_pct": 41.6,
+      "opposite_side_pct": 0.2,
+      "log_loss": 1.718,
+      "calibration_error_pct": 12.3,
+      "answered_pct": 90.3,
+      "accuracy_when_answered_pct": 80.1,
+      "opposite_side_when_answered_pct": 0.2
+     },
+     "rule": {
+      "examples": 64065,
+      "accuracy_pct": 66.0,
+      "accuracy_when_turning_pct": 30.8,
+      "opposite_side_pct": 1.7,
+      "log_loss": 7.05,
+      "calibration_error_pct": 34.0,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 66.0,
+      "opposite_side_when_answered_pct": 1.7
+     },
+     "always ahead": {
+      "examples": 64065,
+      "accuracy_pct": 75.7,
+      "accuracy_when_turning_pct": 0.0,
+      "opposite_side_pct": 0.0,
+      "log_loss": 5.025,
+      "calibration_error_pct": 24.3,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 75.7,
+      "opposite_side_when_answered_pct": 0.0
+     }
+    },
+    "presses": {
+     "learned": {
+      "examples": 20115,
+      "accuracy_pct": 73.1,
+      "accuracy_when_turning_pct": 41.0,
+      "opposite_side_pct": 0.3,
+      "log_loss": 1.267,
+      "calibration_error_pct": 16.0,
+      "answered_pct": 91.0,
+      "accuracy_when_answered_pct": 76.0,
+      "opposite_side_when_answered_pct": 0.2
+     },
+     "rule": {
+      "examples": 20115,
+      "accuracy_pct": 49.8,
+      "accuracy_when_turning_pct": 28.4,
+      "opposite_side_pct": 5.0,
+      "log_loss": 10.403,
+      "calibration_error_pct": 50.2,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 49.8,
+      "opposite_side_when_answered_pct": 5.0
+     },
+     "always ahead": {
+      "examples": 20115,
+      "accuracy_pct": 63.9,
+      "accuracy_when_turning_pct": 0.0,
+      "opposite_side_pct": 0.0,
+      "log_loss": 7.471,
+      "calibration_error_pct": 36.1,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 63.9,
+      "opposite_side_when_answered_pct": 0.0
+     }
+    },
+    "one_sided": {
+     "learned": {
+      "examples": 21072,
+      "accuracy_pct": 88.4,
+      "accuracy_when_turning_pct": 44.1,
+      "opposite_side_pct": 0.1,
+      "log_loss": 0.562,
+      "calibration_error_pct": 3.1,
+      "answered_pct": 93.9,
+      "accuracy_when_answered_pct": 90.9,
+      "opposite_side_when_answered_pct": 0.0
+     },
+     "rule": {
+      "examples": 21072,
+      "accuracy_pct": 76.8,
+      "accuracy_when_turning_pct": 38.4,
+      "opposite_side_pct": 0.1,
+      "log_loss": 4.816,
+      "calibration_error_pct": 23.2,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 76.8,
+      "opposite_side_when_answered_pct": 0.1
+     },
+     "always ahead": {
+      "examples": 21072,
+      "accuracy_pct": 80.2,
+      "accuracy_when_turning_pct": 0.0,
+      "opposite_side_pct": 0.0,
+      "log_loss": 4.105,
+      "calibration_error_pct": 19.8,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 80.2,
+      "opposite_side_when_answered_pct": 0.0
+     }
+    },
+    "letting_go": {
+     "learned": {
+      "examples": 22878,
+      "accuracy_pct": 67.8,
+      "accuracy_when_turning_pct": 40.4,
+      "opposite_side_pct": 0.4,
+      "log_loss": 3.179,
+      "calibration_error_pct": 18.3,
+      "answered_pct": 86.5,
+      "accuracy_when_answered_pct": 73.0,
+      "opposite_side_when_answered_pct": 0.2
+     },
+     "rule": {
+      "examples": 22878,
+      "accuracy_pct": 70.3,
+      "accuracy_when_turning_pct": 27.7,
+      "opposite_side_pct": 0.4,
+      "log_loss": 6.16,
+      "calibration_error_pct": 29.7,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 70.3,
+      "opposite_side_when_answered_pct": 0.4
+     },
+     "always ahead": {
+      "examples": 22878,
+      "accuracy_pct": 82.0,
+      "accuracy_when_turning_pct": 0.0,
+      "opposite_side_pct": 0.0,
+      "log_loss": 3.723,
+      "calibration_error_pct": 18.0,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 82.0,
+      "opposite_side_when_answered_pct": 0.0
+     }
+    },
+    "drifting": {
+     "learned": {
+      "examples": 11697,
+      "accuracy_pct": 83.7,
+      "accuracy_when_turning_pct": 49.6,
+      "opposite_side_pct": 0.1,
+      "log_loss": 0.625,
+      "calibration_error_pct": 5.2,
+      "answered_pct": 90.3,
+      "accuracy_when_answered_pct": 86.6,
+      "opposite_side_when_answered_pct": 0.0
+     },
+     "rule": {
+      "examples": 11697,
+      "accuracy_pct": 55.7,
+      "accuracy_when_turning_pct": 31.4,
+      "opposite_side_pct": 1.0,
+      "log_loss": 9.184,
+      "calibration_error_pct": 44.3,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 55.7,
+      "opposite_side_when_answered_pct": 1.0
+     },
+     "always ahead": {
+      "examples": 11697,
+      "accuracy_pct": 78.5,
+      "accuracy_when_turning_pct": 0.0,
+      "opposite_side_pct": 0.0,
+      "log_loss": 4.449,
+      "calibration_error_pct": 21.5,
+      "answered_pct": 100.0,
+      "accuracy_when_answered_pct": 78.5,
+      "opposite_side_when_answered_pct": 0.0
+     }
+    }
+   },
+   "room_by_room": {
+    "alone": {
+     "only_the_model_arrived": 66,
+     "only_the_other_arrived": 5,
+     "chance_if_equal": 0.0
+    },
+    "known": {
+     "only_the_model_arrived": 9,
+     "only_the_other_arrived": 10,
+     "chance_if_equal": 1.0
+    },
+    "never": {
+     "only_the_model_arrived": 29,
+     "only_the_other_arrived": 6,
+     "chance_if_equal": 0.0001
+    },
+    "rule": {
+     "only_the_model_arrived": 15,
+     "only_the_other_arrived": 12,
+     "chance_if_equal": 0.7011
+    },
+    "hand_tuned": {
+     "only_the_model_arrived": 139,
+     "only_the_other_arrived": 1,
+     "chance_if_equal": 0.0
     }
    }
   },
@@ -80601,10 +82203,10 @@
   "total_calls": 2,
   "calls": [
    {
-    "timestamp": 1798183680.6720521,
+    "timestamp": 1798223725.10884,
     "task": "compile_voice_command",
     "model": null,
-    "latency_ms": 0.03,
+    "latency_ms": 0.13,
     "tokens": {
      "prompt_tokens": 0,
      "completion_tokens": 0,
@@ -80614,10 +82216,10 @@
     "status": "SUCCESS"
    },
    {
-    "timestamp": 1798183680.675744,
+    "timestamp": 1798223725.129256,
     "task": "narrate_incident",
     "model": null,
-    "latency_ms": 0.02,
+    "latency_ms": 0.12,
     "tokens": {
      "prompt_tokens": 0,
      "completion_tokens": 0,

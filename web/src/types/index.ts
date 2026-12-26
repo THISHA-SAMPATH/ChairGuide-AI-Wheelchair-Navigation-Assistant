@@ -368,6 +368,12 @@ export interface Results {
   timing: { control_step: { median: number; p99: number; max: number }; control_budget: number; control_steps_over_budget_pct: number }
   stress: { scenarios: number; seed: number; false_alarm_runs: number; groups: Record<string, StressGroup> }
   stress_front_only: Results['stress'] // the same drives without the side scanners
+  intent: {
+    rooms: number; seed: number
+    drives: Record<'alone' | 'hand_tuned' | 'known' | 'never' | 'rule' | 'learned', Record<string, DriveGroup & { against_driver_pct: number }>>
+    guesses: Record<string, Record<string, { accuracy_pct: number; answered_pct: number; accuracy_when_answered_pct: number }>>
+    room_by_room: Record<string, { only_the_model_arrived: number; only_the_other_arrived: number; chance_if_equal: number }>
+  }
   home: { homes: number; places: number; blocked: number; poses: number; poses_touching: number; broken_promises: number
     missed_by_coarse_grid: number; opened_by_changes: number }
   sensors: { rooms: number; sensors: Record<'lidar' | 'camera', { overall: SensorScore }>; limitations: string[] }

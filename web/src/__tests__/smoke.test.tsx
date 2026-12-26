@@ -130,6 +130,10 @@ describe('ChairGuide Web App Smoke Tests', () => {
         .map((m) => `${Math.round((100 * m.unaware_people.hit.count) / m.unaware_people.runs)}%`))
     expect(within(table).getByRole('row', { name: /Glass/ })).toHaveTextContent(`${driving.modes.assisted.glass.hit.pct.toFixed(0)}%`)
 
+    const guessing = fixtures['/api/results'].intent.drives.learned.unseen
+    const ways = screen.getByRole('region', { name: 'Driving without a chosen destination' })
+    expect(within(ways).getByRole('row', { name: /trained model/ })).toHaveTextContent(`${guessing.hit.count} of ${guessing.runs}`)
+
     const dead = stress.groups.motor_dead
     const faults = screen.getByRole('region', { name: 'Faults noticed', hidden: true })
     expect(within(faults).getByRole('row', { name: /One motor dead/, hidden: true })).toHaveTextContent(`${dead.noticed.count} of ${dead.runs}`)
